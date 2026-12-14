@@ -6,11 +6,12 @@ import plotly.express as px
 import streamlit as st
 
 from utils.db import get_donations_df, get_summary_metrics, init_db
-from utils.ui import apply_custom_theme, render_disclaimer
+from utils.ui import apply_custom_theme, render_disclaimer, render_top_navbar
 
 st.set_page_config(page_title="Availability Dashboard | MedShare", page_icon="📊", layout="wide")
 init_db()
 apply_custom_theme()
+render_top_navbar(active="Dashboard", dark=False)
 
 st.title("Medicine Availability & Expiry Dashboard")
 st.markdown(

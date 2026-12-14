@@ -5,5 +5,8 @@ secondaryBackgroundColor = "#BFE3F5"
 textColor = "#0F1F17"
 font = "sans serif"
 
+[client]
+showSidebarNavigation = false
+
 [server]
 headless = true

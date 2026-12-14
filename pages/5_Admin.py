@@ -14,11 +14,12 @@ from utils.db import (
     set_organization_verified,
     sync_expired_donations,
 )
-from utils.ui import apply_custom_theme, render_disclaimer, status_pill_html
+from utils.ui import apply_custom_theme, render_disclaimer, render_top_navbar, status_pill_html
 
 st.set_page_config(page_title="Admin Panel | MedShare", page_icon="🛡️", layout="wide")
 init_db()
 apply_custom_theme()
+render_top_navbar(active="Admin", dark=False)
 
 ADMIN_PASSCODE = os.environ.get("ADMIN_PASSCODE", "admin123")
 

@@ -4,6 +4,9 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>360° Realistic Medicine Bottle Journey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg-void: #04060A;
@@ -23,7 +26,7 @@
     height: 100%;
     background: var(--bg-void);
     color: var(--text-main);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     overflow: hidden;
   }
 
@@ -123,6 +126,7 @@
   }
 
   .angle-pill {
+    font-family: 'JetBrains Mono', monospace;
     font-size: 13px;
     font-weight: 800;
     color: var(--neon-cyan);
@@ -301,7 +305,8 @@
   }
 
   .step-title {
-    font-size: 26px;
+    font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+    font-size: 27px;
     line-height: 1.24;
     font-weight: 800;
     color: #FFFFFF;
@@ -597,15 +602,15 @@
 
       lctx.textAlign = "center";
       lctx.fillStyle = "#00F0FF";
-      lctx.font = "800 20px -apple-system, BlinkMacSystemFont, sans-serif";
+      lctx.font = "800 20px 'Plus Jakarta Sans', sans-serif";
       lctx.fillText("PAIN RELIEF · OTC", cx, 148);
 
       lctx.fillStyle = "#FFFFFF";
-      lctx.font = "900 44px -apple-system, BlinkMacSystemFont, sans-serif";
+      lctx.font = "700 46px 'Space Grotesk', sans-serif";
       lctx.fillText("IBUPROFEN", cx, 202);
 
       lctx.fillStyle = "#B8CAE0";
-      lctx.font = "600 24px -apple-system, BlinkMacSystemFont, sans-serif";
+      lctx.font = "600 24px 'Plus Jakarta Sans', sans-serif";
       lctx.fillText("200 mg · Coated Tablets", cx, 242);
 
       // Pill badge
@@ -614,11 +619,11 @@
       lctx.fill();
       lctx.strokeStyle = "#B86BFF"; lctx.lineWidth = 2; lctx.stroke();
       lctx.fillStyle = "#EAD6FF";
-      lctx.font = "800 18px -apple-system, BlinkMacSystemFont, sans-serif";
+      lctx.font = "700 18px 'JetBrains Mono', monospace";
       lctx.fillText("TYPE: NON-CONTROLLED", cx, 304);
 
       lctx.fillStyle = "#7D95B2";
-      lctx.font = "600 18px -apple-system, BlinkMacSystemFont, sans-serif";
+      lctx.font = "600 17px 'JetBrains Mono', monospace";
       lctx.fillText("24 TABLETS · USP STANDARD", cx, 366);
     }
     // Draw Face 0 at x=0 and x=1600 so it wraps cleanly across the seam
@@ -677,7 +682,7 @@
       lctx.fillText("EXPIRATION DATE", cx, 126);
 
       lctx.fillStyle = "#FFFFFF";
-      lctx.font = "900 44px monospace";
+      lctx.font = "700 44px 'JetBrains Mono', monospace";
       lctx.fillText("08 / 2028", cx, 178);
 
       lctx.fillStyle = "#00FF9D";
@@ -755,6 +760,14 @@
   }
 
   buildLabelTexture();
+
+  // Re-render bottle label texture once Google Fonts finish loading
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      buildLabelTexture();
+      renderFrame();
+    });
+  }
 
   // Floating subtle studio dust particles
   const particles = Array.from({ length: 34 }, (_, i) => ({

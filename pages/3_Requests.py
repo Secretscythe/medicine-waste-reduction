@@ -12,11 +12,12 @@ from utils.db import (
     init_db,
     update_request_status,
 )
-from utils.ui import apply_custom_theme, expiry_pill_html, render_disclaimer, status_pill_html
+from utils.ui import apply_custom_theme, expiry_pill_html, render_disclaimer, render_top_navbar, status_pill_html
 
 st.set_page_config(page_title="Donation Requests | MedShare", page_icon="🤝", layout="wide")
 init_db()
 apply_custom_theme()
+render_top_navbar(active="Requests", dark=False)
 
 st.title("Donation Requests & Hand-over Tracking")
 st.markdown(

@@ -15,11 +15,12 @@ from utils.db import (
     init_db,
 )
 from utils.expiry import get_expiry_info
-from utils.ui import apply_custom_theme, expiry_pill_html, render_disclaimer
+from utils.ui import apply_custom_theme, expiry_pill_html, render_disclaimer, render_top_navbar
 
 st.set_page_config(page_title="Donate a Medicine | MedShare", page_icon="📦", layout="wide")
 init_db()
 apply_custom_theme()
+render_top_navbar(active="Donate", dark=False)
 
 st.title("Donate a Medicine")
 st.markdown(

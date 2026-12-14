@@ -8,7 +8,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from utils.db import get_summary_metrics, init_db
-from utils.ui import render_disclaimer
+from utils.ui import render_disclaimer, render_top_navbar
 
 st.set_page_config(
     page_title="MedShare — 360° Medicine Waste Reduction",
@@ -38,7 +38,7 @@ st.markdown(
     iframe[title="streamlit_components_v1.html"],
     [data-testid="stCustomComponentV1"] iframe {
         width: 100% !important;
-        height: 100vh !important;
+        height: calc(100vh - 58px) !important;
         display: block !important;
         border: none !important;
     }
@@ -58,16 +58,6 @@ st.markdown(
     div[data-testid="stMetricLabel"] { color: #93A7BF !important; }
     div[data-testid="stMetricValue"] { color: #00FF9D !important; }
     div[data-testid="stMetricDelta"] { color: #B86BFF !important; }
-    .neon-card {
-        background: rgba(11, 16, 26, 0.88);
-        border: 1px solid rgba(0, 240, 255, 0.2);
-        border-top: 3px solid #B86BFF;
-        border-radius: 16px;
-        padding: 1.15rem 1.25rem;
-        margin-bottom: 0.6rem;
-    }
-    .neon-card h4 { color: #00F0FF !important; margin: 0 0 0.4rem 0; }
-    .neon-card p { color: #9BB2CE; font-size: 0.9rem; margin: 0; }
     .disclaimer-box {
         margin-top: 2rem;
         padding: 1rem 1.25rem;
@@ -83,6 +73,9 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+# Coca-Cola-style horizontal top navigation bar (dark neon mode)
+render_top_navbar(active="Home", dark=True)
+
 # Full-screen 360° scroll-driven interactive story component
 story_path = Path(__file__).resolve().parent / "components" / "scroll_story.html"
 story_html = story_path.read_text(encoding="utf-8")
@@ -97,33 +90,6 @@ c1.metric("Available Listings", metrics["available_listings"], f"{metrics['avail
 c2.metric("Donations Completed", metrics["completed_donations"], f"{metrics['completed_units']} units delivered")
 c3.metric("Verified NGOs", metrics["verified_ngos"], "Admin-vetted partners")
 c4.metric("Expiring Soon (<3m)", metrics["expiring_soon"], "Priority pickup")
-
-st.markdown("<h3 style='color:#FFFFFF; margin:1.6rem 0 0.9rem;'>Start Using the Platform</h3>", unsafe_allow_html=True)
-q1, q2, q3, q4 = st.columns(4)
-with q1:
-    st.markdown(
-        '<div class="neon-card"><h4>1. Donate Medicine</h4><p>Register sealed, in-date medicines with automatic expiry checks.</p></div>',
-        unsafe_allow_html=True,
-    )
-    st.page_link("pages/1_Donate.py", label="Go to Donate →", icon="📦")
-with q2:
-    st.markdown(
-        '<div class="neon-card"><h4>2. NGO Directory</h4><p>Find verified nearby charities, accepted categories, and hours.</p></div>',
-        unsafe_allow_html=True,
-    )
-    st.page_link("pages/2_NGO_Directory.py", label="Browse Verified NGOs →", icon="🏥")
-with q3:
-    st.markdown(
-        '<div class="neon-card"><h4>3. Donation Requests</h4><p>NGOs request medicines; donors accept, decline, or complete.</p></div>',
-        unsafe_allow_html=True,
-    )
-    st.page_link("pages/3_Requests.py", label="Manage Requests →", icon="🤝")
-with q4:
-    st.markdown(
-        '<div class="neon-card"><h4>4. Live Dashboard</h4><p>Explore availability by category, city, and expiry band.</p></div>',
-        unsafe_allow_html=True,
-    )
-    st.page_link("pages/4_Dashboard.py", label="Open Dashboard →", icon="📊")
 
 render_disclaimer()
 st.markdown("</div>", unsafe_allow_html=True)

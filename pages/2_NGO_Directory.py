@@ -10,11 +10,12 @@ from utils.db import (
     get_organizations_df,
     init_db,
 )
-from utils.ui import apply_custom_theme, render_disclaimer
+from utils.ui import apply_custom_theme, render_disclaimer, render_top_navbar
 
 st.set_page_config(page_title="NGO Directory | MedShare", page_icon="🏥", layout="wide")
 init_db()
 apply_custom_theme()
+render_top_navbar(active="NGO Directory", dark=False)
 
 st.title("Verified NGO & Charity Directory")
 st.markdown(
