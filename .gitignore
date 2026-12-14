@@ -1,0 +1,11 @@
+# Python virtual environment & cache
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+
+# Local SQLite database & uploaded photos
+data/*.db
+data/uploads/*
+!data/uploads/.gitkeep
