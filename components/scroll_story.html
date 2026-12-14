@@ -3,603 +3,396 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>360° Scroll-Driven Medicine Bottle Journey</title>
+<title>360° Realistic Medicine Bottle Journey</title>
 <style>
   :root {
-    --light-blue: #BFE3F5;
-    --dark-green: #14532D;
-    --lavender: #B7A6E8;
-    --text: #0F1F17;
-    --surface: #F7FBFD;
+    --bg-void: #04060A;
+    --bg-panel: rgba(11, 16, 26, 0.78);
+    --neon-cyan: #00F0FF;
+    --neon-green: #00FF9D;
+    --neon-purple: #B86BFF;
+    --text-main: #F1F7FF;
+    --text-muted: #93A7BF;
+    --border-subtle: rgba(0, 240, 255, 0.16);
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
   html, body {
+    width: 100%;
     height: 100%;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: var(--surface);
-    color: var(--text);
+    background: var(--bg-void);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
     overflow: hidden;
   }
 
+  /* Full-screen scrollable viewport */
   .story-viewport {
     position: relative;
     width: 100%;
-    height: 700px;
+    height: 100vh;
     overflow-y: auto;
     overflow-x: hidden;
-    border-radius: 22px;
-    border: 1px solid #CBE7F6;
-    background: linear-gradient(180deg, #D2ECFA 0%, #E9F6FC 48%, #F7FBFD 100%);
-    box-shadow: 0 12px 36px rgba(20, 83, 45, 0.08);
+    background:
+      radial-gradient(circle at 26% 38%, rgba(0, 240, 255, 0.09) 0%, transparent 48%),
+      radial-gradient(circle at 72% 65%, rgba(184, 107, 255, 0.10) 0%, transparent 50%),
+      radial-gradient(circle at 50% 100%, rgba(0, 255, 157, 0.06) 0%, transparent 45%),
+      linear-gradient(180deg, #04060A 0%, #070B12 50%, #04060A 100%);
     scroll-behavior: smooth;
   }
 
-  .story-viewport::-webkit-scrollbar { width: 8px; }
-  .story-viewport::-webkit-scrollbar-track { background: #E8F4FA; border-radius: 999px; }
-  .story-viewport::-webkit-scrollbar-thumb { background: #8CC6E3; border-radius: 999px; }
-  .story-viewport::-webkit-scrollbar-thumb:hover { background: var(--dark-green); }
+  .story-viewport::-webkit-scrollbar { width: 7px; }
+  .story-viewport::-webkit-scrollbar-track { background: #070B12; }
+  .story-viewport::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--neon-cyan), var(--neon-purple));
+    border-radius: 999px;
+  }
 
+  /* Top glowing progress bar */
   .top-progress-wrap {
     position: sticky;
     top: 0;
-    z-index: 30;
-    height: 5px;
+    z-index: 40;
+    height: 3px;
     width: 100%;
-    background: rgba(20, 83, 45, 0.08);
+    background: rgba(255, 255, 255, 0.06);
   }
   .top-progress-bar {
     height: 100%;
     width: 0%;
-    background: linear-gradient(90deg, var(--dark-green), var(--lavender));
+    background: linear-gradient(90deg, var(--neon-cyan), var(--neon-green), var(--neon-purple));
+    box-shadow: 0 0 14px var(--neon-cyan);
   }
 
+  /* Full-screen two-column scrollytelling grid */
   .story-grid {
     display: grid;
-    grid-template-columns: 1.15fr 0.85fr;
+    grid-template-columns: 1.25fr 0.75fr;
     position: relative;
-    min-height: 4550px;
+    min-height: 700vh;
+    width: 100%;
   }
 
-  /* LEFT: STICKY 360° BOTTLE STAGE */
+  /* LEFT: STICKY FULL-HEIGHT 3D BOTTLE STAGE */
   .stage-column {
     position: sticky;
-    top: 5px;
-    height: 695px;
+    top: 3px;
+    height: calc(100vh - 3px);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 16px 22px 20px;
+    padding: 18px 28px;
     overflow: hidden;
   }
 
   .stage-header {
     position: absolute;
-    top: 14px;
-    left: 22px;
-    right: 22px;
+    top: 18px;
+    left: 28px;
+    right: 28px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    z-index: 12;
+    z-index: 20;
   }
 
-  .stage-badge {
+  .brand-pill {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    background: rgba(255, 255, 255, 0.92);
-    border: 1px solid rgba(20, 83, 45, 0.14);
-    color: var(--dark-green);
-    padding: 6px 13px;
+    gap: 10px;
+    background: rgba(10, 15, 25, 0.85);
+    border: 1px solid rgba(0, 240, 255, 0.3);
+    color: var(--text-main);
+    padding: 8px 16px;
     border-radius: 999px;
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 700;
-    backdrop-filter: blur(6px);
+    letter-spacing: 0.03em;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 0 22px rgba(0, 240, 255, 0.12);
   }
 
-  .stage-dot {
-    width: 8px;
-    height: 8px;
+  .pulse-dot {
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
-    background: var(--lavender);
-    box-shadow: 0 0 0 3px rgba(183, 166, 232, 0.35);
+    background: var(--neon-green);
+    box-shadow: 0 0 10px var(--neon-green), 0 0 20px var(--neon-green);
   }
 
   .angle-pill {
-    font-size: 12px;
-    font-weight: 700;
-    color: #4C3585;
-    background: rgba(237, 232, 251, 0.92);
-    border: 1px solid rgba(183, 166, 232, 0.7);
-    padding: 5px 11px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--neon-cyan);
+    background: rgba(0, 240, 255, 0.08);
+    border: 1px solid rgba(0, 240, 255, 0.38);
+    padding: 7px 14px;
     border-radius: 999px;
     font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 10px rgba(0, 240, 255, 0.6);
+    backdrop-filter: blur(10px);
   }
 
-  /* 4-Point Live Inspection Bar */
+  /* 4-Point Live Neon Inspection Strip */
   .check-strip {
     position: absolute;
-    top: 54px;
-    left: 22px;
-    right: 22px;
+    top: 66px;
+    left: 28px;
+    right: 28px;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-    z-index: 11;
+    gap: 10px;
+    z-index: 18;
   }
 
   .check-chip {
-    background: rgba(255, 255, 255, 0.78);
-    border: 1px solid #CBE7F6;
-    border-radius: 10px;
-    padding: 5px 7px;
-    font-size: 11px;
+    background: rgba(12, 18, 29, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 12px;
+    padding: 8px 10px;
+    font-size: 12px;
     font-weight: 700;
-    color: #4A6659;
+    color: #6B7F99;
     text-align: center;
-    transition: all 0.25s ease;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    letter-spacing: 0.02em;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
   }
   .check-chip.active {
-    background: #FFFFFF;
-    border-color: var(--lavender);
-    color: #4C3585;
-    box-shadow: 0 4px 12px rgba(183, 166, 232, 0.3);
+    background: rgba(184, 107, 255, 0.14);
+    border-color: var(--neon-purple);
+    color: #EAD6FF;
+    box-shadow: 0 0 18px rgba(184, 107, 255, 0.32);
   }
   .check-chip.done {
-    background: #DCFCE7;
-    border-color: #86EFAC;
-    color: var(--dark-green);
+    background: rgba(0, 255, 157, 0.12);
+    border-color: rgba(0, 255, 157, 0.55);
+    color: var(--neon-green);
+    box-shadow: 0 0 16px rgba(0, 255, 157, 0.2);
   }
 
-  .canvas-frame {
+  /* Full-stage Canvas */
+  .canvas-wrap {
     width: 100%;
-    max-width: 530px;
-    height: 495px;
-    margin-top: 32px;
-    border-radius: 26px;
-    background: radial-gradient(circle at 50% 42%, #FFFFFF 0%, #D9EFFB 62%, #BFE3F5 100%);
-    border: 1.5px solid rgba(255, 255, 255, 0.95);
-    box-shadow: 0 18px 44px rgba(20, 83, 45, 0.10), inset 0 0 28px rgba(255, 255, 255, 0.65);
+    height: calc(100vh - 150px);
+    max-height: 760px;
+    margin-top: 44px;
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    position: relative;
-    overflow: hidden;
   }
 
-  .canvas-frame svg {
+  #bottleCanvas {
     width: 100%;
     height: 100%;
     display: block;
   }
 
+  /* Bottom stage controls */
   .stage-controls {
     position: absolute;
-    bottom: 14px;
+    bottom: 20px;
     display: flex;
     align-items: center;
-    gap: 10px;
-    background: rgba(255, 255, 255, 0.9);
-    padding: 6px 12px;
+    gap: 12px;
+    background: rgba(10, 15, 25, 0.85);
+    padding: 8px 16px;
     border-radius: 999px;
-    border: 1px solid rgba(20, 83, 45, 0.12);
-    backdrop-filter: blur(6px);
+    border: 1px solid rgba(0, 240, 255, 0.22);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.55);
+    z-index: 20;
   }
 
   .nav-btn {
-    border: none;
-    background: var(--dark-green);
-    color: #FFFFFF;
-    font-size: 12px;
-    font-weight: 600;
-    padding: 5px 12px;
+    border: 1px solid rgba(0, 240, 255, 0.4);
+    background: rgba(0, 240, 255, 0.1);
+    color: var(--neon-cyan);
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 6px 14px;
     border-radius: 999px;
     cursor: pointer;
-    transition: opacity 0.2s, transform 0.15s;
+    transition: all 0.2s ease;
   }
-  .nav-btn:hover { opacity: 0.9; transform: translateY(-1px); }
-  .nav-btn:disabled { opacity: 0.35; cursor: default; transform: none; }
+  .nav-btn:hover {
+    background: var(--neon-cyan);
+    color: #04060A;
+    box-shadow: 0 0 16px rgba(0, 240, 255, 0.55);
+  }
+  .nav-btn:disabled {
+    opacity: 0.28;
+    cursor: default;
+    box-shadow: none;
+    background: transparent;
+    color: #6B7F99;
+    border-color: rgba(255,255,255,0.1);
+  }
 
-  .dots-row {
-    display: flex;
-    gap: 7px;
-    align-items: center;
-    padding: 0 4px;
-  }
+  .dots-row { display: flex; gap: 8px; align-items: center; padding: 0 4px; }
   .dot-btn {
     width: 9px;
     height: 9px;
     border-radius: 999px;
     border: none;
-    background: #C1DCEC;
+    background: rgba(255, 255, 255, 0.2);
     cursor: pointer;
     transition: all 0.25s ease;
     padding: 0;
   }
   .dot-btn.active {
-    width: 24px;
-    background: var(--dark-green);
+    width: 26px;
+    background: linear-gradient(90deg, var(--neon-cyan), var(--neon-green));
+    box-shadow: 0 0 12px var(--neon-cyan);
   }
 
-  /* RIGHT: 7 SCROLL STORY SECTIONS */
+  /* RIGHT: 7 FULL-VIEWPORT DARK GLASS STORY STEPS */
   .steps-column {
-    padding: 0 26px 0 10px;
+    padding: 0 36px 0 8px;
     position: relative;
   }
 
   .step-section {
-    height: 650px;
+    height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
   }
 
   .step-card {
-    background: rgba(255, 255, 255, 0.88);
-    border: 1.5px solid #D4EAF7;
-    border-radius: 20px;
-    padding: 26px 24px;
+    background: var(--bg-panel);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 22px;
+    padding: 30px 28px;
     width: 100%;
-    box-shadow: 0 10px 28px rgba(15, 31, 23, 0.06);
-    opacity: 0.42;
-    transform: translateY(18px) scale(0.97);
+    max-width: 460px;
+    backdrop-filter: blur(18px);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    opacity: 0.28;
+    transform: translateY(24px) scale(0.96);
     transition: opacity 0.35s ease, transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
   }
 
   .step-card.is-active {
     opacity: 1;
     transform: translateY(0) scale(1);
-    border-color: var(--lavender);
-    background: #FFFFFF;
-    box-shadow: 0 16px 38px rgba(20, 83, 45, 0.11);
+    border-color: rgba(0, 240, 255, 0.48);
+    box-shadow:
+      0 24px 60px rgba(0, 0, 0, 0.72),
+      0 0 32px rgba(0, 240, 255, 0.14),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
   }
 
   .step-kicker {
     display: inline-block;
     font-size: 11.5px;
-    font-weight: 700;
+    font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: #5B3FA8;
-    background: #EFEBF9;
-    padding: 4px 11px;
+    letter-spacing: 0.08em;
+    color: var(--neon-purple);
+    background: rgba(184, 107, 255, 0.14);
+    border: 1px solid rgba(184, 107, 255, 0.35);
+    padding: 5px 12px;
     border-radius: 999px;
-    margin-bottom: 10px;
+    margin-bottom: 14px;
   }
 
   .step-title {
-    font-size: 22.5px;
-    line-height: 1.25;
+    font-size: 26px;
+    line-height: 1.24;
     font-weight: 800;
-    color: var(--dark-green);
-    margin-bottom: 10px;
+    color: #FFFFFF;
+    margin-bottom: 12px;
+    letter-spacing: -0.02em;
   }
 
   .step-body {
     font-size: 15px;
-    line-height: 1.6;
-    color: #223B2F;
-    margin-bottom: 14px;
+    line-height: 1.65;
+    color: var(--text-muted);
+    margin-bottom: 18px;
   }
+  .step-body strong { color: #E2F1FF; }
 
   .step-checklist {
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
   }
 
   .step-checklist li {
     display: flex;
     align-items: flex-start;
-    gap: 9px;
+    gap: 10px;
     font-size: 13.5px;
-    color: #1F392C;
-    background: #F4FAFD;
-    padding: 8px 11px;
-    border-radius: 10px;
-    border-left: 3px solid var(--lavender);
+    color: #D1E3F8;
+    background: rgba(255, 255, 255, 0.035);
+    padding: 10px 13px;
+    border-radius: 12px;
+    border-left: 3px solid var(--neon-green);
   }
 
-  .check-icon { color: var(--dark-green); font-weight: 800; flex-shrink: 0; }
+  .check-icon {
+    color: var(--neon-green);
+    font-weight: 900;
+    text-shadow: 0 0 8px rgba(0, 255, 157, 0.65);
+    flex-shrink: 0;
+  }
 
-  @media (max-width: 780px) {
-    .story-viewport { height: 780px; }
+  @media (max-width: 860px) {
     .story-grid { grid-template-columns: 1fr; min-height: auto; }
     .stage-column {
       position: sticky;
-      top: 5px;
-      height: 350px;
+      top: 3px;
+      height: 48vh;
       z-index: 15;
-      background: linear-gradient(180deg, #D2ECFA 0%, #E9F6FC 92%, rgba(247,251,253,0) 100%);
-      padding: 10px 12px 44px;
+      background: linear-gradient(180deg, #04060A 78%, rgba(4,6,10,0) 100%);
+      padding: 10px 14px 48px;
     }
-    .check-strip { top: 46px; left: 12px; right: 12px; }
-    .check-chip { font-size: 10px; padding: 4px 4px; }
-    .canvas-frame { height: 240px; margin-top: 46px; max-width: 100%; }
-    .steps-column { padding: 10px 14px 60px; }
-    .step-section { height: 370px; }
-    .step-title { font-size: 19px; }
+    .check-strip { top: 54px; left: 14px; right: 14px; gap: 5px; }
+    .check-chip { font-size: 10px; padding: 5px 4px; }
+    .canvas-wrap { height: calc(48vh - 110px); margin-top: 52px; }
+    .steps-column { padding: 12px 16px 80px; }
+    .step-section { height: 55vh; }
+    .step-title { font-size: 20px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .story-viewport { scroll-behavior: auto; height: auto; overflow-y: visible; }
-    .story-grid { display: block; min-height: auto; }
-    .stage-column { position: relative; height: 380px; }
-    .step-section { height: auto; margin: 16px 0; }
+    .story-viewport { scroll-behavior: auto; }
     .step-card { opacity: 1 !important; transform: none !important; }
   }
 </style>
 </head>
 <body>
-  <div class="story-viewport" id="storyViewport" tabindex="0" aria-label="Scroll-driven 360 degree medicine bottle inspection">
+  <div class="story-viewport" id="storyViewport" tabindex="0" aria-label="Full-screen 360 degree realistic medicine bottle scroll experience">
     <div class="top-progress-wrap">
       <div class="top-progress-bar" id="progressBar"></div>
     </div>
 
     <div class="story-grid">
-      <!-- LEFT: STICKY 360° TURNING BOTTLE STAGE -->
+      <!-- LEFT: FULL-HEIGHT REALISTIC 3D BOTTLE CANVAS -->
       <div class="stage-column">
         <div class="stage-header">
-          <div class="stage-badge">
-            <span class="stage-dot"></span>
-            <span id="stageLabel">Intro · Scroll to Turn Bottle</span>
+          <div class="brand-pill">
+            <span class="pulse-dot"></span>
+            <span id="stageLabel">Intro · Scroll Wheel to Spin 360°</span>
           </div>
           <div class="angle-pill" id="angleReadout">↻ 0°</div>
         </div>
 
-        <!-- 4-Point Check Tracker -->
         <div class="check-strip">
-          <div class="check-chip" id="chipType">1. Type</div>
-          <div class="check-chip" id="chipSeal">2. Seal</div>
-          <div class="check-chip" id="chipExpiry">3. Expiry</div>
-          <div class="check-chip" id="chipLocation">4. Location</div>
+          <div class="check-chip" id="chipType">1. Medicine Type</div>
+          <div class="check-chip" id="chipSeal">2. Safety Seal</div>
+          <div class="check-chip" id="chipExpiry">3. Expiration Date</div>
+          <div class="check-chip" id="chipLocation">4. Location &amp; NGO</div>
         </div>
 
-        <div class="canvas-frame">
-          <svg id="storySvg" viewBox="0 0 480 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="360 degree turning medicine bottle">
-            <defs>
-              <!-- Cylindrical shading that makes the bottle look 3D -->
-              <linearGradient id="cylBodyGrad" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#CBE7F6"/>
-                <stop offset="22%" stop-color="#FFFFFF"/>
-                <stop offset="52%" stop-color="#EDF8FD"/>
-                <stop offset="82%" stop-color="#C6E4F5"/>
-                <stop offset="100%" stop-color="#9BCBE6"/>
-              </linearGradient>
-              <linearGradient id="cylCapGrad" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#0E3B20"/>
-                <stop offset="28%" stop-color="#1E7B45"/>
-                <stop offset="58%" stop-color="#14532D"/>
-                <stop offset="100%" stop-color="#0A2B17"/>
-              </linearGradient>
-              <linearGradient id="lavenderGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#C8B9F2"/>
-                <stop offset="100%" stop-color="#9A84DC"/>
-              </linearGradient>
-              <linearGradient id="boxGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#D4ECFA"/>
-                <stop offset="100%" stop-color="#A6D5EE"/>
-              </linearGradient>
-              <!-- Clip path to wrap spinning labels cleanly around the bottle cylinder -->
-              <clipPath id="bottleLabelClip">
-                <rect x="-66" y="-44" width="132" height="146" rx="10"/>
-              </clipPath>
-              <!-- Clip path for rotating cap ridges -->
-              <clipPath id="capClip">
-                <rect x="-50" y="-128" width="100" height="38" rx="10"/>
-              </clipPath>
-              <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
-                <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#14532D" flood-opacity="0.14"/>
-              </filter>
-            </defs>
-
-            <!-- Rotating 360° Turntable Floor Ring -->
-            <g id="turntableLayer" transform="translate(240, 376)">
-              <ellipse cx="0" cy="0" rx="126" ry="24" fill="rgba(191, 227, 245, 0.45)" stroke="#9BCBE6" stroke-width="1.5" stroke-dasharray="6 6"/>
-              <ellipse cx="0" cy="0" rx="84" ry="15" fill="rgba(183, 166, 232, 0.16)"/>
-              <text x="0" y="38" text-anchor="middle" fill="#466355" font-size="10.5" font-weight="700" letter-spacing="1.2">SCROLL WHEEL TO ROTATE 360°</text>
-            </g>
-
-            <!-- STAGE 4 BACKGROUND: LOCATION & NEARBY NGO MAP -->
-            <g id="mapLayer" opacity="0">
-              <rect x="34" y="66" width="412" height="320" rx="22" fill="#F2F9FD" stroke="#BFE3F5" stroke-width="2" filter="url(#softShadow)"/>
-              <path d="M 34 176 Q 170 154 250 215 T 446 205" fill="none" stroke="#D5ECFA" stroke-width="14"/>
-              <path d="M 132 66 L 166 386" fill="none" stroke="#D5ECFA" stroke-width="12"/>
-              <path d="M 326 66 Q 305 210 348 386" fill="none" stroke="#D5ECFA" stroke-width="10"/>
-              <rect x="52" y="84" width="60" height="44" rx="10" fill="#DCFCE7"/>
-              <rect x="358" y="302" width="68" height="58" rx="12" fill="#DCFCE7"/>
-              <path d="M 162 276 Q 245 258 336 184" fill="none" stroke="#B7A6E8" stroke-width="4" stroke-dasharray="8 7" stroke-linecap="round"/>
-              <!-- Verified NGO Map Pin -->
-              <g id="ngoPin" transform="translate(346, 166)">
-                <ellipse cx="0" cy="36" rx="22" ry="7" fill="rgba(20, 83, 45, 0.16)"/>
-                <path d="M 0 -34 C -22 -34 -34 -18 -34 0 C -34 22 0 38 0 38 C 0 38 34 22 34 0 C 34 -18 22 -34 0 -34 Z" fill="#14532D"/>
-                <circle cx="0" cy="-4" r="14" fill="#FFFFFF"/>
-                <rect x="-3" y="-11" width="6" height="14" rx="1.5" fill="#14532D"/>
-                <rect x="-7" y="-7" width="14" height="6" rx="1.5" fill="#14532D"/>
-                <rect x="-64" y="44" width="128" height="24" rx="12" fill="#14532D"/>
-                <text x="0" y="60" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="700">Austin · Verified NGO ✓</text>
-              </g>
-            </g>
-
-            <!-- STAGE 5 & 6: DONATION BOX BACK -->
-            <g id="boxBackLayer" opacity="0">
-              <ellipse cx="240" cy="382" rx="115" ry="16" fill="rgba(20, 83, 45, 0.12)"/>
-              <rect x="136" y="232" width="208" height="140" rx="16" fill="#9BCDE8" stroke="#14532D" stroke-width="2.5"/>
-              <rect x="148" y="240" width="184" height="34" rx="6" fill="#77B5D6"/>
-            </g>
-
-            <!-- HERO 360° TURNING MEDICINE BOTTLE -->
-            <g id="bottleGroup" transform="translate(240, 232)" filter="url(#softShadow)">
-              <!-- Bottle cast shadow -->
-              <ellipse id="bottleShadow" cx="0" cy="144" rx="70" ry="13" fill="rgba(20, 83, 45, 0.15)"/>
-
-              <!-- Bottle main cylinder body -->
-              <path d="M -68 -56 C -68 -74 -52 -84 -42 -90 L -42 -102 L 42 -102 L 42 -90 C 52 -84 68 -74 68 -56 L 68 112 C 68 128 54 136 36 136 L -36 136 C -54 136 -68 128 -68 112 Z"
-                    fill="url(#cylBodyGrad)" stroke="#14532D" stroke-width="3"/>
-
-              <!-- Cap -->
-              <rect x="-50" y="-128" width="100" height="38" rx="10" fill="url(#cylCapGrad)" stroke="#0F1F17" stroke-width="2.5"/>
-              <!-- Spinning Cap Ridges (updated by JS rotation) -->
-              <g id="capRidges" clip-path="url(#capClip)"></g>
-
-              <!-- Tamper-Evident Safety Seal Ring around neck -->
-              <rect id="sealRing" x="-44" y="-92" width="88" height="12" rx="4" fill="#B7A6E8" stroke="#14532D" stroke-width="1.8"/>
-              <g id="sealTicks"></g>
-
-              <!-- Curved 360° Wrapping Label Surface -->
-              <g clip-path="url(#bottleLabelClip)">
-                <!-- Base white wrap -->
-                <rect x="-66" y="-44" width="132" height="146" fill="#FFFFFF"/>
-
-                <!-- FACE 0 (0°): FRONT — TYPE OF MEDICINE -->
-                <g id="faceFront">
-                  <rect x="-62" y="-42" width="124" height="142" rx="8" fill="#FFFFFF" stroke="#D5ECFA" stroke-width="1.5"/>
-                  <rect x="-62" y="-42" width="124" height="32" fill="#14532D"/>
-                  <!-- Medical Cross -->
-                  <rect x="-4" y="-34" width="8" height="16" rx="2" fill="#FFFFFF"/>
-                  <rect x="-8" y="-30" width="16" height="8" rx="2" fill="#FFFFFF"/>
-                  <text x="0" y="6" text-anchor="middle" fill="#5B3FA8" font-size="9.5" font-weight="800" letter-spacing="0.8">PAIN RELIEF</text>
-                  <text x="0" y="25" text-anchor="middle" fill="#14532D" font-size="14" font-weight="800">IBUPROFEN</text>
-                  <text x="0" y="41" text-anchor="middle" fill="#3B594B" font-size="11" font-weight="700">200 mg · Tablets</text>
-                  <rect x="-46" y="52" width="92" height="22" rx="11" fill="#EFEBF9"/>
-                  <text x="0" y="67" text-anchor="middle" fill="#4C3585" font-size="9.5" font-weight="800">TYPE: OTC SEALED</text>
-                  <text x="0" y="90" text-anchor="middle" fill="#5D786B" font-size="9" font-weight="600">24 Coated Tablets</text>
-                </g>
-
-                <!-- FACE 1 (90°): RIGHT SIDE — SEAL & PACKAGING CHECK -->
-                <g id="faceSeal">
-                  <rect x="-62" y="-42" width="124" height="142" rx="8" fill="#F8FBFE" stroke="#B7A6E8" stroke-width="1.5"/>
-                  <rect x="-62" y="-42" width="124" height="28" fill="#4C3585"/>
-                  <text x="0" y="-24" text-anchor="middle" fill="#FFFFFF" font-size="9.5" font-weight="800">SAFETY SEAL CHECK</text>
-                  <circle cx="0" cy="14" r="20" fill="#DCFCE7" stroke="#14532D" stroke-width="2"/>
-                  <path d="M -8 14 L -2 20 L 10 8" fill="none" stroke="#14532D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-                  <text x="0" y="52" text-anchor="middle" fill="#14532D" font-size="11" font-weight="800">UNOPENED</text>
-                  <text x="0" y="67" text-anchor="middle" fill="#3B594B" font-size="9.5" font-weight="600">Original Packaging</text>
-                  <text x="0" y="84" text-anchor="middle" fill="#5B3FA8" font-size="9" font-weight="700">Tamper Ring Intact</text>
-                </g>
-
-                <!-- FACE 2 (180°): BACK — EXPIRATION DATE & LOT -->
-                <g id="faceExpiry">
-                  <rect x="-62" y="-42" width="124" height="142" rx="8" fill="#FFFFFF" stroke="#14532D" stroke-width="1.5"/>
-                  <rect x="-62" y="-42" width="124" height="28" fill="#14532D"/>
-                  <text x="0" y="-24" text-anchor="middle" fill="#FFFFFF" font-size="9.5" font-weight="800">EXPIRATION DATE</text>
-                  <rect x="-50" y="-4" width="100" height="36" rx="8" fill="#DCFCE7" stroke="#14532D" stroke-width="1.8"/>
-                  <text x="0" y="10" text-anchor="middle" fill="#14532D" font-size="8.5" font-weight="700">VALID UNTIL</text>
-                  <text x="0" y="26" text-anchor="middle" fill="#14532D" font-size="14" font-weight="800">08 / 2028</text>
-                  <text x="0" y="48" text-anchor="middle" fill="#14532D" font-size="10" font-weight="800">● GREEN · 18+ MO LEFT</text>
-                  <!-- Stylized barcode -->
-                  <g transform="translate(-38, 58)" fill="#0F1F17">
-                    <rect x="0" y="0" width="3" height="24"/>
-                    <rect x="6" y="0" width="2" height="24"/>
-                    <rect x="11" y="0" width="5" height="24"/>
-                    <rect x="19" y="0" width="2" height="24"/>
-                    <rect x="24" y="0" width="4" height="24"/>
-                    <rect x="31" y="0" width="2" height="24"/>
-                    <rect x="36" y="0" width="5" height="24"/>
-                    <rect x="44" y="0" width="2" height="24"/>
-                    <rect x="49" y="0" width="4" height="24"/>
-                    <rect x="57" y="0" width="3" height="24"/>
-                    <rect x="63" y="0" width="2" height="24"/>
-                    <rect x="68" y="0" width="5" height="24"/>
-                  </g>
-                  <text x="0" y="94" text-anchor="middle" fill="#5D786B" font-size="8.5" font-weight="600">LOT #MD-4821</text>
-                </g>
-
-                <!-- FACE 3 (270°): LEFT SIDE — LOCATION & NGO MATCH -->
-                <g id="faceLocation">
-                  <rect x="-62" y="-42" width="124" height="142" rx="8" fill="#F4FAFD" stroke="#8CC6E3" stroke-width="1.5"/>
-                  <rect x="-62" y="-42" width="124" height="28" fill="#0C4A6E"/>
-                  <text x="0" y="-24" text-anchor="middle" fill="#FFFFFF" font-size="9.5" font-weight="800">LOCATION MATCH</text>
-                  <!-- Mini Pin Icon -->
-                  <path d="M 0 -2 C -11 -2 -17 6 -17 15 C -17 26 0 36 0 36 C 0 36 17 26 17 15 C 17 6 11 -2 0 -2 Z" fill="#14532D"/>
-                  <circle cx="0" cy="13" r="6" fill="#FFFFFF"/>
-                  <text x="0" y="54" text-anchor="middle" fill="#14532D" font-size="11.5" font-weight="800">AUSTIN, TX</text>
-                  <text x="0" y="69" text-anchor="middle" fill="#3B594B" font-size="9.5" font-weight="600">2 Verified Clinics</text>
-                  <rect x="-46" y="76" width="92" height="17" rx="8" fill="#EFEBF9"/>
-                  <text x="0" y="88" text-anchor="middle" fill="#4C3585" font-size="8.5" font-weight="800">ROOM TEMP · OK</text>
-                </g>
-
-                <!-- Cylindrical gloss & edge shadow overlay for 3D realism -->
-                <rect x="-66" y="-44" width="132" height="146" fill="url(#cylBodyGrad)" opacity="0.24" pointer-events="none"/>
-              </g>
-
-              <!-- Vertical bottle glass highlight -->
-              <path d="M -50 -46 L -50 112" stroke="rgba(255,255,255,0.65)" stroke-width="6" stroke-linecap="round"/>
-            </g>
-
-            <!-- CALLOUT: TYPE OF MEDICINE (Stage 1) -->
-            <g id="calloutType" opacity="0">
-              <line x1="296" y1="224" x2="340" y2="196" stroke="#14532D" stroke-width="2"/>
-              <rect x="322" y="156" width="142" height="58" rx="14" fill="#FFFFFF" stroke="#B7A6E8" stroke-width="2" filter="url(#softShadow)"/>
-              <text x="393" y="177" text-anchor="middle" fill="#5B3FA8" font-size="10" font-weight="800">TYPE CHECK ✓</text>
-              <text x="393" y="194" text-anchor="middle" fill="#14532D" font-size="11.5" font-weight="800">Pain Relief · 200 mg</text>
-              <text x="393" y="207" text-anchor="middle" fill="#476355" font-size="9.5" font-weight="600">Non-controlled · Eligible</text>
-            </g>
-
-            <!-- CALLOUT: SEAL INSPECTION (Stage 2) -->
-            <g id="calloutSeal" opacity="0">
-              <circle cx="240" cy="144" r="46" fill="none" stroke="#B7A6E8" stroke-width="3.5" stroke-dasharray="7 5"/>
-              <line x1="286" y1="136" x2="330" y2="112" stroke="#14532D" stroke-width="2"/>
-              <rect x="316" y="84" width="144" height="52" rx="14" fill="#FFFFFF" stroke="#B7A6E8" stroke-width="2" filter="url(#softShadow)"/>
-              <text x="388" y="104" text-anchor="middle" fill="#14532D" font-size="11.5" font-weight="800">Factory Seal Intact ✓</text>
-              <text x="388" y="122" text-anchor="middle" fill="#5B3FA8" font-size="10" font-weight="600">Unopened original bottle</text>
-            </g>
-
-            <!-- CALLOUT: EXPIRATION DATE SCANNER (Stage 3) -->
-            <g id="calloutExpiry" opacity="0">
-              <rect id="scanBeam" x="156" y="218" width="168" height="44" rx="10" fill="rgba(183, 166, 232, 0.22)" stroke="#B7A6E8" stroke-width="2.2"/>
-              <g transform="translate(390, 240)" filter="url(#softShadow)">
-                <rect x="-66" y="-44" width="132" height="88" rx="16" fill="#FFFFFF" stroke="#14532D" stroke-width="2"/>
-                <rect x="-66" y="-44" width="132" height="26" rx="14" fill="#14532D"/>
-                <rect x="-66" y="-26" width="132" height="10" fill="#14532D"/>
-                <text x="0" y="-27" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="700">EXPIRY CHECK ✓</text>
-                <text x="0" y="4" text-anchor="middle" fill="#14532D" font-size="16" font-weight="800">08 / 2028</text>
-                <rect x="-46" y="14" width="92" height="20" rx="10" fill="#DCFCE7"/>
-                <text x="0" y="28" text-anchor="middle" fill="#14532D" font-size="10" font-weight="800">GREEN · >6 MO</text>
-              </g>
-            </g>
-
-            <!-- STAGE 5 & 6: DONATION BOX FRONT + CLOSING FLAPS -->
-            <g id="boxFrontLayer" opacity="0">
-              <rect x="136" y="254" width="208" height="120" rx="14" fill="url(#boxGrad)" stroke="#14532D" stroke-width="2.5"/>
-              <rect x="184" y="288" width="112" height="50" rx="10" fill="#FFFFFF" stroke="#14532D" stroke-width="1.5"/>
-              <text x="240" y="310" text-anchor="middle" fill="#14532D" font-size="11" font-weight="800">ALL 4 CHECKS ✓</text>
-              <text x="240" y="326" text-anchor="middle" fill="#5B3FA8" font-size="10" font-weight="700">VERIFIED NGO</text>
-              <path id="leftFlap" d="M 136 254 L 240 254 L 222 206 L 116 206 Z" fill="#BFE3F5" stroke="#14532D" stroke-width="2.5" style="transform-origin: 136px 254px;"/>
-              <path id="rightFlap" d="M 344 254 L 240 254 L 258 206 L 364 206 Z" fill="#BFE3F5" stroke="#14532D" stroke-width="2.5" style="transform-origin: 344px 254px;"/>
-            </g>
-
-            <!-- STAGE 5: REQUEST CONFIRMED BADGE -->
-            <g id="requestBadgeLayer" opacity="0">
-              <rect x="104" y="84" width="272" height="54" rx="27" fill="#FFFFFF" stroke="#B7A6E8" stroke-width="2.5" filter="url(#softShadow)"/>
-              <circle cx="136" cy="111" r="16" fill="#EFEBF9"/>
-              <text x="136" y="117" text-anchor="middle" font-size="17">🤝</text>
-              <text x="164" y="108" fill="#14532D" font-size="12.5" font-weight="800">NGO Request Confirmed</text>
-              <text x="164" y="124" fill="#526D60" font-size="10.5" font-weight="600">Type, Seal, Expiry &amp; City matched</text>
-            </g>
-
-            <!-- STAGE 6: HAND-OVER COMPLETE BLOOM -->
-            <g id="handoverLayer" opacity="0">
-              <circle cx="240" cy="154" r="64" fill="rgba(183, 166, 232, 0.24)"/>
-              <circle cx="240" cy="154" r="46" fill="url(#lavenderGrad)" filter="url(#softShadow)"/>
-              <path d="M 240 180 C 240 180 206 158 206 137 C 206 125 215 117 226 117 C 233 117 238 121 240 126 C 242 121 247 117 254 117 C 265 117 274 125 274 137 C 274 158 240 180 240 180 Z" fill="#FFFFFF"/>
-              <path d="M 227 146 L 236 155 L 254 136" fill="none" stroke="#14532D" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="168" cy="116" r="5" fill="#B7A6E8"/>
-              <circle cx="312" cy="122" r="6" fill="#14532D"/>
-              <circle cx="300" cy="194" r="4" fill="#B7A6E8"/>
-              <circle cx="178" cy="190" r="4.5" fill="#14532D"/>
-              <rect x="135" y="396" width="210" height="32" rx="16" fill="#14532D"/>
-              <text x="240" y="417" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">Donation Marked Complete ✓</text>
-            </g>
-          </svg>
+        <div class="canvas-wrap">
+          <canvas id="bottleCanvas"></canvas>
         </div>
 
         <div class="stage-controls">
@@ -609,88 +402,88 @@
         </div>
       </div>
 
-      <!-- RIGHT: 7 SCROLL STORY STEPS -->
+      <!-- RIGHT: 7 SCROLL STORY CARDS -->
       <div class="steps-column">
         <section class="step-section" data-step="0">
           <div class="step-card is-active">
             <span class="step-kicker">Intro · 0° Front View</span>
-            <h2 class="step-title">Have unused medicine? Scroll to inspect it 360°.</h2>
+            <h2 class="step-title">Have unused medicine? Scroll to inspect it in 360°.</h2>
             <p class="step-body">
-              Use your scroll wheel to go deeper into the page. Watch the medicine bottle turn around step by step as we verify its <strong>type</strong>, <strong>safety seal</strong>, <strong>expiration date</strong>, and <strong>donation location</strong>.
+              Use your scroll wheel to go deeper. Watch the realistic medicine bottle rotate on the studio turntable while our system verifies its <strong>medicine type</strong>, <strong>factory seal</strong>, <strong>expiration date</strong>, and <strong>donation location</strong>.
             </p>
             <ul class="step-checklist">
-              <li><span class="check-icon">↻</span><span>Scroll down to spin the bottle and reveal each side of the label.</span></li>
-              <li><span class="check-icon">✓</span><span>Every verified bottle can reach a nearby charitable clinic instead of expiring.</span></li>
+              <li><span class="check-icon">↻</span><span>Scroll down smoothly to spin the bottle and inspect all 4 sides.</span></li>
+              <li><span class="check-icon">✓</span><span>Redirect sealed, in-date medicines to verified charitable clinics.</span></li>
             </ul>
           </div>
         </section>
 
         <section class="step-section" data-step="1">
           <div class="step-card">
-            <span class="step-kicker">Step 1 · Type of Medicine (30° → 60°)</span>
-            <h2 class="step-title">Check the type of medicine &amp; dosage strength.</h2>
+            <span class="step-kicker">Step 1 · Type of Medicine (20°)</span>
+            <h2 class="step-title">Verify the medicine type &amp; dosage strength.</h2>
             <p class="step-body">
-              First, confirm what kind of medicine it is (such as Pain Relief, Vitamins, Allergy, or First Aid) and note the exact strength (e.g., 200 mg). Controlled substances and refrigerated drugs are excluded.
+              Confirm the category (Pain Relief, Vitamins, Allergy, First Aid, etc.) and dosage strength printed on the front label. Controlled substances and refrigerated items are automatically excluded.
             </p>
             <ul class="step-checklist">
-              <li><span class="check-icon">✓</span><span>Match category with what local charities accept.</span></li>
-              <li><span class="check-icon">✓</span><span>Record exact name, strength, and quantity on the Donate page.</span></li>
+              <li><span class="check-icon">✓</span><span><strong>Detected:</strong> Ibuprofen 200 mg · Pain Relief (OTC).</span></li>
+              <li><span class="check-icon">✓</span><span>Matched against categories accepted by verified local NGOs.</span></li>
             </ul>
           </div>
         </section>
 
         <section class="step-section" data-step="2">
           <div class="step-card">
-            <span class="step-kicker">Step 2 · Seal &amp; Packaging (90° Side View)</span>
-            <h2 class="step-title">Turn to the side to check the factory seal.</h2>
+            <span class="step-kicker">Step 2 · Factory Seal (90° Side View)</span>
+            <h2 class="step-title">Turn 90° to verify the tamper-evident seal.</h2>
             <p class="step-body">
-              As the bottle rotates to 90°, inspect the tamper-evident safety ring and original packaging. Only unopened, factory-sealed medicines are safe to donate.
+              As the bottle turns to its side, inspect the perforated neck seal and original container. Only unopened, factory-sealed medicines can be registered.
             </p>
             <ul class="step-checklist">
-              <li><span class="check-icon">✓</span><span>Tamper-evident cap ring or blister foil must be completely intact.</span></li>
-              <li><span class="check-icon">✓</span><span>No opened, damaged, or repackaged containers.</span></li>
+              <li><span class="check-icon">✓</span><span>Child-resistant cap &amp; safety shrink band are completely intact.</span></li>
+              <li><span class="check-icon">✓</span><span>Zero tampering, moisture damage, or broken blister seals.</span></li>
             </ul>
           </div>
         </section>
 
         <section class="step-section" data-step="3">
           <div class="step-card">
-            <span class="step-kicker">Step 3 · Expiration Date (180° Back Label)</span>
-            <h2 class="step-title">Turn to the back to check the expiration date.</h2>
+            <span class="step-kicker">Step 3 · Expiration Date (180° Back View)</span>
+            <h2 class="step-title">Turn 180° to scan the expiration date.</h2>
             <p class="step-body">
-              At 180°, the back label reveals the expiration date and lot number. Our platform calculates days remaining and flags Green (&gt;6 months), Amber (3–6 months), or Red (&lt;3 months), automatically blocking expired items.
+              The back label displays the expiration date and lot code. Our platform calculates days remaining into <strong>Green (&gt;6m)</strong>, <strong>Amber (3–6m)</strong>, or <strong>Red (&lt;3m)</strong> bands and blocks expired items automatically.
             </p>
             <ul class="step-checklist">
-              <li><span class="check-icon">✓</span><span>Expired medicines are automatically blocked from registration.</span></li>
-              <li><span class="check-icon">✓</span><span>Near-expiry items are highlighted so clinics prioritize them quickly.</span></li>
+              <li><span class="check-icon">✓</span><span><strong>Scanned:</strong> EXP 08/2028 · LOT #MD-4821 (Green — Safe).</span></li>
+              <li><span class="check-icon">✓</span><span>Expired medicines are automatically removed from the dashboard.</span></li>
             </ul>
           </div>
         </section>
 
         <section class="step-section" data-step="4">
           <div class="step-card">
-            <span class="step-kicker">Step 4 · Location &amp; Nearby NGOs (270° View)</span>
-            <h2 class="step-title">Check your location &amp; match a verified NGO.</h2>
+            <span class="step-kicker">Step 4 · Location &amp; NGOs (270° Left View)</span>
+            <h2 class="step-title">Check your city &amp; match a verified NGO.</h2>
             <p class="step-body">
-              Rotating to 270° checks your city and storage conditions, then pairs your medicine with verified charitable organizations nearby that accept that medicine type.
+              Rotating to 270° verifies storage conditions and locates admin-verified clinics and charities near your city that actively accept this medicine type.
             </p>
             <ul class="step-checklist">
-              <li><span class="check-icon">✓</span><span>Search the NGO Directory by city, category, and opening hours.</span></li>
-              <li><span class="check-icon">✓</span><span>Every charity in the directory is verified by platform admins.</span></li>
+              <li><span class="check-icon">✓</span><span><strong>Location Match:</strong> Austin, TX · GreenBridge Community Clinic.</span></li>
+              <li><span class="check-icon">✓</span><span>Every charity in the directory is vetted by platform admins.</span></li>
             </ul>
           </div>
         </section>
 
         <section class="step-section" data-step="5">
           <div class="step-card">
-            <span class="step-kicker">Step 5 · Confirm Request (360° Complete Turn)</span>
-            <h2 class="step-title">Confirm the NGO's donation request.</h2>
+            <span class="step-kicker">Step 5 · Confirm Request (360° Full Turn)</span>
+            <h2 class="step-title">Confirm the verified NGO's request.</h2>
             <p class="step-body">
-              With a full 360° inspection complete, register your listing and accept a verified organization's request in the <strong>Requests</strong> tab to coordinate drop-off or pickup.
+              With all four checks green, register your medicine on the <strong>Donate</strong> page. When a verified NGO requests it, accept in one click to arrange pickup or drop-off.
             </p>
             <ul class="step-checklist">
-              <li><span class="check-icon">✓</span><span>Track status live: Listed → Requested → Accepted → Completed.</span></li>
-              <li><span class="check-icon">✓</span><span>Your personal contact details stay private from the public.</span></li>
+              <li><span class="check-icon">✓</span><span>Live status tracking: Listed → Requested → Accepted → Completed.</span></li>
+              <li><span class="check-icon">✓</span><span>Your personal contact details stay private at all times.</span></li>
             </ul>
           </div>
         </section>
@@ -698,13 +491,13 @@
         <section class="step-section" data-step="6">
           <div class="step-card">
             <span class="step-kicker">Step 6 · Hand-over Complete</span>
-            <h2 class="step-title">Seal the box, hand over, and mark complete.</h2>
+            <h2 class="step-title">Hand over the bottle &amp; mark donation complete.</h2>
             <p class="step-body">
-              Deliver or arrange pickup with the verified charity and mark the donation complete. Your unused medicine is now helping someone in your community!
+              Deliver or arrange pickup with the charity and mark the donation complete. Scroll past this screen or open the left sidebar to donate, browse NGOs, or open the live dashboard.
             </p>
             <ul class="step-checklist">
-              <li><span class="check-icon">✓</span><span>Updates the live availability &amp; impact dashboard instantly.</span></li>
-              <li><span class="check-icon">✓</span><span>Ready to begin? Use the Donate or NGO Directory links below.</span></li>
+              <li><span class="check-icon">✓</span><span>Live dashboard &amp; community impact counters update instantly.</span></li>
+              <li><span class="check-icon">✓</span><span>Open the sidebar (top-left arrow) to jump to Donate, Directory, Requests, or Dashboard.</span></li>
             </ul>
           </div>
         </section>
@@ -715,6 +508,8 @@
 <script>
 (function () {
   const viewport = document.getElementById("storyViewport");
+  const canvas = document.getElementById("bottleCanvas");
+  const ctx = canvas.getContext("2d");
   const progressBar = document.getElementById("progressBar");
   const stageLabel = document.getElementById("stageLabel");
   const angleReadout = document.getElementById("angleReadout");
@@ -729,68 +524,260 @@
   const chipExpiry = document.getElementById("chipExpiry");
   const chipLocation = document.getElementById("chipLocation");
 
-  // SVG elements
-  const bottleGroup = document.getElementById("bottleGroup");
-  const bottleShadow = document.getElementById("bottleShadow");
-  const turntableLayer = document.getElementById("turntableLayer");
-  const capRidges = document.getElementById("capRidges");
-  const sealRing = document.getElementById("sealRing");
-
-  const faceFront = document.getElementById("faceFront");
-  const faceSeal = document.getElementById("faceSeal");
-  const faceExpiry = document.getElementById("faceExpiry");
-  const faceLocation = document.getElementById("faceLocation");
-
-  const calloutType = document.getElementById("calloutType");
-  const calloutSeal = document.getElementById("calloutSeal");
-  const calloutExpiry = document.getElementById("calloutExpiry");
-  const scanBeam = document.getElementById("scanBeam");
-  const mapLayer = document.getElementById("mapLayer");
-  const ngoPin = document.getElementById("ngoPin");
-  const boxBackLayer = document.getElementById("boxBackLayer");
-  const boxFrontLayer = document.getElementById("boxFrontLayer");
-  const leftFlap = document.getElementById("leftFlap");
-  const rightFlap = document.getElementById("rightFlap");
-  const requestBadgeLayer = document.getElementById("requestBadgeLayer");
-  const handoverLayer = document.getElementById("handoverLayer");
-
   const stageNames = [
-    "Intro · Scroll to Turn Bottle",
+    "Intro · Scroll Wheel to Spin 360°",
     "Step 1 · Checking Medicine Type",
-    "Step 2 · Checking Factory Seal",
-    "Step 3 · Checking Expiration Date",
-    "Step 4 · Checking Location & NGO",
+    "Step 2 · Inspecting Safety Seal",
+    "Step 3 · Scanning Expiration Date",
+    "Step 4 · Matching Location & NGO",
     "Step 5 · Confirming NGO Request",
     "Step 6 · Hand-over Complete"
   ];
 
-  // Build 14 cylindrical cap ridges that orbit around the cap as the bottle spins
-  const NUM_RIDGES = 14;
-  const ridgeLines = [];
-  for (let i = 0; i < NUM_RIDGES; i++) {
-    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-    line.setAttribute("y1", "-122");
-    line.setAttribute("y2", "-96");
-    line.setAttribute("stroke", "rgba(255,255,255,0.34)");
-    line.setAttribute("stroke-width", "3");
-    line.setAttribute("stroke-linecap", "round");
-    capRidges.appendChild(line);
-    ridgeLines.push(line);
+  // ------------------------------------------------------------------
+  // 1. Pre-render high-resolution 360° wrap-around pharmaceutical label
+  //    Width = 1600px (maps 0° -> 360° seamlessly), Height = 440px
+  //    4 quadrants: 0° Front (Type), 90° Right (Seal), 180° Back (Expiry), 270° Left (Location)
+  // ------------------------------------------------------------------
+  const labelTex = document.createElement("canvas");
+  labelTex.width = 1600;
+  labelTex.height = 440;
+  const lctx = labelTex.getContext("2d");
+
+  function buildLabelTexture() {
+    const W = labelTex.width;
+    const H = labelTex.height;
+
+    // Dark matte carbon-satin pharmaceutical label base
+    const baseGrad = lctx.createLinearGradient(0, 0, 0, H);
+    baseGrad.addColorStop(0, "#101724");
+    baseGrad.addColorStop(0.5, "#0B101A");
+    baseGrad.addColorStop(1, "#0E1522");
+    lctx.fillStyle = baseGrad;
+    lctx.fillRect(0, 0, W, H);
+
+    // Subtle micro-grid texture for premium realistic label stock
+    lctx.strokeStyle = "rgba(0, 240, 255, 0.04)";
+    lctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 20) {
+      lctx.beginPath(); lctx.moveTo(x, 0); lctx.lineTo(x, H); lctx.stroke();
+    }
+    for (let y = 0; y < H; y += 20) {
+      lctx.beginPath(); lctx.moveTo(0, y); lctx.lineTo(W, y); lctx.stroke();
+    }
+
+    // Top & bottom metallic neon trim bars
+    const topBar = lctx.createLinearGradient(0, 0, W, 0);
+    topBar.addColorStop(0, "#00F0FF");
+    topBar.addColorStop(0.25, "#00FF9D");
+    topBar.addColorStop(0.5, "#B86BFF");
+    topBar.addColorStop(0.75, "#00F0FF");
+    topBar.addColorStop(1, "#00F0FF");
+    lctx.fillStyle = topBar;
+    lctx.fillRect(0, 0, W, 12);
+    lctx.fillRect(0, H - 10, W, 10);
+
+    // Vertical subtle dividers between the 4 faces
+    lctx.strokeStyle = "rgba(255,255,255,0.08)";
+    lctx.lineWidth = 2;
+    [200, 600, 1000, 1400].forEach(x => {
+      lctx.beginPath(); lctx.moveTo(x, 24); lctx.lineTo(x, H - 24); lctx.stroke();
+    });
+
+    // Helper: draw centered text with optional wrap around seam (x=0 / x=1600)
+    function drawFace0(cx) {
+      // FACE 0 (0°): FRONT — TYPE OF MEDICINE
+      // Neon medical cross emblem
+      lctx.fillStyle = "rgba(0, 255, 157, 0.14)";
+      lctx.beginPath(); lctx.arc(cx, 78, 34, 0, Math.PI * 2); lctx.fill();
+      lctx.strokeStyle = "#00FF9D"; lctx.lineWidth = 2.5; lctx.stroke();
+      lctx.fillStyle = "#00FF9D";
+      lctx.fillRect(cx - 7, 58, 14, 40);
+      lctx.fillRect(cx - 20, 71, 40, 14);
+
+      lctx.textAlign = "center";
+      lctx.fillStyle = "#00F0FF";
+      lctx.font = "800 20px -apple-system, BlinkMacSystemFont, sans-serif";
+      lctx.fillText("PAIN RELIEF · OTC", cx, 148);
+
+      lctx.fillStyle = "#FFFFFF";
+      lctx.font = "900 44px -apple-system, BlinkMacSystemFont, sans-serif";
+      lctx.fillText("IBUPROFEN", cx, 202);
+
+      lctx.fillStyle = "#B8CAE0";
+      lctx.font = "600 24px -apple-system, BlinkMacSystemFont, sans-serif";
+      lctx.fillText("200 mg · Coated Tablets", cx, 242);
+
+      // Pill badge
+      lctx.fillStyle = "rgba(184, 107, 255, 0.2)";
+      roundRect(lctx, cx - 132, 274, 264, 46, 23);
+      lctx.fill();
+      lctx.strokeStyle = "#B86BFF"; lctx.lineWidth = 2; lctx.stroke();
+      lctx.fillStyle = "#EAD6FF";
+      lctx.font = "800 18px -apple-system, BlinkMacSystemFont, sans-serif";
+      lctx.fillText("TYPE: NON-CONTROLLED", cx, 304);
+
+      lctx.fillStyle = "#7D95B2";
+      lctx.font = "600 18px -apple-system, BlinkMacSystemFont, sans-serif";
+      lctx.fillText("24 TABLETS · USP STANDARD", cx, 366);
+    }
+    // Draw Face 0 at x=0 and x=1600 so it wraps cleanly across the seam
+    drawFace0(0);
+    drawFace0(W);
+
+    // FACE 1 (90°, cx = 400): SAFETY SEAL & PACKAGING
+    {
+      const cx = 400;
+      lctx.textAlign = "center";
+      lctx.fillStyle = "#B86BFF";
+      lctx.font = "800 20px -apple-system, BlinkMacSystemFont, sans-serif";
+      lctx.fillText("SAFETY SEAL INSPECTION", cx, 78);
+
+      // Glowing shield checkmark
+      lctx.fillStyle = "rgba(0, 255, 157, 0.14)";
+      lctx.beginPath(); lctx.arc(cx, 165, 52, 0, Math.PI * 2); lctx.fill();
+      lctx.strokeStyle = "#00FF9D"; lctx.lineWidth = 4; lctx.stroke();
+      lctx.beginPath();
+      lctx.moveTo(cx - 22, 166);
+      lctx.lineTo(cx - 5, 183);
+      lctx.lineTo(cx + 26, 148);
+      lctx.strokeStyle = "#00FF9D"; lctx.lineWidth = 7; lctx.lineCap = "round"; lctx.lineJoin = "round";
+      lctx.stroke();
+
+      lctx.fillStyle = "#FFFFFF";
+      lctx.font = "900 32px -apple-system, BlinkMacSystemFont, sans-serif";
+      lctx.fillText("FACTORY SEALED", cx, 266);
+
+      lctx.fillStyle = "#9BB2CE";
+      lctx.font = "600 20px -apple-system, BlinkMacSystemFont, sans-serif";
+      lctx.fillText("Tamper-Evident Neck Band", cx, 304);
+      lctx.fillText("Original Unopened Bottle", cx, 336);
+
+      lctx.fillStyle = "#00F0FF";
+      lctx.font = "700 17px monospace";
+      lctx.fillText("INTEGRITY: 100% VERIFIED", cx, 384);
+    }
+
+    // FACE 2 (180°, cx = 800): EXPIRATION DATE & BARCODE
+    {
+      const cx = 800;
+      lctx.textAlign = "center";
+      lctx.fillStyle = "#00FF9D";
+      lctx.font = "800 20px -apple-system, BlinkMacSystemFont, sans-serif";
+      lctx.fillText("EXPIRATION & LOT CODE", cx, 70);
+
+      // Highlighted EXP box
+      lctx.fillStyle = "rgba(0, 255, 157, 0.14)";
+      roundRect(lctx, cx - 146, 94, 292, 108, 16);
+      lctx.fill();
+      lctx.strokeStyle = "#00FF9D"; lctx.lineWidth = 3; lctx.stroke();
+
+      lctx.fillStyle = "#9BFCD4";
+      lctx.font = "700 17px monospace";
+      lctx.fillText("EXPIRATION DATE", cx, 126);
+
+      lctx.fillStyle = "#FFFFFF";
+      lctx.font = "900 44px monospace";
+      lctx.fillText("08 / 2028", cx, 178);
+
+      lctx.fillStyle = "#00FF9D";
+      lctx.font = "800 19px -apple-system, BlinkMacSystemFont, sans-serif";
+      lctx.fillText("● GREEN BAND · 18+ MONTHS LEFT", cx, 238);
+
+      // Realistic white barcode strip
+      lctx.fillStyle = "#F4F8FD";
+      roundRect(lctx, cx - 124, 264, 248, 86, 10);
+      lctx.fill();
+      lctx.fillStyle = "#06090F";
+      const bars = [4,2,6,3,2,5,2,7,3,2,4,6,2,3,5,2,4,2,7,3,4,2,5,3,6,2,3,5];
+      let bx = cx - 104;
+      bars.forEach((w, idx) => {
+        if (idx % 2 === 0) lctx.fillRect(bx, 276, w * 1.9, 54);
+        bx += w * 1.9 + 2;
+      });
+      lctx.fillStyle = "#0B101A";
+      lctx.font = "700 15px monospace";
+      lctx.fillText("LOT #MD-4821-8840", cx, 344);
+
+      lctx.fillStyle = "#7D95B2";
+      lctx.font = "600 16px -apple-system, BlinkMacSystemFont, sans-serif";
+      lctx.fillText("AUTO-BLOCKED IF EXPIRED", cx, 386);
+    }
+
+    // FACE 3 (270°, cx = 1200): LOCATION & VERIFIED NGO MATCH
+    {
+      const cx = 1200;
+      lctx.textAlign = "center";
+      lctx.fillStyle = "#00F0FF";
+      lctx.font = "800 20px -apple-system, BlinkMacSystemFont, sans-serif";
+      lctx.fillText("LOCATION & NGO MATCH", cx, 74);
+
+      // Glowing map pin
+      lctx.fillStyle = "#00F0FF";
+      lctx.beginPath();
+      lctx.arc(cx, 146, 28, Math.PI, 0, false);
+      lctx.lineTo(cx, 206);
+      lctx.closePath();
+      lctx.fill();
+      lctx.fillStyle = "#070B12";
+      lctx.beginPath(); lctx.arc(cx, 146, 11, 0, Math.PI * 2); lctx.fill();
+
+      lctx.fillStyle = "#FFFFFF";
+      lctx.font = "900 34px -apple-system, BlinkMacSystemFont, sans-serif";
+      lctx.fillText("AUSTIN, TX", cx, 254);
+
+      lctx.fillStyle = "#B8CAE0";
+      lctx.font = "600 20px -apple-system, BlinkMacSystemFont, sans-serif";
+      lctx.fillText("GreenBridge Community Clinic", cx, 290);
+
+      lctx.fillStyle = "rgba(0, 240, 255, 0.14)";
+      roundRect(lctx, cx - 134, 314, 268, 44, 22);
+      lctx.fill();
+      lctx.strokeStyle = "#00F0FF"; lctx.lineWidth = 2; lctx.stroke();
+      lctx.fillStyle = "#00F0FF";
+      lctx.font = "800 18px -apple-system, BlinkMacSystemFont, sans-serif";
+      lctx.fillText("STORE AT 20–25°C · OK ✓", cx, 342);
+
+      lctx.fillStyle = "#00FF9D";
+      lctx.font = "700 16px monospace";
+      lctx.fillText("2 VERIFIED CLINICS NEARBY", cx, 390);
+    }
   }
 
-  // Bottle position, scale & rotation angle (degrees around Y-axis) across stages 0..6
+  function roundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+
+  buildLabelTexture();
+
+  // Floating subtle studio dust particles
+  const particles = Array.from({ length: 34 }, (_, i) => ({
+    x: (Math.sin(i * 12.9898) * 43758.5453) % 1,
+    y: (Math.sin(i * 78.233) * 19341.123) % 1,
+    r: 1 + (i % 3) * 0.85,
+    hue: i % 3 === 0 ? "#00F0FF" : (i % 3 === 1 ? "#B86BFF" : "#00FF9D"),
+    speed: 0.4 + (i % 5) * 0.18
+  })).map(p => ({ ...p, x: Math.abs(p.x), y: Math.abs(p.y) }));
+
+  // Keyframes across stages 0..6
   const keyframes = [
-    { x: 240, y: 232, scale: 1.04, tilt: 0,   angleY: 0,   op: 1.0, shadowOp: 1.0 }, // 0: Intro (0° Front)
-    { x: 205, y: 232, scale: 1.06, tilt: -3,  angleY: 16,  op: 1.0, shadowOp: 1.0 }, // 1: Type of Medicine (Front focus)
-    { x: 210, y: 232, scale: 1.06, tilt: 4,   angleY: 90,  op: 1.0, shadowOp: 1.0 }, // 2: Seal Check (90° Side)
-    { x: 196, y: 232, scale: 1.06, tilt: -2,  angleY: 180, op: 1.0, shadowOp: 1.0 }, // 3: Expiration Date (180° Back)
-    { x: 170, y: 244, scale: 0.78, tilt: 5,   angleY: 270, op: 1.0, shadowOp: 0.4 }, // 4: Location & NGO Map (270° Left)
-    { x: 240, y: 220, scale: 0.66, tilt: 0,   angleY: 360, op: 1.0, shadowOp: 0.0 }, // 5: Request Box (360° Full turn)
-    { x: 240, y: 278, scale: 0.56, tilt: 0,   angleY: 360, op: 0.0, shadowOp: 0.0 }  // 6: Inside closed box
+    { ox: 0,   oy: 0,   scale: 1.02, angleY: 0,   op: 1.0 }, // 0: Intro (0°)
+    { ox: -18, oy: 0,   scale: 1.06, angleY: 16,  op: 1.0 }, // 1: Medicine Type
+    { ox: -12, oy: 0,   scale: 1.06, angleY: 90,  op: 1.0 }, // 2: Safety Seal (90°)
+    { ox: -14, oy: 0,   scale: 1.07, angleY: 180, op: 1.0 }, // 3: Expiration Date (180°)
+    { ox: -32, oy: 6,   scale: 0.90, angleY: 270, op: 1.0 }, // 4: Location & NGO (270°)
+    { ox: 0,   oy: -10, scale: 0.82, angleY: 360, op: 1.0 }, // 5: Confirm Request (360°)
+    { ox: 0,   oy: 18,  scale: 0.72, angleY: 360, op: 0.92 } // 6: Hand-over Complete
   ];
 
+  // Build pagination dots
   let currentStep = 0;
-
   stageNames.forEach((name, idx) => {
     const dot = document.createElement("button");
     dot.className = "dot-btn" + (idx === 0 ? " active" : "");
@@ -805,10 +792,9 @@
   function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
   function lerp(a, b, t) { return a + (b - a) * t; }
   function smoothstep(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
-  function stageWeight(progress, center, radius = 0.68) {
-    const dist = Math.abs(progress - center);
-    if (dist >= radius) return 0;
-    return smoothstep(1 - dist / radius);
+  function stageWeight(p, center, radius = 0.65) {
+    const d = Math.abs(p - center);
+    return d >= radius ? 0 : smoothstep(1 - d / radius);
   }
 
   function jumpToStep(idx) {
@@ -816,61 +802,15 @@
     const maxScroll = viewport.scrollHeight - viewport.clientHeight;
     viewport.scrollTo({ top: (idx / (sections.length - 1)) * maxScroll, behavior: "smooth" });
   }
-
   prevBtn.addEventListener("click", () => jumpToStep(currentStep - 1));
   nextBtn.addEventListener("click", () => jumpToStep(currentStep + 1));
 
-  // Cylindrical projection for each of the 4 label faces (0°, 90°, 180°, 270°)
-  const faces = [
-    { el: faceFront, offset: 0 },
-    { el: faceSeal, offset: 90 },
-    { el: faceExpiry, offset: 180 },
-    { el: faceLocation, offset: 270 }
-  ];
-
-  function projectCylinder(angleDeg) {
-    const rad = (angleDeg * Math.PI) / 180;
-    const radius = 64;
-
-    // Spin cap ridges
-    for (let i = 0; i < NUM_RIDGES; i++) {
-      const a = rad + (i * Math.PI * 2) / NUM_RIDGES;
-      const cosA = Math.cos(a);
-      const x = Math.sin(a) * 46;
-      if (cosA > 0.05) {
-        ridgeLines[i].setAttribute("x1", x.toFixed(1));
-        ridgeLines[i].setAttribute("x2", x.toFixed(1));
-        ridgeLines[i].setAttribute("opacity", (cosA * 0.48).toFixed(2));
-      } else {
-        ridgeLines[i].setAttribute("opacity", "0");
-      }
-    }
-
-    // Wrap each of the 4 label faces around the cylinder
-    faces.forEach(({ el, offset }) => {
-      // Relative angle of this face to the camera
-      let rel = ((offset - angleDeg) % 360 + 540) % 360 - 180; // -180..180
-      const relRad = (rel * Math.PI) / 180;
-      const cosR = Math.cos(relRad);
-
-      if (cosR <= 0.04) {
-        el.setAttribute("opacity", "0");
-        return;
-      }
-      const tx = Math.sin(relRad) * radius;
-      const sx = Math.max(0.06, cosR);
-      const opacity = clamp((cosR - 0.04) / 0.28, 0, 1);
-      el.setAttribute("transform", `translate(${tx.toFixed(1)}, 0) scale(${sx.toFixed(3)}, 1)`);
-      el.setAttribute("opacity", opacity.toFixed(3));
-    });
-  }
-
   function updateCheckChips(progress) {
     const states = [
-      { el: chipType, label: "1. Type", start: 0.6, done: 1.55 },
-      { el: chipSeal, label: "2. Seal", start: 1.6, done: 2.55 },
-      { el: chipExpiry, label: "3. Expiry", start: 2.6, done: 3.55 },
-      { el: chipLocation, label: "4. Location", start: 3.6, done: 4.55 }
+      { el: chipType, label: "1. Medicine Type", start: 0.55, done: 1.55 },
+      { el: chipSeal, label: "2. Safety Seal", start: 1.55, done: 2.55 },
+      { el: chipExpiry, label: "3. Expiration Date", start: 2.55, done: 3.55 },
+      { el: chipLocation, label: "4. Location & NGO", start: 3.55, done: 4.55 }
     ];
     states.forEach(s => {
       if (progress >= s.done) {
@@ -886,16 +826,441 @@
     });
   }
 
-  function renderFrame() {
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reducedMotion) {
-      projectCylinder(0);
-      return;
+  // ------------------------------------------------------------------
+  // 2. Realistic 3D Cylindrical Medicine Bottle Renderer
+  // ------------------------------------------------------------------
+  function drawRealisticBottle(cx, cy, S, angleDeg, progress, alpha) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(S, S);
+    ctx.globalAlpha = alpha;
+
+    const R = 92;            // Bottle body radius
+    const bodyTop = -92;
+    const bodyBot = 148;
+    const shoulderTop = -132;
+    const neckR = 54;
+    const capR = 64;
+    const capTop = -182;
+    const capBot = -134;
+
+    // 1. Studio floor neon turntable & glossy reflection
+    const floorY = 172;
+    ctx.save();
+    // Ambient neon floor pool
+    const poolGrad = ctx.createRadialGradient(0, floorY, 10, 0, floorY, 190);
+    poolGrad.addColorStop(0, "rgba(0, 240, 255, 0.28)");
+    poolGrad.addColorStop(0.5, "rgba(184, 107, 255, 0.12)");
+    poolGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = poolGrad;
+    ctx.beginPath(); ctx.ellipse(0, floorY, 190, 38, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Rotating neon turntable ticks
+    ctx.strokeStyle = "rgba(0, 240, 255, 0.45)";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.ellipse(0, floorY, 146, 26, 0, 0, Math.PI * 2); ctx.stroke();
+
+    ctx.strokeStyle = "rgba(184, 107, 255, 0.35)";
+    ctx.setLineDash([6, 8]);
+    ctx.beginPath(); ctx.ellipse(0, floorY, 118, 20, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Orbiting angle marker dot on turntable
+    const rad = (angleDeg * Math.PI) / 180;
+    const mx = Math.sin(rad) * 146;
+    const my = floorY + Math.cos(rad) * 26;
+    ctx.fillStyle = "#00FF9D";
+    ctx.shadowColor = "#00FF9D"; ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.arc(mx, my, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Soft mirrored reflection of bottle base on obsidian floor
+    const refGrad = ctx.createLinearGradient(0, bodyBot + 4, 0, bodyBot + 72);
+    refGrad.addColorStop(0, "rgba(0, 240, 255, 0.18)");
+    refGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = refGrad;
+    roundRect(ctx, -R * 0.92, bodyBot + 8, R * 1.84, 56, 22);
+    ctx.fill();
+    ctx.restore();
+
+    // 2. Bottle Silhouette Path (realistic pharmaceutical shoulder + tapered base)
+    function traceBottleBody() {
+      ctx.beginPath();
+      ctx.moveTo(-neckR, shoulderTop);
+      ctx.bezierCurveTo(-neckR, shoulderTop + 26, -R, bodyTop - 10, -R, bodyTop + 18);
+      ctx.lineTo(-R, bodyBot - 22);
+      ctx.quadraticCurveTo(-R, bodyBot + 8, -R + 28, bodyBot + 10);
+      ctx.lineTo(R - 28, bodyBot + 10);
+      ctx.quadraticCurveTo(R, bodyBot + 8, R, bodyBot - 22);
+      ctx.lineTo(R, bodyTop + 18);
+      ctx.bezierCurveTo(R, bodyTop - 10, neckR, shoulderTop + 26, neckR, shoulderTop);
+      ctx.closePath();
     }
 
+    // 3. Smoked translucent pharmaceutical glass body with dual neon rim lighting
+    ctx.save();
+    traceBottleBody();
+    const glassGrad = ctx.createLinearGradient(-R, 0, R, 0);
+    glassGrad.addColorStop(0.00, "#0A1E2B");   // Cyan neon rim left
+    glassGrad.addColorStop(0.08, "#153244");
+    glassGrad.addColorStop(0.24, "#1C293B");   // Specular dark-glass shoulder
+    glassGrad.addColorStop(0.50, "#0B111C");   // Deep obsidian core
+    glassGrad.addColorStop(0.78, "#1A1830");
+    glassGrad.addColorStop(0.92, "#2F2054");   // Neon purple rim right
+    glassGrad.addColorStop(1.00, "#5B3299");
+    ctx.fillStyle = glassGrad;
+    ctx.fill();
+
+    // Clip inside bottle to draw visible capsules/tablets resting at the bottom
+    ctx.clip();
+    const pillColors = ["#D7F9FF", "#00FF9D", "#B86BFF", "#A7D9F5"];
+    for (let i = 0; i < 11; i++) {
+      const orbitA = rad * 0.65 + i * 0.92;
+      const px = Math.sin(orbitA) * (R * 0.56);
+      const py = bodyBot - 16 - (i % 3) * 14 + Math.cos(orbitA) * 5;
+      const rot = (i * 0.7 + rad * 0.3) % Math.PI;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(rot);
+      ctx.fillStyle = pillColors[i % pillColors.length];
+      ctx.globalAlpha = 0.24;
+      roundRect(ctx, -15, -7, 30, 14, 7);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Realistic vertical glass thickness highlights (left bright specular + right violet rim)
+    const specLeft = ctx.createLinearGradient(-R + 12, 0, -R + 36, 0);
+    specLeft.addColorStop(0, "rgba(0, 240, 255, 0)");
+    specLeft.addColorStop(0.45, "rgba(210, 250, 255, 0.36)");
+    specLeft.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = specLeft;
+    ctx.fillRect(-R + 12, shoulderTop, 24, bodyBot - shoulderTop + 14);
+
+    // Shoulder curve specular reflection
+    ctx.strokeStyle = "rgba(200, 248, 255, 0.42)";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-neckR + 8, shoulderTop + 6);
+    ctx.bezierCurveTo(-neckR + 8, shoulderTop + 26, -R + 16, bodyTop - 6, -R + 16, bodyTop + 16);
+    ctx.stroke();
+    ctx.restore();
+
+    // Crisp outer glass rim glow
+    traceBottleBody();
+    const rimStroke = ctx.createLinearGradient(-R, 0, R, 0);
+    rimStroke.addColorStop(0, "rgba(0, 240, 255, 0.78)");
+    rimStroke.addColorStop(0.5, "rgba(255, 255, 255, 0.14)");
+    rimStroke.addColorStop(1, "rgba(184, 107, 255, 0.78)");
+    ctx.strokeStyle = rimStroke;
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    // 4. TRUE 3D CYLINDRICALLY-WRAPPED LABEL (slice-by-slice perspective + cosine shading)
+    const labelTop = -56;
+    const labelH = 176;
+    const labelR = R - 1.5;
+    const slices = 92; // Smooth horizontal slices across the front 180° of the cylinder
+
+    ctx.save();
+    // Clip to rounded label band
+    roundRect(ctx, -labelR, labelTop, labelR * 2, labelH, 8);
+    ctx.clip();
+
+    const texW = labelTex.width;
+    const texH = labelTex.height;
+
+    for (let i = 0; i < slices; i++) {
+      const u0 = -1 + (2 * i) / slices;
+      const u1 = -1 + (2 * (i + 1)) / slices;
+      const x0 = u0 * labelR;
+      const x1 = u1 * labelR;
+      const w = x1 - x0 + 0.6;
+
+      // Exact cylindrical angle on front hemisphere: asin(u) in [-pi/2, +pi/2]
+      const theta = Math.asin(clamp((u0 + u1) * 0.5, -0.999, 0.999));
+      const worldDeg = ((angleDeg + (theta * 180) / Math.PI) % 360 + 360) % 360;
+      const srcX = (worldDeg / 360) * texW;
+      const sliceTexW = Math.max(1.5, ((Math.asin(clamp(u1, -1, 1)) - Math.asin(clamp(u0, -1, 1))) / (Math.PI * 2)) * texW);
+
+      // Draw wrapped texture slice
+      if (srcX + sliceTexW <= texW) {
+        ctx.drawImage(labelTex, srcX, 0, sliceTexW, texH, x0, labelTop, w, labelH);
+      } else {
+        ctx.drawImage(labelTex, srcX, 0, texW - srcX, texH, x0, labelTop, w, labelH);
+      }
+
+      // Realistic cylindrical studio shading (darken edges, bright specular highlight at -28°)
+      const cosN = Math.cos(theta);
+      const shade = 1 - Math.pow(cosN, 0.65);
+      if (shade > 0.02) {
+        ctx.fillStyle = `rgba(2, 5, 10, ${(shade * 0.72).toFixed(3)})`;
+        ctx.fillRect(x0, labelTop, w, labelH);
+      }
+      // Studio key light specular sheen
+      const specDist = Math.abs(u0 + 0.42);
+      if (specDist < 0.22) {
+        const specAlpha = (1 - specDist / 0.22) * 0.16;
+        ctx.fillStyle = `rgba(215, 250, 255, ${specAlpha.toFixed(3)})`;
+        ctx.fillRect(x0, labelTop, w, labelH);
+      }
+    }
+
+    // Subtle top/bottom label bevel edges
+    ctx.strokeStyle = "rgba(0, 240, 255, 0.25)";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(-labelR, labelTop, labelR * 2, labelH);
+    ctx.restore();
+
+    // 5. Realistic Perforated Tamper-Evident Shrink Seal around Neck
+    const wSeal = stageWeight(progress, 2, 0.68);
+    ctx.save();
+    const sealGrad = ctx.createLinearGradient(-neckR - 4, 0, neckR + 4, 0);
+    sealGrad.addColorStop(0, "#5B21B6");
+    sealGrad.addColorStop(0.28, "#C084FC");
+    sealGrad.addColorStop(0.55, "#8B5CF6");
+    sealGrad.addColorStop(1, "#3B0764");
+    ctx.fillStyle = sealGrad;
+    if (wSeal > 0.2) {
+      ctx.shadowColor = "#B86BFF";
+      ctx.shadowBlur = 18 * wSeal;
+    }
+    roundRect(ctx, -neckR - 3, capBot - 2, (neckR + 3) * 2, 16, 4);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Rotating perforation dashes on the safety seal
+    ctx.strokeStyle = "rgba(255,255,255,0.55)";
+    ctx.lineWidth = 1.5;
+    for (let k = 0; k < 18; k++) {
+      const a = rad + (k * Math.PI * 2) / 18;
+      if (Math.cos(a) > 0.08) {
+        const px = Math.sin(a) * (neckR + 1);
+        ctx.globalAlpha = alpha * Math.cos(a) * 0.7;
+        ctx.beginPath();
+        ctx.moveTo(px, capBot + 1);
+        ctx.lineTo(px, capBot + 12);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    // 6. Realistic Ribbed Child-Resistant Matte Black/Emerald Cap
+    ctx.save();
+    const capGrad = ctx.createLinearGradient(-capR, 0, capR, 0);
+    capGrad.addColorStop(0.00, "#091A16");
+    capGrad.addColorStop(0.16, "#143D32");
+    capGrad.addColorStop(0.32, "#225B4A");
+    capGrad.addColorStop(0.55, "#0D1A18");
+    capGrad.addColorStop(0.84, "#151D2B");
+    capGrad.addColorStop(1.00, "#06090F");
+    ctx.fillStyle = capGrad;
+    roundRect(ctx, -capR, capTop, capR * 2, capBot - capTop, 11);
+    ctx.fill();
+
+    // Top beveled rim of cap
+    ctx.fillStyle = "rgba(0, 255, 157, 0.16)";
+    ctx.beginPath();
+    ctx.ellipse(0, capTop + 5, capR - 5, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rotating 3D knurling ridges around the cap cylinder
+    const numRidges = 26;
+    for (let i = 0; i < numRidges; i++) {
+      const a = rad + (i * Math.PI * 2) / numRidges;
+      const cosA = Math.cos(a);
+      if (cosA > 0.04) {
+        const rx = Math.sin(a) * (capR - 3);
+        const rw = Math.max(1.2, cosA * 3.2);
+        // Dark groove + bright specular edge
+        ctx.fillStyle = `rgba(0, 0, 0, ${(cosA * 0.65).toFixed(2)})`;
+        ctx.fillRect(rx - rw * 0.5, capTop + 8, rw, capBot - capTop - 14);
+        ctx.fillStyle = `rgba(0, 255, 157, ${(cosA * 0.26).toFixed(2)})`;
+        ctx.fillRect(rx + rw * 0.4, capTop + 8, 1.2, capBot - capTop - 14);
+      }
+    }
+
+    // Cap outline highlight
+    ctx.strokeStyle = "rgba(0, 255, 157, 0.35)";
+    ctx.lineWidth = 1.5;
+    roundRect(ctx, -capR, capTop, capR * 2, capBot - capTop, 11);
+    ctx.stroke();
+    ctx.restore();
+
+    // 7. STAGE-SPECIFIC HOLOGRAPHIC NEON OVERLAYS
+    // Stage 1: Medicine Type HUD callout
+    const w1 = stageWeight(progress, 1, 0.62);
+    if (w1 > 0.02) {
+      drawNeonCallout(ctx, 112, -16, "TYPE CHECK ✓", "Pain Relief · 200 mg", "#00F0FF", w1);
+    }
+
+    // Stage 2: Safety Seal Target Ring + Callout
+    const w2 = stageWeight(progress, 2, 0.62);
+    if (w2 > 0.02) {
+      ctx.save();
+      ctx.globalAlpha = alpha * w2;
+      ctx.strokeStyle = "#B86BFF";
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([7, 6]);
+      ctx.shadowColor = "#B86BFF"; ctx.shadowBlur = 14;
+      ctx.beginPath(); ctx.arc(0, capBot + 6, 70, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+      drawNeonCallout(ctx, 108, -126, "SEAL INTACT ✓", "Unopened Factory Band", "#B86BFF", w2);
+    }
+
+    // Stage 3: Volumetric Neon Laser Scanner sweeping across Expiration Date
+    const w3 = stageWeight(progress, 3, 0.65);
+    if (w3 > 0.02) {
+      ctx.save();
+      ctx.globalAlpha = alpha * w3;
+      const scanY = -20 + Math.sin((progress - 3) * Math.PI * 3.5) * 44;
+      const laserGrad = ctx.createLinearGradient(0, scanY - 22, 0, scanY + 22);
+      laserGrad.addColorStop(0, "rgba(0, 255, 157, 0)");
+      laserGrad.addColorStop(0.5, "rgba(0, 255, 157, 0.32)");
+      laserGrad.addColorStop(1, "rgba(0, 255, 157, 0)");
+      ctx.fillStyle = laserGrad;
+      ctx.fillRect(-R - 18, scanY - 22, (R + 18) * 2, 44);
+
+      ctx.strokeStyle = "#00FF9D";
+      ctx.lineWidth = 2.4;
+      ctx.shadowColor = "#00FF9D"; ctx.shadowBlur = 16;
+      ctx.beginPath();
+      ctx.moveTo(-R - 22, scanY);
+      ctx.lineTo(R + 22, scanY);
+      ctx.stroke();
+      ctx.restore();
+      drawNeonCallout(ctx, 112, 10, "EXP 08/2028 ✓", "GREEN · 18+ MO LEFT", "#00FF9D", w3);
+    }
+
+    // Stage 4: Holographic Neon Radar Map Pin
+    const w4 = stageWeight(progress, 4, 0.68);
+    if (w4 > 0.02) {
+      ctx.save();
+      ctx.globalAlpha = alpha * w4;
+      // Glowing radar arc behind right side
+      ctx.strokeStyle = "rgba(0, 240, 255, 0.35)";
+      ctx.lineWidth = 1.6;
+      for (let r = 40; r <= 120; r += 40) {
+        ctx.beginPath(); ctx.arc(165, -20, r, 0, Math.PI * 2); ctx.stroke();
+      }
+      // Dashed route from bottle to NGO pin
+      ctx.strokeStyle = "#00F0FF";
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.moveTo(R + 8, 22);
+      ctx.quadraticCurveTo(130, 12, 165, -16);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Neon Map Pin
+      const pinY = -20 - (1 - w4) * 35;
+      ctx.fillStyle = "#00F0FF";
+      ctx.shadowColor = "#00F0FF"; ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.arc(165, pinY - 18, 16, Math.PI, 0, false);
+      ctx.lineTo(165, pinY + 14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#04060A";
+      ctx.beginPath(); ctx.arc(165, pinY - 18, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      drawNeonCallout(ctx, 116, 48, "AUSTIN, TX ✓", "GreenBridge Clinic · 2.1 mi", "#00F0FF", w4);
+    }
+
+    // Stage 5: Request Confirmed Halo
+    const w5 = stageWeight(progress, 5, 0.62);
+    if (w5 > 0.02) {
+      drawNeonCallout(ctx, 108, -96, "REQUEST ACCEPTED", "Pickup Scheduled · NGO ✓", "#B86BFF", w5);
+    }
+
+    // Stage 6: Hand-over Complete Neon Shield & Heart Check
+    const w6 = smoothstep(clamp((progress - 5.25) / 0.65, 0, 1));
+    if (w6 > 0.02) {
+      ctx.save();
+      ctx.globalAlpha = alpha * w6;
+      // Glowing outer completion aura
+      const aura = ctx.createRadialGradient(0, -10, 40, 0, -10, 175);
+      aura.addColorStop(0, "rgba(0, 255, 157, 0.22)");
+      aura.addColorStop(0.55, "rgba(184, 107, 255, 0.16)");
+      aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath(); ctx.arc(0, -10, 175, 0, Math.PI * 2); ctx.fill();
+
+      // Floating neon badge above cap
+      const by = capTop - 54;
+      ctx.fillStyle = "rgba(11, 16, 26, 0.92)";
+      ctx.strokeStyle = "#00FF9D";
+      ctx.lineWidth = 2.4;
+      ctx.shadowColor = "#00FF9D"; ctx.shadowBlur = 20;
+      roundRect(ctx, -118, by - 22, 236, 44, 22);
+      ctx.fill();
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      ctx.fillStyle = "#00FF9D";
+      ctx.font = "800 14px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("✓ DONATION COMPLETED", 0, by + 5);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function drawNeonCallout(c, x, y, title, sub, color, weight) {
+    c.save();
+    c.globalAlpha = weight;
+    const ox = x + (1 - weight) * 18;
+    // Connector line
+    c.strokeStyle = color;
+    c.lineWidth = 1.8;
+    c.beginPath();
+    c.moveTo(x - 24, y + 18);
+    c.lineTo(ox, y + 18);
+    c.stroke();
+
+    // Glass box
+    c.fillStyle = "rgba(8, 13, 22, 0.9)";
+    c.strokeStyle = color;
+    c.lineWidth = 1.6;
+    c.shadowColor = color; c.shadowBlur = 14;
+    roundRect(c, ox, y - 6, 166, 52, 12);
+    c.fill();
+    c.stroke();
+    c.shadowBlur = 0;
+
+    c.textAlign = "left";
+    c.fillStyle = color;
+    c.font = "800 12px -apple-system, BlinkMacSystemFont, sans-serif";
+    c.fillText(title, ox + 12, y + 14);
+
+    c.fillStyle = "#DCE9F8";
+    c.font = "600 11.5px -apple-system, BlinkMacSystemFont, sans-serif";
+    c.fillText(sub, ox + 12, y + 33);
+    c.restore();
+  }
+
+  // Resize canvas crisply for Retina / HiDPI displays
+  let cw = 640, ch = 560;
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cw = Math.max(300, rect.width);
+    ch = Math.max(260, rect.height);
+    canvas.width = Math.round(cw * dpr);
+    canvas.height = Math.round(ch * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", () => { resizeCanvas(); renderFrame(); });
+  resizeCanvas();
+
+  function renderFrame() {
     const maxScroll = Math.max(1, viewport.scrollHeight - viewport.clientHeight);
     const ratio = clamp(viewport.scrollTop / maxScroll, 0, 1);
-    const progress = ratio * (sections.length - 1); // 0.0 -> 6.0
+    const progress = ratio * (sections.length - 1);
 
     progressBar.style.width = (ratio * 100).toFixed(2) + "%";
 
@@ -909,76 +1274,40 @@
       nextBtn.disabled = currentStep === sections.length - 1;
     }
 
-    // Interpolate bottle transform & Y-axis rotation
     const i0 = Math.floor(progress);
     const i1 = Math.min(sections.length - 1, i0 + 1);
     const t = smoothstep(progress - i0);
     const k0 = keyframes[i0];
     const k1 = keyframes[i1];
 
-    const bx = lerp(k0.x, k1.x, t);
-    const by = lerp(k0.y, k1.y, t);
-    const bscale = lerp(k0.scale, k1.scale, t);
-    const btilt = lerp(k0.tilt, k1.tilt, t);
+    const ox = lerp(k0.ox, k1.ox, t);
+    const oy = lerp(k0.oy, k1.oy, t);
+    const scaleFactor = lerp(k0.scale, k1.scale, t);
     const angleY = lerp(k0.angleY, k1.angleY, t);
-    const bop = lerp(k0.op, k1.op, t);
-    const bsh = lerp(k0.shadowOp, k1.shadowOp, t);
+    const op = lerp(k0.op, k1.op, t);
 
-    bottleGroup.setAttribute(
-      "transform",
-      `translate(${bx.toFixed(1)}, ${by.toFixed(1)}) rotate(${btilt.toFixed(1)}) scale(${bscale.toFixed(3)})`
-    );
-    bottleGroup.setAttribute("opacity", bop.toFixed(3));
-    bottleShadow.setAttribute("opacity", bsh.toFixed(3));
     angleReadout.textContent = `↻ ${Math.round(angleY)}°`;
-
-    // Project 360° rotating bottle faces & cap ridges
-    projectCylinder(angleY);
     updateCheckChips(progress);
 
-    // Turntable visible during 360° inspection (stages 0..3)
-    const tableOp = 1 - smoothstep(clamp((progress - 3.35) / 0.55, 0, 1));
-    turntableLayer.setAttribute("opacity", tableOp.toFixed(3));
+    // Clear canvas
+    ctx.clearRect(0, 0, cw, ch);
 
-    // Stage 1: Medicine Type callout
-    const w1 = stageWeight(progress, 1, 0.65);
-    calloutType.setAttribute("opacity", w1.toFixed(3));
-    calloutType.setAttribute("transform", `translate(${((1 - w1) * 14).toFixed(1)}, 0)`);
+    // Subtle floating neon studio dust
+    particles.forEach(p => {
+      const px = p.x * cw;
+      const py = ((p.y + ratio * p.speed * 0.45) % 1) * ch;
+      ctx.fillStyle = p.hue;
+      ctx.globalAlpha = 0.22;
+      ctx.beginPath(); ctx.arc(px, py, p.r, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
 
-    // Stage 2: Safety Seal callout
-    const w2 = stageWeight(progress, 2, 0.65);
-    calloutSeal.setAttribute("opacity", w2.toFixed(3));
-    sealRing.setAttribute("fill", w2 > 0.3 ? "#9A84DC" : "#B7A6E8");
+    // Fit bottle cleanly inside any screen size
+    const baseScale = Math.min(cw / 600, ch / 470) * scaleFactor;
+    const centerX = cw * 0.46 + ox * baseScale;
+    const centerY = ch * 0.51 + oy * baseScale;
 
-    // Stage 3: Expiration Date scanner
-    const w3 = stageWeight(progress, 3, 0.68);
-    calloutExpiry.setAttribute("opacity", w3.toFixed(3));
-    const sweepY = Math.sin((progress - 3) * Math.PI * 2.2) * 18;
-    scanBeam.setAttribute("transform", `translate(0, ${sweepY.toFixed(1)})`);
-
-    // Stage 4: Location & NGO Map
-    const w4 = stageWeight(progress, 4, 0.72);
-    mapLayer.setAttribute("opacity", w4.toFixed(3));
-    const pinY = 166 - (1 - w4) * 52;
-    ngoPin.setAttribute("transform", `translate(346, ${pinY.toFixed(1)}) scale(${(0.82 + 0.18 * w4).toFixed(3)})`);
-
-    // Stage 5 & 6: Donation Box
-    const boxVis = smoothstep(clamp((progress - 4.35) / 0.65, 0, 1));
-    boxBackLayer.setAttribute("opacity", boxVis.toFixed(3));
-    boxFrontLayer.setAttribute("opacity", boxVis.toFixed(3));
-
-    const w5 = stageWeight(progress, 5, 0.66);
-    requestBadgeLayer.setAttribute("opacity", w5.toFixed(3));
-    requestBadgeLayer.setAttribute("transform", `translate(0, ${((1 - w5) * -14).toFixed(1)})`);
-
-    const closeT = smoothstep(clamp((progress - 5.15) / 0.75, 0, 1));
-    const flapAngle = lerp(0, 108, closeT);
-    leftFlap.style.transform = `rotate(${flapAngle.toFixed(1)}deg)`;
-    rightFlap.style.transform = `rotate(${(-flapAngle).toFixed(1)}deg)`;
-
-    const w6 = smoothstep(clamp((progress - 5.35) / 0.6, 0, 1));
-    handoverLayer.setAttribute("opacity", w6.toFixed(3));
-    handoverLayer.setAttribute("transform", `translate(0, ${((1 - w6) * 20).toFixed(1)})`);
+    drawRealisticBottle(centerX, centerY, baseScale, angleY, progress, op);
   }
 
   let ticking = false;
