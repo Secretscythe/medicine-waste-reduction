@@ -32,7 +32,7 @@ def render_top_navbar(active: str = "Home", dark: bool = False) -> None:
         brand_accent = "#14532D"
         sub_color = "#4B5563"
 
-    st.markdown(
+    st.html(
         f"""
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,18 +44,13 @@ def render_top_navbar(active: str = "Home", dark: bool = False) -> None:
         h1, h2, h3, h4, [data-testid="stMetricValue"] {{
             font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif !important;
         }}
-        /* Completely hide Streamlit's default left sidebar & hamburger */
         [data-testid="stSidebar"],
         [data-testid="stSidebarNav"],
         [data-testid="collapsedControl"],
-        button[kind="header"] {{
-            display: none !important;
-        }}
+        button[kind="header"],
         [data-testid="stHeader"] {{
             display: none !important;
         }}
-
-        /* Top horizontal navbar container */
         div[data-testid="stHorizontalBlock"]:has(.med-nav-brand) {{
             background: {bar_bg};
             border-bottom: 1px solid {bar_border};
@@ -66,7 +61,6 @@ def render_top_navbar(active: str = "Home", dark: bool = False) -> None:
             z-index: 999;
             margin: 0 !important;
         }}
-
         .med-nav-brand {{
             display: flex;
             align-items: baseline;
@@ -87,8 +81,6 @@ def render_top_navbar(active: str = "Home", dark: bool = False) -> None:
             letter-spacing: -0.04em;
             color: {brand_accent};
         }}
-
-        /* Style st.page_link items inside the navbar */
         div[data-testid="stHorizontalBlock"]:has(.med-nav-brand) a[data-testid="stPageLink-NavLink"] {{
             background: transparent !important;
             border: none !important;
@@ -113,8 +105,7 @@ def render_top_navbar(active: str = "Home", dark: bool = False) -> None:
             text-decoration-thickness: 2.5px;
         }}
         </style>
-        """,
-        unsafe_allow_html=True,
+        """
     )
 
     cols = st.columns([2.2, 0.9, 1.05, 1.35, 1.1, 1.2, 0.9], gap="small")
@@ -141,7 +132,7 @@ def render_top_navbar(active: str = "Home", dark: bool = False) -> None:
 
 def apply_custom_theme() -> None:
     """Inject consistent calm health-service styling across interior pages."""
-    st.markdown(
+    st.html(
         """
         <style>
         .block-container {
@@ -151,7 +142,6 @@ def apply_custom_theme() -> None:
             padding-left: 0 !important;
             padding-right: 0 !important;
         }
-        /* Keep interior page content nicely centered below the full-width top navbar */
         .block-container > div > div > div:not(:first-child) {
             max-width: 1180px;
             margin-left: auto;
@@ -215,7 +205,6 @@ def apply_custom_theme() -> None:
         .pill-lavender { background: #EDE8FB; color: #4C3585; }
         .pill-blue { background: #E0F2FE; color: #0C4A6E; }
         .pill-gray { background: #E5E7EB; color: #374151; }
-
         .disclaimer-box {
             margin-top: 2.5rem;
             padding: 1rem 1.25rem;
@@ -227,8 +216,7 @@ def apply_custom_theme() -> None:
             line-height: 1.5;
         }
         </style>
-        """,
-        unsafe_allow_html=True,
+        """
     )
 
 

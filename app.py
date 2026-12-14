@@ -20,10 +20,9 @@ st.set_page_config(
 init_db()
 
 # Full-screen obsidian black + neon styling for the Home experience
-st.markdown(
+st.html(
     """
     <style>
-    /* Full-bleed dark viewport with zero margins around the 360° scroll stage */
     html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
         background-color: #04060A !important;
         color: #F1F7FF !important;
@@ -42,7 +41,6 @@ st.markdown(
         display: block !important;
         border: none !important;
     }
-    /* Below-the-fold dark neon section */
     .home-lower {
         max-width: 1180px;
         margin: 0 auto;
@@ -69,8 +67,7 @@ st.markdown(
         line-height: 1.55;
     }
     </style>
-    """,
-    unsafe_allow_html=True,
+    """
 )
 
 # Coca-Cola-style horizontal top navigation bar (dark neon mode)
