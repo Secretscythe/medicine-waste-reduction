@@ -919,26 +919,57 @@
     const boxVis = smoothstep(clamp((progress - 4.35) / 0.65, 0, 1));
     const flapCloseT = smoothstep(clamp((progress - 5.15) / 0.65, 0, 1));
 
-    // 1. Pitch-black glossy floor with lush Lavender + Light Blue + Green neon bloom
+    // 0. Volumetric Overhead Studio Spotlight Beam (illuminates the 3D bottle from upper-left)
+    ctx.save();
+    const beamGrad = ctx.createLinearGradient(-150, -250, 90, 195);
+    beamGrad.addColorStop(0.0, "rgba(191, 227, 245, 0.14)");
+    beamGrad.addColorStop(0.45, "rgba(183, 166, 232, 0.05)");
+    beamGrad.addColorStop(1.0, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = beamGrad;
+    ctx.beginPath();
+    ctx.moveTo(-210, -260);
+    ctx.lineTo(10, -260);
+    ctx.lineTo(220, 210);
+    ctx.lineTo(-140, 210);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // 1. Pitch-black glossy floor with lush Lavender + Light Blue + Green neon bloom & 3D directional cast shadow
     const floorY = 186;
     ctx.save();
     const poolGrad = ctx.createRadialGradient(swayX * 0.6, floorY + 8, 12, swayX * 0.6, floorY + 8, 225);
-    poolGrad.addColorStop(0.00, "rgba(183, 166, 232, 0.52)");
-    poolGrad.addColorStop(0.35, "rgba(191, 227, 245, 0.28)");
-    poolGrad.addColorStop(0.65, "rgba(20, 83, 45, 0.22)");
+    poolGrad.addColorStop(0.00, "rgba(183, 166, 232, 0.50)");
+    poolGrad.addColorStop(0.35, "rgba(191, 227, 245, 0.26)");
+    poolGrad.addColorStop(0.65, "rgba(20, 83, 45, 0.20)");
     poolGrad.addColorStop(1.00, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = poolGrad;
     ctx.beginPath(); ctx.ellipse(swayX * 0.6, floorY + 8, 225, 48, 0, 0, Math.PI * 2); ctx.fill();
 
-    // Soft floating shadow shifting dynamically with sway & slant
-    const shadowShiftX = swayX - Math.sin(totalTiltRad) * 32;
-    const aoGrad = ctx.createRadialGradient(shadowShiftX, floorY - 6, 10, shadowShiftX, floorY - 6, R * 1.25);
-    aoGrad.addColorStop(0, "rgba(0, 0, 0, 0.94)");
-    aoGrad.addColorStop(0.62, "rgba(0, 0, 0, 0.52)");
+    // Dynamic 3D directional cast shadow thrown lower-right (opposite upper-left studio key light)
+    const heightScale = clamp(1 - (-hoverY / 60), 0.72, 1.15);
+    const castX = swayX + 46 - Math.sin(totalTiltRad) * 42;
+    const castGrad = ctx.createRadialGradient(castX, floorY + 4, 14, castX, floorY + 4, R * 1.55 * heightScale);
+    castGrad.addColorStop(0, "rgba(0, 0, 0, 0.92)");
+    castGrad.addColorStop(0.55, "rgba(0, 0, 0, 0.58)");
+    castGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = castGrad;
+    ctx.beginPath();
+    ctx.ellipse(castX, floorY + 4, R * 1.55 * heightScale, 26 * heightScale, 0.08, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Tight dark ambient-occlusion contact shadow directly beneath bottle heel
+    const shadowShiftX = swayX - Math.sin(totalTiltRad) * 30;
+    const aoGrad = ctx.createRadialGradient(shadowShiftX, floorY - 6, 8, shadowShiftX, floorY - 6, R * 1.1);
+    aoGrad.addColorStop(0, "rgba(0, 0, 0, 0.98)");
+    aoGrad.addColorStop(0.62, "rgba(0, 0, 0, 0.62)");
     aoGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = aoGrad;
-    ctx.beginPath(); ctx.ellipse(shadowShiftX, floorY - 6, R * 1.25, 22, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(shadowShiftX, floorY - 6, R * 1.1, 18, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
+
+    // Dynamic light shift driven by bottle slant & sway (makes specular highlights glide across the 3D surface!)
+    const lightShift = clamp(Math.sin(totalTiltRad) * 0.22 + (swayX / 120) * 0.14, -0.18, 0.18);
 
     // STAGE 5 & 6: BACK WALL OF NEON DONATION BOX (behind bottle)
     if (boxVis > 0.02) {
@@ -1030,19 +1061,20 @@
         ctx.restore();
       }
 
-      // 3. Multi-Stop Photographic White HDPE Shading + Micro-Grain
+      // 3. Dynamic 3D Directional-Lit White HDPE Shading + Micro-Grain
       ctx.save();
       traceBottleBody();
+      const hiPos = clamp(0.26 + lightShift, 0.14, 0.42);
+      const midPos = clamp(0.46 + lightShift, 0.34, 0.60);
+      const termPos = clamp(0.80 + lightShift * 0.5, 0.72, 0.88);
       const hdpeGrad = ctx.createLinearGradient(-R, 0, R, 0);
-      hdpeGrad.addColorStop(0.00, "#7590A3");
-      hdpeGrad.addColorStop(0.05, "#C7D6E2");
-      hdpeGrad.addColorStop(0.16, "#F8FAFC");
-      hdpeGrad.addColorStop(0.26, "#FFFFFF");
-      hdpeGrad.addColorStop(0.42, "#EEF2F6");
-      hdpeGrad.addColorStop(0.66, "#DCE2EA");
-      hdpeGrad.addColorStop(0.84, "#B5C0CC");
-      hdpeGrad.addColorStop(0.94, "#A9A1C7");
-      hdpeGrad.addColorStop(1.00, "#6E678A");
+      hdpeGrad.addColorStop(0.00, "#5C7C92");
+      hdpeGrad.addColorStop(0.06, "#C5D7E6");
+      hdpeGrad.addColorStop(hiPos, "#FFFFFF");      // Dynamic 3D key-light specular peak
+      hdpeGrad.addColorStop(midPos, "#E7EEF4");     // Smooth satin wrap
+      hdpeGrad.addColorStop(termPos, "#8E9CAE");    // Deep 3D core shadow terminator
+      hdpeGrad.addColorStop(0.92, "#978DB8");       // Neon Lavender rim bounce
+      hdpeGrad.addColorStop(1.00, "#4B4269");       // Deep shadow edge
       ctx.fillStyle = hdpeGrad;
       ctx.fill();
 
@@ -1052,20 +1084,33 @@
         ctx.fillRect(-R, neckTop, R * 2, bodyBot - neckTop + 26);
       }
 
-      const shoulderGloss = ctx.createRadialGradient(-20, bodyTop - 12, 4, -4, bodyTop - 4, R * 0.95);
-      shoulderGloss.addColorStop(0, "rgba(255, 255, 255, 0.98)");
-      shoulderGloss.addColorStop(0.42, "rgba(255, 255, 255, 0.48)");
+      // Dynamic 3D moving studio softbox highlight across rounded shoulder
+      const shX = -22 + lightShift * 95;
+      const shoulderGloss = ctx.createRadialGradient(shX, bodyTop - 14, 4, shX * 0.5, bodyTop - 4, R * 0.98);
+      shoulderGloss.addColorStop(0, "rgba(255, 255, 255, 1.0)");
+      shoulderGloss.addColorStop(0.38, "rgba(255, 255, 255, 0.52)");
       shoulderGloss.addColorStop(1, "rgba(255, 255, 255, 0)");
       ctx.fillStyle = shoulderGloss;
-      ctx.fillRect(-R, neckTop + 8, R * 2, 54);
+      ctx.fillRect(-R, neckTop + 8, R * 2, 58);
 
-      const softboxL = ctx.createLinearGradient(-R + 12, 0, -R + 54, 0);
+      // Gliding vertical 3D specular highlight strip down left-front of cylinder
+      const specCenter = -R + 34 + lightShift * 110;
+      const softboxL = ctx.createLinearGradient(specCenter - 24, 0, specCenter + 24, 0);
       softboxL.addColorStop(0, "rgba(255, 255, 255, 0)");
-      softboxL.addColorStop(0.35, "rgba(255, 255, 255, 0.78)");
-      softboxL.addColorStop(0.62, "rgba(255, 255, 255, 0.25)");
+      softboxL.addColorStop(0.42, "rgba(255, 255, 255, 0.82)");
+      softboxL.addColorStop(0.68, "rgba(255, 255, 255, 0.25)");
       softboxL.addColorStop(1, "rgba(255, 255, 255, 0)");
       ctx.fillStyle = softboxL;
-      ctx.fillRect(-R + 12, bodyTop, 42, bodyBot - bodyTop + 14);
+      ctx.fillRect(specCenter - 24, bodyTop, 48, bodyBot - bodyTop + 14);
+
+      // Deep 3D shadow gradient on right side away from key light
+      const rightShadow = ctx.createLinearGradient(R * 0.15, 0, R, 0);
+      rightShadow.addColorStop(0, "rgba(5, 10, 22, 0)");
+      rightShadow.addColorStop(0.65, "rgba(8, 12, 26, 0.34)");
+      rightShadow.addColorStop(0.90, "rgba(10, 8, 28, 0.48)");
+      rightShadow.addColorStop(1, "rgba(183, 166, 232, 0.18)");
+      ctx.fillStyle = rightShadow;
+      ctx.fillRect(R * 0.15, neckTop, R * 0.85, bodyBot - neckTop + 26);
 
       ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
       ctx.lineWidth = 3.2;
@@ -1201,13 +1246,17 @@
         }
 
         const shade = 1 - Math.pow(cosN, 0.72);
-        if (shade > 0.01) {
-          ctx.fillStyle = `rgba(2, 5, 11, ${(shade * 0.72).toFixed(3)})`;
+        // Stronger 3D shadow on right side of cylinder away from upper-left key light
+        const dirShadow = clamp((u0 + 0.15) * 0.38, 0, 0.42);
+        const totalShade = clamp(shade * 0.72 + dirShadow, 0, 0.88);
+        if (totalShade > 0.01) {
+          ctx.fillStyle = `rgba(2, 5, 11, ${totalShade.toFixed(3)})`;
           ctx.fillRect(x0, labelTop, w, labelH + curveSag);
         }
-        const specDist = Math.abs(u0 + 0.45);
-        if (specDist < 0.20) {
-          const specAlpha = Math.pow(1 - specDist / 0.20, 1.5) * 0.22;
+        // Gliding 3D specular softbox highlight across curved label
+        const specDist = Math.abs(u0 + 0.42 - lightShift * 1.4);
+        if (specDist < 0.22) {
+          const specAlpha = Math.pow(1 - specDist / 0.22, 1.5) * 0.28;
           ctx.fillStyle = `rgba(255, 255, 255, ${specAlpha.toFixed(3)})`;
           ctx.fillRect(x0, labelTop, w, labelH + curveSag);
         }
