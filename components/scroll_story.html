@@ -180,9 +180,9 @@
   /* Full-stage Canvas */
   .canvas-wrap {
     width: 100%;
-    height: calc(100vh - 150px);
-    max-height: 760px;
-    margin-top: 44px;
+    height: calc(100vh - 96px);
+    max-height: 820px;
+    margin-top: 0;
     position: relative;
     display: flex;
     align-items: center;
@@ -381,21 +381,6 @@
     <div class="story-grid">
       <!-- LEFT: FULL-HEIGHT REALISTIC 3D BOTTLE CANVAS -->
       <div class="stage-column">
-        <div class="stage-header">
-          <div class="brand-pill">
-            <span class="pulse-dot"></span>
-            <span id="stageLabel">Intro · Scroll Wheel to Spin 360°</span>
-          </div>
-          <div class="angle-pill" id="angleReadout">↻ 0°</div>
-        </div>
-
-        <div class="check-strip">
-          <div class="check-chip" id="chipType">1. Medicine Type</div>
-          <div class="check-chip" id="chipSeal">2. Safety Seal</div>
-          <div class="check-chip" id="chipExpiry">3. Expiration Date</div>
-          <div class="check-chip" id="chipLocation">4. Location &amp; NGO</div>
-        </div>
-
         <div class="canvas-wrap">
           <canvas id="bottleCanvas"></canvas>
         </div>
@@ -516,18 +501,11 @@
   const canvas = document.getElementById("bottleCanvas");
   const ctx = canvas.getContext("2d");
   const progressBar = document.getElementById("progressBar");
-  const stageLabel = document.getElementById("stageLabel");
-  const angleReadout = document.getElementById("angleReadout");
   const dotsRow = document.getElementById("dotsRow");
   const prevBtn = document.getElementById("prevBtn");
   const nextBtn = document.getElementById("nextBtn");
   const sections = Array.from(document.querySelectorAll(".step-section"));
   const cards = sections.map(s => s.querySelector(".step-card"));
-
-  const chipType = document.getElementById("chipType");
-  const chipSeal = document.getElementById("chipSeal");
-  const chipExpiry = document.getElementById("chipExpiry");
-  const chipLocation = document.getElementById("chipLocation");
 
   const stageNames = [
     "Intro · Scroll Wheel to Spin 360°",
@@ -841,27 +819,6 @@
   }
   prevBtn.addEventListener("click", () => jumpToStep(currentStep - 1));
   nextBtn.addEventListener("click", () => jumpToStep(currentStep + 1));
-
-  function updateCheckChips(progress) {
-    const states = [
-      { el: chipType, label: "1. Medicine Type", start: 0.55, done: 1.55 },
-      { el: chipSeal, label: "2. Safety Seal", start: 1.55, done: 2.55 },
-      { el: chipExpiry, label: "3. Expiration Date", start: 2.55, done: 3.55 },
-      { el: chipLocation, label: "4. Location & NGO", start: 3.55, done: 4.55 }
-    ];
-    states.forEach(s => {
-      if (progress >= s.done) {
-        s.el.className = "check-chip done";
-        s.el.textContent = s.label + " ✓";
-      } else if (progress >= s.start) {
-        s.el.className = "check-chip active";
-        s.el.textContent = "↻ " + s.label;
-      } else {
-        s.el.className = "check-chip";
-        s.el.textContent = s.label;
-      }
-    });
-  }
 
   // ------------------------------------------------------------------
   // 2. Photorealistic Slanted White HDPE Pharmaceutical Bottle
@@ -1405,7 +1362,6 @@
     const activeIdx = Math.round(progress);
     if (activeIdx !== currentStep) {
       currentStep = activeIdx;
-      stageLabel.textContent = stageNames[currentStep];
       dotButtons.forEach((d, i) => d.classList.toggle("active", i === currentStep));
       cards.forEach((c, i) => c.classList.toggle("is-active", i === currentStep));
       prevBtn.disabled = currentStep === 0;
@@ -1424,9 +1380,6 @@
     const angleY = lerp(k0.angleY, k1.angleY, t);
     const tiltDeg = lerp(k0.tilt, k1.tilt, t);
     const op = lerp(k0.op, k1.op, t);
-
-    angleReadout.textContent = `↻ ${Math.round(angleY)}°`;
-    updateCheckChips(progress);
 
     // Clear canvas
     ctx.clearRect(0, 0, cw, ch);
