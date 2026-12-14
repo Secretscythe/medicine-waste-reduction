@@ -81,28 +81,38 @@ def render_top_navbar(active: str = "Home", dark: bool = False) -> None:
             letter-spacing: -0.04em;
             color: {brand_accent};
         }}
-        div[data-testid="stHorizontalBlock"]:has(.med-nav-brand) a[data-testid="stPageLink-NavLink"] {{
+        /* Force high-contrast visible navbar links on both dark and light pages */
+        a[data-testid="stPageLink-NavLink"],
+        a[data-testid="stPageLink-NavLink"] p,
+        a[data-testid="stPageLink-NavLink"] span,
+        a[data-testid="stPageLink-NavLink"] div {{
+            color: {text_color} !important;
             background: transparent !important;
             border: none !important;
-            padding: 0.35rem 0.4rem !important;
-            justify-content: center !important;
-            transition: color 0.18s ease, transform 0.15s ease !important;
-        }}
-        div[data-testid="stHorizontalBlock"]:has(.med-nav-brand) a[data-testid="stPageLink-NavLink"] p {{
-            color: {text_color} !important;
-            font-size: 0.96rem !important;
+            font-size: 0.98rem !important;
             font-weight: 700 !important;
             letter-spacing: -0.01em !important;
             white-space: nowrap !important;
+            opacity: 1 !important;
         }}
-        div[data-testid="stHorizontalBlock"]:has(.med-nav-brand) a[data-testid="stPageLink-NavLink"]:hover p {{
+        a[data-testid="stPageLink-NavLink"] {{
+            padding: 0.4rem 0.55rem !important;
+            justify-content: center !important;
+            border-radius: 8px !important;
+            transition: color 0.18s ease, background 0.18s ease !important;
+        }}
+        a[data-testid="stPageLink-NavLink"]:hover,
+        a[data-testid="stPageLink-NavLink"]:hover p,
+        a[data-testid="stPageLink-NavLink"]:hover span {{
             color: {hover_color} !important;
         }}
-        div[data-testid="stHorizontalBlock"]:has(.med-nav-brand) a[data-testid="stPageLink-NavLink"][aria-current="page"] p {{
+        a[data-testid="stPageLink-NavLink"][aria-current="page"],
+        a[data-testid="stPageLink-NavLink"][aria-current="page"] p,
+        a[data-testid="stPageLink-NavLink"][aria-current="page"] span {{
             color: {active_color} !important;
-            text-decoration: underline;
-            text-underline-offset: 6px;
-            text-decoration-thickness: 2.5px;
+            text-decoration: underline !important;
+            text-underline-offset: 6px !important;
+            text-decoration-thickness: 2.5px !important;
         }}
         </style>
         """
@@ -110,11 +120,10 @@ def render_top_navbar(active: str = "Home", dark: bool = False) -> None:
 
     cols = st.columns([2.2, 0.9, 1.05, 1.35, 1.1, 1.2, 0.9], gap="small")
     with cols[0]:
-        st.markdown(
-            '<div class="med-nav-brand"><span class="tiny">THE</span>'
+        st.html(
+            '<div class="med-nav-brand"><span class="tiny">THE&nbsp;</span>'
             '<span class="script">MedShare</span>'
-            '<span class="tiny">PLATFORM</span></div>',
-            unsafe_allow_html=True,
+            '<span class="tiny">&nbsp;PLATFORM</span></div>'
         )
     with cols[1]:
         st.page_link("app.py", label="Home")
