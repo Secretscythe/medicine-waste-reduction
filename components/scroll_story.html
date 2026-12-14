@@ -782,15 +782,38 @@
     { x: 0.30, y: 0.76, r: 64, color: "rgba(0, 240, 255, 0.05)" }
   ];
 
+  // Pre-generate 18 realistic 3D pills/capsules that fly out when the cap opens in Step 1!
+  const flyingPills = Array.from({ length: 18 }, (_, i) => {
+    const spread = ((i / 17) - 0.5) * 2.2; // -1.1 .. +1.1 radians fan
+    return {
+      vx: Math.sin(spread) * (95 + (i % 4) * 32),
+      vy: -(90 + (i % 5) * 28),
+      rotSpeed: (i % 2 === 0 ? 1 : -1) * (1.8 + (i % 3) * 0.9),
+      phase: i * 0.55,
+      size: 0.78 + (i % 3) * 0.16,
+      isCapsule: i % 2 === 0,
+      colorA: i % 3 === 0 ? "#BFE3F5" : (i % 3 === 1 ? "#B7A6E8" : "#4ADE80"),
+      colorB: "#FFFFFF"
+    };
+  });
+
+  // Celebration sparks for Step 6 Hand-over Complete
+  const sparks = Array.from({ length: 22 }, (_, i) => ({
+    angle: (i / 22) * Math.PI * 2,
+    dist: 65 + (i % 4) * 24,
+    size: 2.2 + (i % 3) * 1.4,
+    color: i % 3 === 0 ? "#BFE3F5" : (i % 3 === 1 ? "#B7A6E8" : "#4ADE80")
+  }));
+
   // Keyframes across stages 0..6 (includes editorial slant tilt in degrees!)
   const keyframes = [
-    { ox: 0,   oy: -4,  scale: 1.00, angleY: 0,   tilt: -14, op: 1.0 }, // 0: Intro (hero -14° slant)
-    { ox: -16, oy: -4,  scale: 1.04, angleY: 16,  tilt: -11, op: 1.0 }, // 1: Medicine Type
-    { ox: -10, oy: -2,  scale: 1.04, angleY: 90,  tilt: 10,  op: 1.0 }, // 2: Safety Seal (90°, counter-slant)
-    { ox: -14, oy: -2,  scale: 1.05, angleY: 180, tilt: -9,  op: 1.0 }, // 3: Expiration Date (180°)
-    { ox: -28, oy: 4,   scale: 0.90, angleY: 270, tilt: 11,  op: 1.0 }, // 4: Location & NGO (270°)
-    { ox: 0,   oy: -10, scale: 0.84, angleY: 360, tilt: -6,  op: 1.0 }, // 5: Confirm Request (360°)
-    { ox: 0,   oy: 12,  scale: 0.76, angleY: 360, tilt: 0,   op: 0.96 } // 6: Hand-over Complete (upright)
+    { ox: 0,   oy: -4,  scale: 0.98, angleY: 0,   tilt: -14, op: 1.0 }, // 0: Intro (hero -14° slant)
+    { ox: -14, oy: 18,  scale: 0.96, angleY: 16,  tilt: -10, op: 1.0 }, // 1: Type (cap lifts & pills fly out!)
+    { ox: -10, oy: -2,  scale: 1.02, angleY: 90,  tilt: 11,  op: 1.0 }, // 2: Safety Seal (cap snaps shut + lock pulse)
+    { ox: -14, oy: -2,  scale: 1.03, angleY: 180, tilt: -9,  op: 1.0 }, // 3: Expiration Date (180° laser scan)
+    { ox: -34, oy: 4,   scale: 0.88, angleY: 270, tilt: 12,  op: 1.0 }, // 4: Location & NGO (270° radar + pin)
+    { ox: 0,   oy: -24, scale: 0.74, angleY: 360, tilt: -5,  op: 1.0 }, // 5: Confirm Request (lowering into neon box)
+    { ox: 0,   oy: 34,  scale: 0.62, angleY: 360, tilt: 0,   op: 0.0 }  // 6: Tucked inside closed box + heart bloom
   ];
 
   // Build pagination dots
@@ -823,13 +846,57 @@
   nextBtn.addEventListener("click", () => jumpToStep(currentStep + 1));
 
   // ------------------------------------------------------------------
-  // 2. Photorealistic Slanted White HDPE Pharmaceutical Bottle
+  // 2. Photorealistic Slanted White HDPE Bottle + Step-Synced Animations
   // ------------------------------------------------------------------
-  function drawRealisticBottle(cx, cy, S, angleDeg, tiltDeg, progress, alpha) {
+  function draw3DPill(c, isCapsule, colorA, colorB, scale) {
+    c.save();
+    c.scale(scale, scale);
+    if (isCapsule) {
+      // Two-tone glossy 3D gelatin capsule
+      const gL = c.createLinearGradient(0, -8, 0, 8);
+      gL.addColorStop(0, colorA);
+      gL.addColorStop(1, "#14532D");
+      c.fillStyle = gL;
+      roundRect(c, -18, -7.5, 20, 15, 7.5);
+      c.fill();
+
+      const gR = c.createLinearGradient(0, -8, 0, 8);
+      gR.addColorStop(0, colorB);
+      gR.addColorStop(1, "#94A3B8");
+      c.fillStyle = gR;
+      roundRect(c, -1, -7.5, 19, 15, 7.5);
+      c.fill();
+
+      // Glossy specular highlight streak
+      c.fillStyle = "rgba(255,255,255,0.82)";
+      roundRect(c, -13, -5.2, 24, 2.6, 1.3);
+      c.fill();
+    } else {
+      // Coated round pharmaceutical tablet with bevel & score line
+      const gT = c.createRadialGradient(-3, -4, 1, 0, 0, 12);
+      gT.addColorStop(0, "#FFFFFF");
+      gT.addColorStop(0.65, colorA);
+      gT.addColorStop(1, "#334155");
+      c.fillStyle = gT;
+      c.beginPath(); c.ellipse(0, 0, 12, 9, 0, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = "rgba(15, 23, 42, 0.25)";
+      c.lineWidth = 1.2;
+      c.beginPath(); c.moveTo(-7, 0); c.lineTo(7, 0); c.stroke();
+    }
+    c.restore();
+  }
+
+  function drawRealisticBottle(cx, cy, S, angleDeg, tiltDeg, progress, alpha, timeSec) {
     ctx.save();
     ctx.translate(cx, cy);
     ctx.scale(S, S);
-    ctx.globalAlpha = alpha;
+
+    // Continuous alive side-to-side sway & gentle levitation hover
+    const swayAmt = 1 - smoothstep(clamp((progress - 4.7) / 0.8, 0, 1));
+    const swayX = Math.sin(timeSec * 1.65) * 14 * swayAmt;
+    const hoverY = Math.sin(timeSec * 2.2) * 7 * swayAmt;
+    const swayTilt = Math.sin(timeSec * 1.65) * 5.2 * swayAmt;
+    const totalTiltRad = ((tiltDeg + swayTilt) * Math.PI) / 180;
 
     const R = 90;
     const bodyTop = -84;
@@ -841,42 +908,30 @@
     const capSkirtY = -140;
     const capBot = -122;
     const rad = (angleDeg * Math.PI) / 180;
-    const tiltRad = (tiltDeg * Math.PI) / 180;
 
-    // 1. Pitch-black glossy floor with lush Lavender + Light Blue + Green neon bloom (reference glow)
+    // Step 1 animation driver: cap pops open & pills fly out!
+    const wOpen = stageWeight(progress, 1, 0.68);
+    const capLiftY = -wOpen * 86;
+    const capTiltRad = wOpen * 0.34;
+    const capSpinRad = rad + wOpen * 2.8;
+
+    // Step 5 & 6 animation driver: Neon Donation Box
+    const boxVis = smoothstep(clamp((progress - 4.35) / 0.65, 0, 1));
+    const flapCloseT = smoothstep(clamp((progress - 5.15) / 0.65, 0, 1));
+
+    // 1. Pitch-black glossy floor with lush Lavender + Light Blue + Green neon bloom
     const floorY = 186;
     ctx.save();
-    const poolGrad = ctx.createRadialGradient(0, floorY + 8, 12, 0, floorY + 8, 225);
+    const poolGrad = ctx.createRadialGradient(swayX * 0.6, floorY + 8, 12, swayX * 0.6, floorY + 8, 225);
     poolGrad.addColorStop(0.00, "rgba(183, 166, 232, 0.52)");
     poolGrad.addColorStop(0.35, "rgba(191, 227, 245, 0.28)");
     poolGrad.addColorStop(0.65, "rgba(20, 83, 45, 0.22)");
     poolGrad.addColorStop(1.00, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = poolGrad;
-    ctx.beginPath(); ctx.ellipse(0, floorY + 8, 225, 48, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(swayX * 0.6, floorY + 8, 225, 48, 0, 0, Math.PI * 2); ctx.fill();
 
-    // Glowing neon-tube turntable rings (Light Blue + Lavender)
-    ctx.strokeStyle = "#BFE3F5";
-    ctx.shadowColor = "#BFE3F5"; ctx.shadowBlur = 16;
-    ctx.lineWidth = 2.0;
-    ctx.beginPath(); ctx.ellipse(0, floorY, 158, 26, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = "#B7A6E8";
-    ctx.shadowColor = "#B7A6E8"; ctx.shadowBlur = 14;
-    ctx.lineWidth = 1.6;
-    ctx.setLineDash([6, 9]);
-    ctx.beginPath(); ctx.ellipse(0, floorY, 126, 20, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.shadowBlur = 0;
-
-    // Orbiting neon-green beacon
-    const mx = Math.sin(rad) * 158;
-    const my = floorY + Math.cos(rad) * 26;
-    ctx.fillStyle = "#4ADE80";
-    ctx.shadowColor = "#22C55E"; ctx.shadowBlur = 16;
-    ctx.beginPath(); ctx.arc(mx, my, 5, 0, Math.PI * 2); ctx.fill();
-    ctx.shadowBlur = 0;
-
-    // Soft floating shadow shifted slightly toward the slanted bottom edge
-    const shadowShiftX = -Math.sin(tiltRad) * 32;
+    // Soft floating shadow shifting dynamically with sway & slant
+    const shadowShiftX = swayX - Math.sin(totalTiltRad) * 32;
     const aoGrad = ctx.createRadialGradient(shadowShiftX, floorY - 6, 10, shadowShiftX, floorY - 6, R * 1.25);
     aoGrad.addColorStop(0, "rgba(0, 0, 0, 0.94)");
     aoGrad.addColorStop(0.62, "rgba(0, 0, 0, 0.52)");
@@ -885,311 +940,450 @@
     ctx.beginPath(); ctx.ellipse(shadowShiftX, floorY - 6, R * 1.25, 22, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
 
-    // Apply editorial slant rotation to the entire physical bottle!
-    ctx.save();
-    ctx.rotate(tiltRad);
-
-    // 2. White HDPE Bottle Body Path (compact rounded shoulders + straight cylinder + curved 3D base)
-    function traceBottleBody() {
-      ctx.beginPath();
-      ctx.moveTo(-neckR, neckTop);
-      ctx.lineTo(-neckR, neckTop + 16);
-      ctx.bezierCurveTo(-neckR, neckTop + 26, -R, bodyTop - 22, -R, bodyTop + 14);
-      ctx.lineTo(-R, bodyBot - 16);
-      ctx.bezierCurveTo(-R, bodyBot + 10, -R + 18, bodyBot + 18, 0, bodyBot + 20);
-      ctx.bezierCurveTo(R - 18, bodyBot + 18, R, bodyBot + 10, R, bodyBot - 16);
-      ctx.lineTo(R, bodyTop + 14);
-      ctx.bezierCurveTo(R, bodyTop - 22, neckR, neckTop + 26, neckR, neckTop + 16);
-      ctx.lineTo(neckR, neckTop);
-      ctx.closePath();
+    // STAGE 5 & 6: BACK WALL OF NEON DONATION BOX (behind bottle)
+    if (boxVis > 0.02) {
+      ctx.save();
+      ctx.globalAlpha = boxVis;
+      ctx.fillStyle = "#06090F";
+      ctx.strokeStyle = "#B7A6E8";
+      ctx.lineWidth = 2.2;
+      ctx.shadowColor = "#B7A6E8"; ctx.shadowBlur = 18;
+      roundRect(ctx, -124, 24, 248, 152, 16);
+      ctx.fill();
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      // Inner recessed dark cavity
+      ctx.fillStyle = "#020306";
+      roundRect(ctx, -112, 32, 224, 34, 8);
+      ctx.fill();
+      ctx.restore();
     }
 
-    // 3. Multi-Stop Photographic White HDPE Shading + Micro-Grain
-    ctx.save();
-    traceBottleBody();
-    const hdpeGrad = ctx.createLinearGradient(-R, 0, R, 0);
-    hdpeGrad.addColorStop(0.00, "#7590A3");   // Cool cyan-tinted studio shadow edge
-    hdpeGrad.addColorStop(0.05, "#C7D6E2");   // Edge bounce
-    hdpeGrad.addColorStop(0.16, "#F8FAFC");
-    hdpeGrad.addColorStop(0.26, "#FFFFFF");   // Primary studio softbox highlight
-    hdpeGrad.addColorStop(0.42, "#EEF2F6");   // Pure satin white
-    hdpeGrad.addColorStop(0.66, "#DCE2EA");   // Smooth cylindrical falloff
-    hdpeGrad.addColorStop(0.84, "#B5C0CC");   // Core terminator shadow
-    hdpeGrad.addColorStop(0.94, "#A9A1C7");   // Subtle neon violet rim bounce
-    hdpeGrad.addColorStop(1.00, "#6E678A");   // Far right contour
-    ctx.fillStyle = hdpeGrad;
-    ctx.fill();
+    // Apply sway + hover + editorial slant to the physical bottle!
+    if (alpha > 0.02) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(swayX, hoverY);
+      ctx.rotate(totalTiltRad);
 
-    ctx.clip();
-
-    // Subtle matte HDPE plastic micro-grain texture
-    if (grainPattern) {
-      ctx.fillStyle = grainPattern;
-      ctx.fillRect(-R, neckTop, R * 2, bodyBot - neckTop + 26);
-    }
-
-    // Broad softbox specular crescent across the rounded white shoulders
-    const shoulderGloss = ctx.createRadialGradient(-20, bodyTop - 12, 4, -4, bodyTop - 4, R * 0.95);
-    shoulderGloss.addColorStop(0, "rgba(255, 255, 255, 0.98)");
-    shoulderGloss.addColorStop(0.42, "rgba(255, 255, 255, 0.48)");
-    shoulderGloss.addColorStop(1, "rgba(255, 255, 255, 0)");
-    ctx.fillStyle = shoulderGloss;
-    ctx.fillRect(-R, neckTop + 8, R * 2, 54);
-
-    // Secondary crisp studio diffuser reflection strip down left-front of cylinder
-    const softboxL = ctx.createLinearGradient(-R + 12, 0, -R + 54, 0);
-    softboxL.addColorStop(0, "rgba(255, 255, 255, 0)");
-    softboxL.addColorStop(0.35, "rgba(255, 255, 255, 0.78)");
-    softboxL.addColorStop(0.62, "rgba(255, 255, 255, 0.25)");
-    softboxL.addColorStop(1, "rgba(255, 255, 255, 0)");
-    ctx.fillStyle = softboxL;
-    ctx.fillRect(-R + 12, bodyTop, 42, bodyBot - bodyTop + 14);
-
-    // Razor-sharp secondary specular highlight on left shoulder curve
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
-    ctx.lineWidth = 3.2;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(-neckR + 10, neckTop + 18);
-    ctx.bezierCurveTo(-neckR + 10, neckTop + 28, -R + 22, bodyTop - 14, -R + 22, bodyTop + 12);
-    ctx.stroke();
-
-    // Realistic bottom heel roll-off & floor bounce
-    const baseShade = ctx.createLinearGradient(0, bodyBot - 16, 0, bodyBot + 22);
-    baseShade.addColorStop(0, "rgba(15, 23, 42, 0)");
-    baseShade.addColorStop(0.62, "rgba(15, 23, 42, 0.24)");
-    baseShade.addColorStop(1, "rgba(8, 12, 24, 0.68)");
-    ctx.fillStyle = baseShade;
-    ctx.fillRect(-R, bodyBot - 16, R * 2, 40);
-
-    // Deep realistic ambient occlusion shadow cast by the overhanging cap onto the neck
-    const neckShadow = ctx.createLinearGradient(0, neckTop - 2, 0, neckTop + 30);
-    neckShadow.addColorStop(0, "rgba(10, 16, 28, 0.78)");
-    neckShadow.addColorStop(0.38, "rgba(15, 23, 42, 0.36)");
-    neckShadow.addColorStop(1, "rgba(15, 23, 42, 0)");
-    ctx.fillStyle = neckShadow;
-    ctx.fillRect(-neckR - 6, neckTop - 2, (neckR + 6) * 2, 32);
-
-    // Intense neon-tube rim light kisses (Light Blue left, Lavender Purple right)
-    const leftNeonRim = ctx.createLinearGradient(-R, 0, -R + 18, 0);
-    leftNeonRim.addColorStop(0, "rgba(191, 227, 245, 0.92)");
-    leftNeonRim.addColorStop(0.5, "rgba(191, 227, 245, 0.35)");
-    leftNeonRim.addColorStop(1, "rgba(191, 227, 245, 0)");
-    ctx.fillStyle = leftNeonRim;
-    ctx.fillRect(-R, bodyTop - 18, 18, bodyBot - bodyTop + 40);
-
-    const rightNeonRim = ctx.createLinearGradient(R - 18, 0, R, 0);
-    rightNeonRim.addColorStop(0, "rgba(183, 166, 232, 0)");
-    rightNeonRim.addColorStop(0.5, "rgba(183, 166, 232, 0.42)");
-    rightNeonRim.addColorStop(1, "rgba(183, 166, 232, 0.92)");
-    ctx.fillStyle = rightNeonRim;
-    ctx.fillRect(R - 18, bodyTop - 18, 18, bodyBot - bodyTop + 40);
-    ctx.restore();
-
-    // Subtle glossy translucent tamper-evident neck shrink band
-    const wSeal = stageWeight(progress, 2, 0.68);
-    ctx.save();
-    const sealY = neckTop + 2;
-    const sealH = 14;
-    const sealGrad = ctx.createLinearGradient(-neckR - 1, 0, neckR + 1, 0);
-    sealGrad.addColorStop(0.00, "rgba(109, 40, 217, 0.50)");
-    sealGrad.addColorStop(0.25, "rgba(233, 213, 255, 0.82)");
-    sealGrad.addColorStop(0.55, "rgba(167, 139, 250, 0.52)");
-    sealGrad.addColorStop(1.00, "rgba(76, 29, 149, 0.56)");
-    ctx.fillStyle = sealGrad;
-    if (wSeal > 0.2) {
-      ctx.shadowColor = "#B86BFF";
-      ctx.shadowBlur = 18 * wSeal;
-    }
-    ctx.beginPath();
-    ctx.moveTo(-neckR - 1, sealY);
-    ctx.quadraticCurveTo(0, sealY + 5, neckR + 1, sealY);
-    ctx.lineTo(neckR + 1, sealY + sealH);
-    ctx.quadraticCurveTo(0, sealY + sealH + 5, -neckR - 1, sealY + sealH);
-    ctx.closePath();
-    ctx.fill();
-    ctx.shadowBlur = 0;
-
-    // Micro-perforations curving around neck seal
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
-    ctx.lineWidth = 1.2;
-    for (let k = 0; k < 22; k++) {
-      const a = rad + (k * Math.PI * 2) / 22;
-      if (Math.cos(a) > 0.08) {
-        const px = Math.sin(a) * neckR;
-        const curveDrop = Math.cos(a) * 3;
-        ctx.globalAlpha = alpha * Math.cos(a) * 0.78;
+      // 2. White HDPE Bottle Body Path
+      function traceBottleBody() {
         ctx.beginPath();
-        ctx.moveTo(px, sealY + 2 + curveDrop);
-        ctx.lineTo(px, sealY + sealH - 2 + curveDrop);
+        ctx.moveTo(-neckR, neckTop);
+        ctx.lineTo(-neckR, neckTop + 16);
+        ctx.bezierCurveTo(-neckR, neckTop + 26, -R, bodyTop - 22, -R, bodyTop + 14);
+        ctx.lineTo(-R, bodyBot - 16);
+        ctx.bezierCurveTo(-R, bodyBot + 10, -R + 18, bodyBot + 18, 0, bodyBot + 20);
+        ctx.bezierCurveTo(R - 18, bodyBot + 18, R, bodyBot + 10, R, bodyBot - 16);
+        ctx.lineTo(R, bodyTop + 14);
+        ctx.bezierCurveTo(R, bodyTop - 22, neckR, neckTop + 26, neckR, neckTop + 16);
+        ctx.lineTo(neckR, neckTop);
+        ctx.closePath();
+      }
+
+      // Open bottle mouth & realistic spiral glass/plastic screw threads when cap lifts in Step 1!
+      if (wOpen > 0.04) {
+        ctx.save();
+        // Threaded neck extension
+        const threadGrad = ctx.createLinearGradient(-neckR, 0, neckR, 0);
+        threadGrad.addColorStop(0, "#94A3B8");
+        threadGrad.addColorStop(0.28, "#FFFFFF");
+        threadGrad.addColorStop(0.75, "#CBD5E1");
+        threadGrad.addColorStop(1, "#64748B");
+        ctx.fillStyle = threadGrad;
+        roundRect(ctx, -neckR + 3, neckTop - 22, (neckR - 3) * 2, 26, 6);
+        ctx.fill();
+
+        // Spiral screw threads
+        ctx.strokeStyle = "rgba(71, 85, 105, 0.52)";
+        ctx.lineWidth = 2.4;
+        for (let t = 0; t < 3; t++) {
+          const ty = neckTop - 16 + t * 7;
+          ctx.beginPath();
+          ctx.moveTo(-neckR + 4, ty);
+          ctx.quadraticCurveTo(0, ty + 6, neckR - 4, ty - 2);
+          ctx.stroke();
+        }
+
+        // Dark open bottle mouth cavity + inner neon glow
+        ctx.fillStyle = "#05070C";
+        ctx.beginPath();
+        ctx.ellipse(0, neckTop - 21, neckR - 6, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#BFE3F5";
+        ctx.lineWidth = 1.6;
         ctx.stroke();
-      }
-    }
-    ctx.restore();
 
-    // 4. TRUE 3D CURVED CYLINDRICAL LABEL (with subtle 3D elliptical top/bottom curve!)
-    const labelTop = -50;
-    const labelH = 172;
-    const labelR = R - 0.3;
-    const curveSag = 7.5; // Matches slightly-elevated camera perspective
-    const slices = 96;
-
-    // Curved paper-edge drop shadow on white HDPE body
-    ctx.save();
-    ctx.strokeStyle = "rgba(15, 23, 42, 0.28)";
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(-labelR + 1, labelTop - 1);
-    ctx.quadraticCurveTo(0, labelTop + curveSag - 1, labelR - 1, labelTop - 1);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(-labelR + 1, labelTop + labelH + 1);
-    ctx.quadraticCurveTo(0, labelTop + labelH + curveSag + 1, labelR - 1, labelTop + labelH + 1);
-    ctx.stroke();
-    ctx.restore();
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(-labelR, labelTop);
-    ctx.quadraticCurveTo(0, labelTop + curveSag, labelR, labelTop);
-    ctx.lineTo(labelR, labelTop + labelH);
-    ctx.quadraticCurveTo(0, labelTop + labelH + curveSag, -labelR, labelTop + labelH);
-    ctx.closePath();
-    ctx.clip();
-
-    const texW = labelTex.width;
-    const texH = labelTex.height;
-
-    for (let i = 0; i < slices; i++) {
-      const u0 = -1 + (2 * i) / slices;
-      const u1 = -1 + (2 * (i + 1)) / slices;
-      const x0 = u0 * labelR;
-      const x1 = u1 * labelR;
-      const w = x1 - x0 + 0.65;
-
-      const theta = Math.asin(clamp((u0 + u1) * 0.5, -0.999, 0.999));
-      const cosN = Math.cos(theta);
-      const yOffset = cosN * (curveSag * 0.55); // Curve text gently along cylinder perspective
-      const worldDeg = ((angleDeg + (theta * 180) / Math.PI) % 360 + 360) % 360;
-      const srcX = (worldDeg / 360) * texW;
-      const sliceTexW = Math.max(1.5, ((Math.asin(clamp(u1, -1, 1)) - Math.asin(clamp(u0, -1, 1))) / (Math.PI * 2)) * texW);
-
-      if (srcX + sliceTexW <= texW) {
-        ctx.drawImage(labelTex, srcX, 0, sliceTexW, texH, x0, labelTop + yOffset, w, labelH);
-      } else {
-        ctx.drawImage(labelTex, srcX, 0, texW - srcX, texH, x0, labelTop + yOffset, w, labelH);
+        // Glowing light beam rising out of open bottle mouth
+        const mouthBeam = ctx.createLinearGradient(0, neckTop - 130, 0, neckTop - 18);
+        mouthBeam.addColorStop(0, "rgba(191, 227, 245, 0)");
+        mouthBeam.addColorStop(0.55, `rgba(183, 166, 232, ${(0.28 * wOpen).toFixed(2)})`);
+        mouthBeam.addColorStop(1, `rgba(191, 227, 245, ${(0.55 * wOpen).toFixed(2)})`);
+        ctx.fillStyle = mouthBeam;
+        ctx.beginPath();
+        ctx.moveTo(-neckR + 10, neckTop - 20);
+        ctx.lineTo(-neckR - 55, neckTop - 135);
+        ctx.lineTo(neckR + 55, neckTop - 135);
+        ctx.lineTo(neckR - 10, neckTop - 20);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
       }
 
-      // Cylindrical lighting falloff
-      const shade = 1 - Math.pow(cosN, 0.72);
-      if (shade > 0.01) {
-        ctx.fillStyle = `rgba(2, 5, 11, ${(shade * 0.72).toFixed(3)})`;
-        ctx.fillRect(x0, labelTop, w, labelH + curveSag);
-      }
-      // Satin label softbox sheen on left-front
-      const specDist = Math.abs(u0 + 0.45);
-      if (specDist < 0.20) {
-        const specAlpha = Math.pow(1 - specDist / 0.20, 1.5) * 0.22;
-        ctx.fillStyle = `rgba(255, 255, 255, ${specAlpha.toFixed(3)})`;
-        ctx.fillRect(x0, labelTop, w, labelH + curveSag);
-      }
-    }
-    ctx.restore();
+      // 3. Multi-Stop Photographic White HDPE Shading + Micro-Grain
+      ctx.save();
+      traceBottleBody();
+      const hdpeGrad = ctx.createLinearGradient(-R, 0, R, 0);
+      hdpeGrad.addColorStop(0.00, "#7590A3");
+      hdpeGrad.addColorStop(0.05, "#C7D6E2");
+      hdpeGrad.addColorStop(0.16, "#F8FAFC");
+      hdpeGrad.addColorStop(0.26, "#FFFFFF");
+      hdpeGrad.addColorStop(0.42, "#EEF2F6");
+      hdpeGrad.addColorStop(0.66, "#DCE2EA");
+      hdpeGrad.addColorStop(0.84, "#B5C0CC");
+      hdpeGrad.addColorStop(0.94, "#A9A1C7");
+      hdpeGrad.addColorStop(1.00, "#6E678A");
+      ctx.fillStyle = hdpeGrad;
+      ctx.fill();
 
-    // 5. PHOTOREALISTIC WIDE WHITE RIBBED CHILD-RESISTANT CAP
-    ctx.save();
-    function traceCapBody() {
+      ctx.clip();
+      if (grainPattern) {
+        ctx.fillStyle = grainPattern;
+        ctx.fillRect(-R, neckTop, R * 2, bodyBot - neckTop + 26);
+      }
+
+      const shoulderGloss = ctx.createRadialGradient(-20, bodyTop - 12, 4, -4, bodyTop - 4, R * 0.95);
+      shoulderGloss.addColorStop(0, "rgba(255, 255, 255, 0.98)");
+      shoulderGloss.addColorStop(0.42, "rgba(255, 255, 255, 0.48)");
+      shoulderGloss.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = shoulderGloss;
+      ctx.fillRect(-R, neckTop + 8, R * 2, 54);
+
+      const softboxL = ctx.createLinearGradient(-R + 12, 0, -R + 54, 0);
+      softboxL.addColorStop(0, "rgba(255, 255, 255, 0)");
+      softboxL.addColorStop(0.35, "rgba(255, 255, 255, 0.78)");
+      softboxL.addColorStop(0.62, "rgba(255, 255, 255, 0.25)");
+      softboxL.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = softboxL;
+      ctx.fillRect(-R + 12, bodyTop, 42, bodyBot - bodyTop + 14);
+
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = "round";
       ctx.beginPath();
-      ctx.moveTo(-capR, capTop + 11);
-      ctx.lineTo(-capR, capBot - 6);
-      ctx.quadraticCurveTo(-capR, capBot + 7, 0, capBot + 9);
-      ctx.quadraticCurveTo(capR, capBot + 7, capR, capBot - 6);
-      ctx.lineTo(capR, capTop + 11);
-      ctx.closePath();
-    }
+      ctx.moveTo(-neckR + 10, neckTop + 18);
+      ctx.bezierCurveTo(-neckR + 10, neckTop + 28, -R + 22, bodyTop - 14, -R + 22, bodyTop + 12);
+      ctx.stroke();
 
-    traceCapBody();
-    const capGrad = ctx.createLinearGradient(-capR, 0, capR, 0);
-    capGrad.addColorStop(0.00, "#8B99A8");
-    capGrad.addColorStop(0.08, "#DFE7EF");
-    capGrad.addColorStop(0.22, "#FFFFFF");
-    capGrad.addColorStop(0.46, "#EFF3F7");
-    capGrad.addColorStop(0.76, "#CED6E0");
-    capGrad.addColorStop(0.92, "#B7BECF");
-    capGrad.addColorStop(1.00, "#7E879A");
-    ctx.fillStyle = capGrad;
-    ctx.fill();
+      const baseShade = ctx.createLinearGradient(0, bodyBot - 16, 0, bodyBot + 22);
+      baseShade.addColorStop(0, "rgba(15, 23, 42, 0)");
+      baseShade.addColorStop(0.62, "rgba(15, 23, 42, 0.24)");
+      baseShade.addColorStop(1, "rgba(8, 12, 24, 0.68)");
+      ctx.fillStyle = baseShade;
+      ctx.fillRect(-R, bodyBot - 16, R * 2, 40);
 
-    ctx.save();
-    ctx.clip();
-    if (grainPattern) {
-      ctx.fillStyle = grainPattern;
-      ctx.fillRect(-capR, capTop, capR * 2, capBot - capTop + 14);
-    }
+      const neckShadow = ctx.createLinearGradient(0, neckTop - 2, 0, neckTop + 30);
+      neckShadow.addColorStop(0, `rgba(10, 16, 28, ${(0.78 * (1 - wOpen * 0.7)).toFixed(2)})`);
+      neckShadow.addColorStop(0.38, "rgba(15, 23, 42, 0.32)");
+      neckShadow.addColorStop(1, "rgba(15, 23, 42, 0)");
+      ctx.fillStyle = neckShadow;
+      ctx.fillRect(-neckR - 6, neckTop - 2, (neckR + 6) * 2, 32);
 
-    // 52 closely-spaced 3D rotating vertical ribs with realistic light/shadow facets
-    const numRibs = 52;
-    for (let i = 0; i < numRibs; i++) {
-      const a = rad + (i * Math.PI * 2) / numRibs;
-      const cosA = Math.cos(a);
-      if (cosA > 0.04) {
-        const rx = Math.sin(a) * (capR - 1);
-        const rw = Math.max(0.85, cosA * 2.0);
-        const ribCurveY = cosA * 5.5;
-        // Shadow groove (darker on right side away from key light)
-        const lightBias = 0.34 + (Math.sin(a) + 1) * 0.14;
-        ctx.fillStyle = `rgba(68, 82, 102, ${(cosA * lightBias).toFixed(2)})`;
-        ctx.fillRect(rx - rw * 0.65, capTop + 10, rw, capSkirtY - capTop - 10 + ribCurveY);
-        // Specular rib ridge
-        ctx.fillStyle = `rgba(255, 255, 255, ${(cosA * 0.78).toFixed(2)})`;
-        ctx.fillRect(rx + rw * 0.25, capTop + 10, Math.max(0.8, rw * 0.55), capSkirtY - capTop - 10 + ribCurveY);
+      // Intense neon-tube rim light kisses (Light Blue left, Lavender Purple right)
+      const leftNeonRim = ctx.createLinearGradient(-R, 0, -R + 18, 0);
+      leftNeonRim.addColorStop(0, "rgba(191, 227, 245, 0.92)");
+      leftNeonRim.addColorStop(0.5, "rgba(191, 227, 245, 0.35)");
+      leftNeonRim.addColorStop(1, "rgba(191, 227, 245, 0)");
+      ctx.fillStyle = leftNeonRim;
+      ctx.fillRect(-R, bodyTop - 18, 18, bodyBot - bodyTop + 40);
+
+      const rightNeonRim = ctx.createLinearGradient(R - 18, 0, R, 0);
+      rightNeonRim.addColorStop(0, "rgba(183, 166, 232, 0)");
+      rightNeonRim.addColorStop(0.5, "rgba(183, 166, 232, 0.42)");
+      rightNeonRim.addColorStop(1, "rgba(183, 166, 232, 0.92)");
+      ctx.fillStyle = rightNeonRim;
+      ctx.fillRect(R - 18, bodyTop - 18, 18, bodyBot - bodyTop + 40);
+      ctx.restore();
+
+      // Tamper-evident neck shrink band (snaps tight & pulses with neon shockwave in Step 2!)
+      const wSeal = stageWeight(progress, 2, 0.68);
+      if (wOpen < 0.7) {
+        ctx.save();
+        ctx.globalAlpha = alpha * (1 - wOpen);
+        const sealY = neckTop + 2;
+        const sealH = 14;
+        const sealGrad = ctx.createLinearGradient(-neckR - 1, 0, neckR + 1, 0);
+        sealGrad.addColorStop(0.00, "rgba(109, 40, 217, 0.55)");
+        sealGrad.addColorStop(0.25, "rgba(233, 213, 255, 0.88)");
+        sealGrad.addColorStop(0.55, "rgba(183, 166, 232, 0.62)");
+        sealGrad.addColorStop(1.00, "rgba(76, 29, 149, 0.60)");
+        ctx.fillStyle = sealGrad;
+        if (wSeal > 0.15) {
+          ctx.shadowColor = "#B7A6E8";
+          ctx.shadowBlur = 22 * wSeal;
+        }
+        ctx.beginPath();
+        ctx.moveTo(-neckR - 1, sealY);
+        ctx.quadraticCurveTo(0, sealY + 5, neckR + 1, sealY);
+        ctx.lineTo(neckR + 1, sealY + sealH);
+        ctx.quadraticCurveTo(0, sealY + sealH + 5, -neckR - 1, sealY + sealH);
+        ctx.closePath();
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+        ctx.lineWidth = 1.2;
+        for (let k = 0; k < 22; k++) {
+          const a = rad + (k * Math.PI * 2) / 22;
+          if (Math.cos(a) > 0.08) {
+            const px = Math.sin(a) * neckR;
+            const curveDrop = Math.cos(a) * 3;
+            ctx.globalAlpha = alpha * (1 - wOpen) * Math.cos(a) * 0.78;
+            ctx.beginPath();
+            ctx.moveTo(px, sealY + 2 + curveDrop);
+            ctx.lineTo(px, sealY + sealH - 2 + curveDrop);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
       }
+
+      // 4. TRUE 3D CURVED CYLINDRICAL LABEL
+      const labelTop = -50;
+      const labelH = 172;
+      const labelR = R - 0.3;
+      const curveSag = 7.5;
+      const slices = 96;
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.28)";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-labelR + 1, labelTop - 1);
+      ctx.quadraticCurveTo(0, labelTop + curveSag - 1, labelR - 1, labelTop - 1);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-labelR + 1, labelTop + labelH + 1);
+      ctx.quadraticCurveTo(0, labelTop + labelH + curveSag + 1, labelR - 1, labelTop + labelH + 1);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(-labelR, labelTop);
+      ctx.quadraticCurveTo(0, labelTop + curveSag, labelR, labelTop);
+      ctx.lineTo(labelR, labelTop + labelH);
+      ctx.quadraticCurveTo(0, labelTop + labelH + curveSag, -labelR, labelTop + labelH);
+      ctx.closePath();
+      ctx.clip();
+
+      const texW = labelTex.width;
+      const texH = labelTex.height;
+
+      for (let i = 0; i < slices; i++) {
+        const u0 = -1 + (2 * i) / slices;
+        const u1 = -1 + (2 * (i + 1)) / slices;
+        const x0 = u0 * labelR;
+        const x1 = u1 * labelR;
+        const w = x1 - x0 + 0.65;
+
+        const theta = Math.asin(clamp((u0 + u1) * 0.5, -0.999, 0.999));
+        const cosN = Math.cos(theta);
+        const yOffset = cosN * (curveSag * 0.55);
+        const worldDeg = ((angleDeg + (theta * 180) / Math.PI) % 360 + 360) % 360;
+        const srcX = (worldDeg / 360) * texW;
+        const sliceTexW = Math.max(1.5, ((Math.asin(clamp(u1, -1, 1)) - Math.asin(clamp(u0, -1, 1))) / (Math.PI * 2)) * texW);
+
+        if (srcX + sliceTexW <= texW) {
+          ctx.drawImage(labelTex, srcX, 0, sliceTexW, texH, x0, labelTop + yOffset, w, labelH);
+        } else {
+          ctx.drawImage(labelTex, srcX, 0, texW - srcX, texH, x0, labelTop + yOffset, w, labelH);
+        }
+
+        const shade = 1 - Math.pow(cosN, 0.72);
+        if (shade > 0.01) {
+          ctx.fillStyle = `rgba(2, 5, 11, ${(shade * 0.72).toFixed(3)})`;
+          ctx.fillRect(x0, labelTop, w, labelH + curveSag);
+        }
+        const specDist = Math.abs(u0 + 0.45);
+        if (specDist < 0.20) {
+          const specAlpha = Math.pow(1 - specDist / 0.20, 1.5) * 0.22;
+          ctx.fillStyle = `rgba(255, 255, 255, ${specAlpha.toFixed(3)})`;
+          ctx.fillRect(x0, labelTop, w, labelH + curveSag);
+        }
+      }
+      ctx.restore();
+
+      // STEP 1 MAGIC: 3D PILLS & CAPSULES FLYING OUT OF THE OPEN BOTTLE!
+      if (wOpen > 0.04) {
+        flyingPills.forEach(p => {
+          const ease = smoothstep(wOpen);
+          const floatOscX = Math.sin(timeSec * 2.6 + p.phase) * 10 * ease;
+          const floatOscY = Math.cos(timeSec * 3.1 + p.phase) * 8 * ease;
+          const px = p.vx * ease + floatOscX;
+          const py = (neckTop - 16) + p.vy * ease + floatOscY;
+          const rot = p.phase + timeSec * p.rotSpeed + ease * 2.5;
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(rot);
+          ctx.globalAlpha = alpha * clamp(wOpen * 1.4, 0, 1);
+          ctx.shadowColor = p.colorA;
+          ctx.shadowBlur = 12;
+          draw3DPill(ctx, p.isCapsule, p.colorA, p.colorB, p.size * (0.45 + 0.55 * ease));
+          ctx.restore();
+        });
+      }
+
+      // 5. PHOTOREALISTIC WIDE WHITE RIBBED CAP (twists & lifts upward when opening in Step 1!)
+      ctx.save();
+      ctx.translate(wOpen * 26, capLiftY);
+      ctx.rotate(capTiltRad);
+
+      function traceCapBody() {
+        ctx.beginPath();
+        ctx.moveTo(-capR, capTop + 11);
+        ctx.lineTo(-capR, capBot - 6);
+        ctx.quadraticCurveTo(-capR, capBot + 7, 0, capBot + 9);
+        ctx.quadraticCurveTo(capR, capBot + 7, capR, capBot - 6);
+        ctx.lineTo(capR, capTop + 11);
+        ctx.closePath();
+      }
+
+      traceCapBody();
+      const capGrad = ctx.createLinearGradient(-capR, 0, capR, 0);
+      capGrad.addColorStop(0.00, "#8B99A8");
+      capGrad.addColorStop(0.08, "#DFE7EF");
+      capGrad.addColorStop(0.22, "#FFFFFF");
+      capGrad.addColorStop(0.46, "#EFF3F7");
+      capGrad.addColorStop(0.76, "#CED6E0");
+      capGrad.addColorStop(0.92, "#B7BECF");
+      capGrad.addColorStop(1.00, "#7E879A");
+      ctx.fillStyle = capGrad;
+      ctx.fill();
+
+      ctx.save();
+      ctx.clip();
+      if (grainPattern) {
+        ctx.fillStyle = grainPattern;
+        ctx.fillRect(-capR, capTop, capR * 2, capBot - capTop + 14);
+      }
+
+      const numRibs = 52;
+      for (let i = 0; i < numRibs; i++) {
+        const a = capSpinRad + (i * Math.PI * 2) / numRibs;
+        const cosA = Math.cos(a);
+        if (cosA > 0.04) {
+          const rx = Math.sin(a) * (capR - 1);
+          const rw = Math.max(0.85, cosA * 2.0);
+          const ribCurveY = cosA * 5.5;
+          const lightBias = 0.34 + (Math.sin(a) + 1) * 0.14;
+          ctx.fillStyle = `rgba(68, 82, 102, ${(cosA * lightBias).toFixed(2)})`;
+          ctx.fillRect(rx - rw * 0.65, capTop + 10, rw, capSkirtY - capTop - 10 + ribCurveY);
+          ctx.fillStyle = `rgba(255, 255, 255, ${(cosA * 0.78).toFixed(2)})`;
+          ctx.fillRect(rx + rw * 0.25, capTop + 10, Math.max(0.8, rw * 0.55), capSkirtY - capTop - 10 + ribCurveY);
+        }
+      }
+
+      ctx.strokeStyle = "rgba(85, 100, 120, 0.38)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-capR, capSkirtY);
+      ctx.quadraticCurveTo(0, capSkirtY + 8, capR, capSkirtY);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-capR, capSkirtY + 2);
+      ctx.quadraticCurveTo(0, capSkirtY + 10, capR, capSkirtY + 2);
+      ctx.stroke();
+      ctx.restore();
+
+      const topGrad = ctx.createLinearGradient(-capR, capTop - 10, capR, capTop + 14);
+      topGrad.addColorStop(0, "#DCE4EE");
+      topGrad.addColorStop(0.32, "#FFFFFF");
+      topGrad.addColorStop(1, "#C2CCD8");
+      ctx.fillStyle = topGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, capTop + 10, capR, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.55)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(130, 146, 166, 0.44)";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.ellipse(0, capTop + 10, capR * 0.76, 7.2, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(0, capTop + 11, capR * 0.74, 6.8, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // End bottle sway + slant transform
+      ctx.restore();
     }
 
-    // Curved step line separating ribbed grip from smooth lower skirt
-    ctx.strokeStyle = "rgba(85, 100, 120, 0.38)";
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(-capR, capSkirtY);
-    ctx.quadraticCurveTo(0, capSkirtY + 8, capR, capSkirtY);
-    ctx.stroke();
+    // STAGE 5 & 6: FRONT OF NEON DONATION BOX + ANIMATED CLOSING FLAPS
+    if (boxVis > 0.02) {
+      ctx.save();
+      ctx.globalAlpha = boxVis;
+      // Front neon glass box panel
+      const boxGrad = ctx.createLinearGradient(-124, 48, 124, 178);
+      boxGrad.addColorStop(0, "#0A101B");
+      boxGrad.addColorStop(0.5, "#04060A");
+      boxGrad.addColorStop(1, "#0C091A");
+      ctx.fillStyle = boxGrad;
+      ctx.strokeStyle = "#BFE3F5";
+      ctx.lineWidth = 2.4;
+      ctx.shadowColor = "#BFE3F5"; ctx.shadowBlur = 18;
+      roundRect(ctx, -124, 48, 248, 130, 14);
+      ctx.fill();
+      ctx.stroke();
+      ctx.shadowBlur = 0;
 
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(-capR, capSkirtY + 2);
-    ctx.quadraticCurveTo(0, capSkirtY + 10, capR, capSkirtY + 2);
-    ctx.stroke();
-    ctx.restore();
+      // Box emblem
+      ctx.strokeStyle = "#B7A6E8";
+      ctx.lineWidth = 1.6;
+      roundRect(ctx, -68, 86, 136, 54, 10);
+      ctx.stroke();
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#BFE3F5";
+      ctx.font = "700 12px 'Space Grotesk', sans-serif";
+      ctx.fillText("MEDSHARE BOX", 0, 109);
+      ctx.fillStyle = "#4ADE80";
+      ctx.font = "700 11px 'JetBrains Mono', monospace";
+      ctx.fillText("VERIFIED NGO ✓", 0, 127);
 
-    // 3D Elliptical Top Lid of Cap with realistic embossed "PUSH DOWN & TURN" relief
-    const topGrad = ctx.createLinearGradient(-capR, capTop - 10, capR, capTop + 14);
-    topGrad.addColorStop(0, "#DCE4EE");
-    topGrad.addColorStop(0.32, "#FFFFFF");
-    topGrad.addColorStop(1, "#C2CCD8");
-    ctx.fillStyle = topGrad;
-    ctx.beginPath();
-    ctx.ellipse(0, capTop + 10, capR, 12, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.55)";
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
+      // Left flap rotating closed
+      const flapAngle = lerp(0, 1.88, flapCloseT);
+      ctx.save();
+      ctx.translate(-124, 48);
+      ctx.rotate(flapAngle);
+      ctx.fillStyle = "rgba(10, 16, 28, 0.94)";
+      ctx.strokeStyle = "#B7A6E8";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.lineTo(124, 0); ctx.lineTo(106, -42); ctx.lineTo(-14, -42);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
 
-    // Embossed circular ridges on cap top
-    ctx.strokeStyle = "rgba(130, 146, 166, 0.44)";
-    ctx.lineWidth = 1.3;
-    ctx.beginPath();
-    ctx.ellipse(0, capTop + 10, capR * 0.76, 7.2, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.ellipse(0, capTop + 11, capR * 0.74, 6.8, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-
-    // End slant rotation so neon HUD callouts stay cleanly horizontal!
-    ctx.restore();
+      // Right flap rotating closed
+      ctx.save();
+      ctx.translate(124, 48);
+      ctx.rotate(-flapAngle);
+      ctx.fillStyle = "rgba(10, 16, 28, 0.94)";
+      ctx.strokeStyle = "#B7A6E8";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.lineTo(-124, 0); ctx.lineTo(-106, -42); ctx.lineTo(14, -42);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      ctx.restore();
+    }
 
     // 7. STAGE-SPECIFIC HOLOGRAPHIC NEON OVERLAYS
     // Stage 1: Medicine Type HUD callout
@@ -1280,34 +1474,68 @@
       drawNeonCallout(ctx, 108, -96, "REQUEST ACCEPTED", "Pickup Scheduled · NGO ✓", "#B86BFF", w5);
     }
 
-    // Stage 6: Hand-over Complete Neon Shield & Heart Check
+    // Stage 6: Hand-over Complete Neon Heart & Celebration Sparks above closed box!
     const w6 = smoothstep(clamp((progress - 5.25) / 0.65, 0, 1));
     if (w6 > 0.02) {
       ctx.save();
-      ctx.globalAlpha = alpha * w6;
-      // Glowing outer completion aura
-      const aura = ctx.createRadialGradient(0, -10, 40, 0, -10, 175);
-      aura.addColorStop(0, "rgba(0, 255, 157, 0.22)");
-      aura.addColorStop(0.55, "rgba(184, 107, 255, 0.16)");
+      ctx.globalAlpha = w6;
+      const heartY = -62 - Math.sin(timeSec * 2.5) * 6;
+      // Glowing lavender-blue halo
+      const aura = ctx.createRadialGradient(0, heartY, 12, 0, heartY, 130);
+      aura.addColorStop(0, "rgba(183, 166, 232, 0.48)");
+      aura.addColorStop(0.55, "rgba(191, 227, 245, 0.20)");
       aura.addColorStop(1, "rgba(0, 0, 0, 0)");
       ctx.fillStyle = aura;
-      ctx.beginPath(); ctx.arc(0, -10, 175, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, heartY, 130, 0, Math.PI * 2); ctx.fill();
 
-      // Floating neon badge above cap
-      const by = capTop - 54;
-      ctx.fillStyle = "rgba(11, 16, 26, 0.92)";
-      ctx.strokeStyle = "#00FF9D";
-      ctx.lineWidth = 2.4;
-      ctx.shadowColor = "#00FF9D"; ctx.shadowBlur = 20;
-      roundRect(ctx, -118, by - 22, 236, 44, 22);
-      ctx.fill();
-      ctx.stroke();
+      // Orbiting neon celebration sparks
+      sparks.forEach(sp => {
+        const a = sp.angle + timeSec * 0.7;
+        const sx = Math.cos(a) * sp.dist * w6;
+        const sy = heartY + Math.sin(a) * sp.dist * 0.75 * w6;
+        ctx.fillStyle = sp.color;
+        ctx.shadowColor = sp.color; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.arc(sx, sy, sp.size, 0, Math.PI * 2); ctx.fill();
+      });
       ctx.shadowBlur = 0;
 
-      ctx.fillStyle = "#00FF9D";
-      ctx.font = "800 14px -apple-system, BlinkMacSystemFont, sans-serif";
+      // Glowing Neon Lavender Heart Tube
+      ctx.save();
+      ctx.translate(0, heartY);
+      ctx.strokeStyle = "#B7A6E8";
+      ctx.fillStyle = "rgba(183, 166, 232, 0.22)";
+      ctx.lineWidth = 4;
+      ctx.shadowColor = "#B7A6E8"; ctx.shadowBlur = 22;
+      ctx.beginPath();
+      ctx.moveTo(0, 26);
+      ctx.bezierCurveTo(-48, -6, -42, -46, 0, -20);
+      ctx.bezierCurveTo(42, -46, 48, -6, 0, 26);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Emerald checkmark inside heart
+      ctx.strokeStyle = "#4ADE80";
+      ctx.shadowColor = "#22C55E"; ctx.shadowBlur = 14;
+      ctx.lineWidth = 4.5;
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(-14, -2); ctx.lineTo(-4, 9); ctx.lineTo(16, -13);
+      ctx.stroke();
+      ctx.restore();
+
+      // Completed pill
+      ctx.fillStyle = "rgba(5, 8, 14, 0.94)";
+      ctx.strokeStyle = "#4ADE80";
+      ctx.lineWidth = 2;
+      ctx.shadowColor = "#22C55E"; ctx.shadowBlur = 18;
+      roundRect(ctx, -112, -162, 224, 38, 19);
+      ctx.fill(); ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#4ADE80";
+      ctx.font = "800 13px 'Space Grotesk', sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("✓ DONATION COMPLETED", 0, by + 5);
+      ctx.fillText("✓ DONATION COMPLETED", 0, -139);
       ctx.restore();
     }
 
@@ -1361,14 +1589,16 @@
   window.addEventListener("resize", () => { resizeCanvas(); renderFrame(); });
   resizeCanvas();
 
-  function renderFrame() {
+  let targetProgress = 0;
+  let smoothProgress = 0;
+
+  function syncScrollTarget() {
     const maxScroll = Math.max(1, viewport.scrollHeight - viewport.clientHeight);
     const ratio = clamp(viewport.scrollTop / maxScroll, 0, 1);
-    const progress = ratio * (sections.length - 1);
-
+    targetProgress = ratio * (sections.length - 1);
     progressBar.style.width = (ratio * 100).toFixed(2) + "%";
 
-    const activeIdx = Math.round(progress);
+    const activeIdx = Math.round(targetProgress);
     if (activeIdx !== currentStep) {
       currentStep = activeIdx;
       dotButtons.forEach((d, i) => d.classList.toggle("active", i === currentStep));
@@ -1376,8 +1606,16 @@
       prevBtn.disabled = currentStep === 0;
       nextBtn.disabled = currentStep === sections.length - 1;
     }
+  }
 
-    const i0 = Math.floor(progress);
+  function renderFrame(nowMs = 0) {
+    const timeSec = nowMs * 0.001;
+    // Silky-smooth spring damping on scroll progress
+    smoothProgress += (targetProgress - smoothProgress) * 0.14;
+    const progress = smoothProgress;
+    const ratio = progress / (sections.length - 1);
+
+    const i0 = Math.floor(clamp(progress, 0, sections.length - 1));
     const i1 = Math.min(sections.length - 1, i0 + 1);
     const t = smoothstep(progress - i0);
     const k0 = keyframes[i0];
@@ -1393,10 +1631,10 @@
     // Clear canvas
     ctx.clearRect(0, 0, cw, ch);
 
-    // Subtle DSLR studio bokeh depth-of-field orbs
-    bokehOrbs.forEach(b => {
-      const bx = b.x * cw;
-      const by = b.y * ch;
+    // Gently drifting DSLR studio bokeh depth-of-field orbs
+    bokehOrbs.forEach((b, idx) => {
+      const bx = b.x * cw + Math.sin(timeSec * 0.6 + idx) * 16;
+      const by = b.y * ch + Math.cos(timeSec * 0.5 + idx) * 12;
       const bg = ctx.createRadialGradient(bx, by, 4, bx, by, b.r);
       bg.addColorStop(0, b.color);
       bg.addColorStop(1, "rgba(0,0,0,0)");
@@ -1405,9 +1643,9 @@
     });
 
     // Subtle floating neon studio dust
-    particles.forEach(p => {
-      const px = p.x * cw;
-      const py = ((p.y + ratio * p.speed * 0.45) % 1) * ch;
+    particles.forEach((p, idx) => {
+      const px = p.x * cw + Math.sin(timeSec + idx) * 8;
+      const py = ((p.y + ratio * p.speed * 0.45 + timeSec * 0.015) % 1) * ch;
       ctx.fillStyle = p.hue;
       ctx.globalAlpha = 0.22;
       ctx.beginPath(); ctx.arc(px, py, p.r, 0, Math.PI * 2); ctx.fill();
@@ -1417,24 +1655,26 @@
     // Fit bottle cleanly inside any screen size
     const baseScale = Math.min(cw / 600, ch / 470) * scaleFactor;
     const centerX = cw * 0.46 + ox * baseScale;
-    const centerY = ch * 0.50 + oy * baseScale;
+    const centerY = ch * 0.52 + oy * baseScale;
 
-    drawRealisticBottle(centerX, centerY, baseScale, angleY, tiltDeg, progress, op);
+    drawRealisticBottle(centerX, centerY, baseScale, angleY, tiltDeg, progress, op, timeSec);
   }
 
-  let ticking = false;
-  viewport.addEventListener("scroll", () => {
-    if (!ticking) {
-      window.requestAnimationFrame(() => {
-        renderFrame();
-        ticking = false;
-      });
-      ticking = true;
-    }
-  }, { passive: true });
-
+  viewport.addEventListener("scroll", syncScrollTarget, { passive: true });
   prevBtn.disabled = true;
-  renderFrame();
+  syncScrollTarget();
+
+  // Continuous 60 FPS animation loop for live sway, floating pills, and neon glow
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reducedMotion) {
+    renderFrame(0);
+  } else {
+    function loop(nowMs) {
+      renderFrame(nowMs);
+      window.requestAnimationFrame(loop);
+    }
+    window.requestAnimationFrame(loop);
+  }
 })();
 </script>
 </body>
