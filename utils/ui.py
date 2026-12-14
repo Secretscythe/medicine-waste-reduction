@@ -1,36 +1,28 @@
-"""Shared UI styling, Coca-Cola-style top navigation bar, and disclaimer."""
+"""Shared dark-neon UI styling, Coca-Cola-style top navigation bar, and disclaimer."""
 
 from __future__ import annotations
 
 import streamlit as st
 
 COLORS = {
-    "light_blue": "#BFE3F5",
-    "dark_green": "#14532D",
-    "lavender": "#B7A6E8",
-    "text": "#0F1F17",
-    "surface": "#F7FBFD",
+    "bg": "#04060A",
+    "surface": "#0B101A",
+    "neon_cyan": "#00F0FF",
+    "neon_green": "#00FF9D",
+    "neon_purple": "#B86BFF",
+    "text": "#F1F7FF",
 }
 
 
-def render_top_navbar(active: str = "Home", dark: bool = False) -> None:
-    """Render a clean horizontal Coca-Cola-style top navigation bar and hide the sidebar."""
-    if dark:
-        bar_bg = "#060910"
-        bar_border = "rgba(0, 240, 255, 0.18)"
-        text_color = "#F1F7FF"
-        hover_color = "#00F0FF"
-        active_color = "#00FF9D"
-        brand_accent = "#00F0FF"
-        sub_color = "#93A7BF"
-    else:
-        bar_bg = "#FFFFFF"
-        bar_border = "#E5E7EB"
-        text_color = "#0F1F17"
-        hover_color = "#14532D"
-        active_color = "#14532D"
-        brand_accent = "#14532D"
-        sub_color = "#4B5563"
+def render_top_navbar(active: str = "Home", dark: bool = True) -> None:
+    """Render a sleek dark-obsidian Coca-Cola-style horizontal top navbar and hide the sidebar."""
+    bar_bg = "#060910"
+    bar_border = "rgba(0, 240, 255, 0.2)"
+    text_color = "#F1F7FF"
+    hover_color = "#00F0FF"
+    active_color = "#00FF9D"
+    brand_accent = "#00F0FF"
+    sub_color = "#93A7BF"
 
     st.html(
         f"""
@@ -80,8 +72,8 @@ def render_top_navbar(active: str = "Home", dark: bool = False) -> None:
             font-weight: 700;
             letter-spacing: -0.04em;
             color: {brand_accent};
+            text-shadow: 0 0 14px rgba(0, 240, 255, 0.35);
         }}
-        /* Force high-contrast visible navbar links on both dark and light pages */
         a[data-testid="stPageLink-NavLink"],
         a[data-testid="stPageLink-NavLink"] p,
         a[data-testid="stPageLink-NavLink"] span,
@@ -140,10 +132,14 @@ def render_top_navbar(active: str = "Home", dark: bool = False) -> None:
 
 
 def apply_custom_theme() -> None:
-    """Inject consistent calm health-service styling across interior pages."""
+    """Inject consistent dark-obsidian and neon styling across all interior pages."""
     st.html(
         """
         <style>
+        html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
+            background-color: #04060A !important;
+            color: #F1F7FF !important;
+        }
         .block-container {
             padding-top: 0 !important;
             padding-bottom: 3rem;
@@ -159,70 +155,93 @@ def apply_custom_theme() -> None:
             padding-right: 1.5rem;
         }
         h1, h2, h3 {
-            color: #14532D !important;
+            color: #FFFFFF !important;
             letter-spacing: -0.02em;
         }
+        h1 {
+            margin-top: 1.25rem !important;
+        }
         div[data-testid="stMetric"] {
-            background: #FFFFFF;
-            border: 1px solid #D6ECF8;
-            border-left: 5px solid #14532D;
-            border-radius: 14px;
-            padding: 1rem 1.15rem;
-            box-shadow: 0 4px 14px rgba(15, 31, 23, 0.05);
+            background: rgba(11, 16, 26, 0.92) !important;
+            border: 1px solid rgba(0, 240, 255, 0.22) !important;
+            border-left: 4px solid #00FF9D !important;
+            border-radius: 14px !important;
+            padding: 1rem 1.15rem !important;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
         }
         div[data-testid="stMetricLabel"] {
-            color: #365245 !important;
+            color: #93A7BF !important;
             font-weight: 600;
         }
         div[data-testid="stMetricValue"] {
-            color: #14532D !important;
+            color: #00FF9D !important;
+        }
+        div[data-testid="stMetricDelta"] {
+            color: #B86BFF !important;
         }
         .stButton > button[kind="primary"], .stFormSubmitButton > button {
-            background-color: #14532D !important;
-            color: #FFFFFF !important;
+            background: linear-gradient(90deg, #00FF9D, #00F0FF) !important;
+            color: #04060A !important;
             border: none !important;
             border-radius: 10px !important;
-            font-weight: 600 !important;
+            font-weight: 800 !important;
             padding: 0.55rem 1.25rem !important;
+            box-shadow: 0 0 18px rgba(0, 255, 157, 0.25);
         }
         .stButton > button[kind="primary"]:hover, .stFormSubmitButton > button:hover {
-            background-color: #0F3F22 !important;
+            opacity: 0.92;
+            box-shadow: 0 0 24px rgba(0, 240, 255, 0.45);
+        }
+        .stButton > button[kind="secondary"] {
+            background: rgba(255, 255, 255, 0.06) !important;
+            color: #F1F7FF !important;
+            border: 1px solid rgba(255, 255, 255, 0.16) !important;
+            border-radius: 10px !important;
+            font-weight: 600 !important;
+        }
+        div[data-testid="stForm"] {
+            background: rgba(11, 16, 26, 0.78) !important;
+            border: 1px solid rgba(0, 240, 255, 0.16) !important;
+            border-radius: 16px !important;
+            padding: 1.25rem !important;
         }
         .med-card {
-            background: #FFFFFF;
-            border: 1px solid #D6ECF8;
+            background: rgba(11, 16, 26, 0.92);
+            border: 1px solid rgba(0, 240, 255, 0.18);
             border-radius: 16px;
             padding: 1.2rem 1.35rem;
             margin-bottom: 0.9rem;
-            box-shadow: 0 4px 16px rgba(20, 83, 45, 0.05);
+            color: #E2EEFA;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
         }
         .med-card-accent {
-            border-top: 4px solid #B7A6E8;
+            border-top: 3px solid #B86BFF;
         }
         .pill {
             display: inline-block;
-            padding: 0.2rem 0.65rem;
+            padding: 0.22rem 0.68rem;
             border-radius: 999px;
             font-size: 0.78rem;
-            font-weight: 600;
+            font-weight: 700;
             margin-right: 0.35rem;
             margin-bottom: 0.25rem;
         }
-        .pill-green { background: #DCFCE7; color: #14532D; }
-        .pill-amber { background: #FEF3C7; color: #92400E; }
-        .pill-red { background: #FEE2E2; color: #991B1B; }
-        .pill-lavender { background: #EDE8FB; color: #4C3585; }
-        .pill-blue { background: #E0F2FE; color: #0C4A6E; }
-        .pill-gray { background: #E5E7EB; color: #374151; }
+        .pill-green { background: rgba(0, 255, 157, 0.15); color: #00FF9D; border: 1px solid rgba(0, 255, 157, 0.4); }
+        .pill-amber { background: rgba(245, 158, 11, 0.16); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.4); }
+        .pill-red { background: rgba(255, 77, 109, 0.16); color: #FF6B86; border: 1px solid rgba(255, 77, 109, 0.45); }
+        .pill-lavender { background: rgba(184, 107, 255, 0.16); color: #D8B4FE; border: 1px solid rgba(184, 107, 255, 0.45); }
+        .pill-blue { background: rgba(0, 240, 255, 0.14); color: #00F0FF; border: 1px solid rgba(0, 240, 255, 0.4); }
+        .pill-gray { background: rgba(148, 163, 184, 0.15); color: #CBD5E1; border: 1px solid rgba(148, 163, 184, 0.35); }
         .disclaimer-box {
             margin-top: 2.5rem;
             padding: 1rem 1.25rem;
             border-radius: 12px;
-            background: #EAF5FC;
-            border-left: 4px solid #B7A6E8;
-            color: #0F1F17;
+            background: rgba(13, 19, 32, 0.92);
+            border: 1px solid rgba(184, 107, 255, 0.32);
+            border-left: 4px solid #B86BFF;
+            color: #B8CAE0;
             font-size: 0.88rem;
-            line-height: 1.5;
+            line-height: 1.55;
         }
         </style>
         """
@@ -256,7 +275,7 @@ def status_pill_html(status: str) -> str:
 
 
 def render_disclaimer() -> None:
-    st.markdown(
+    st.html(
         """
         <div class="disclaimer-box">
             <strong>Safety &amp; Legal Disclaimer:</strong>
@@ -266,6 +285,5 @@ def render_disclaimer() -> None:
             refrigerated items, and tampered or expired products are strictly excluded. Donor contact details are kept
             private and never shown publicly.
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )

@@ -11,7 +11,7 @@ from utils.ui import apply_custom_theme, render_disclaimer, render_top_navbar
 st.set_page_config(page_title="Availability Dashboard | MedShare", page_icon="📊", layout="wide")
 init_db()
 apply_custom_theme()
-render_top_navbar(active="Dashboard", dark=False)
+render_top_navbar(active="Dashboard", dark=True)
 
 st.title("Medicine Availability & Expiry Dashboard")
 st.markdown(
@@ -72,12 +72,14 @@ else:
             y="category",
             orientation="h",
             title="Available Units by Medicine Type",
-            color_discrete_sequence=["#14532D"],
+            color_discrete_sequence=["#00FF9D"],
             labels={"quantity": "Units", "category": ""},
+            template="plotly_dark",
         )
         fig_cat.update_layout(
-            plot_bgcolor="#FFFFFF",
-            paper_bgcolor="#F7FBFD",
+            plot_bgcolor="#0B101A",
+            paper_bgcolor="#04060A",
+            font=dict(color="#E2EEFA"),
             margin=dict(l=10, r=15, t=42, b=15),
             height=330,
         )
@@ -90,12 +92,14 @@ else:
             x="city",
             y="quantity",
             title="Available Units by City / Area",
-            color_discrete_sequence=["#B7A6E8"],
+            color_discrete_sequence=["#B86BFF"],
             labels={"quantity": "Units", "city": ""},
+            template="plotly_dark",
         )
         fig_city.update_layout(
-            plot_bgcolor="#FFFFFF",
-            paper_bgcolor="#F7FBFD",
+            plot_bgcolor="#0B101A",
+            paper_bgcolor="#04060A",
+            font=dict(color="#E2EEFA"),
             margin=dict(l=10, r=15, t=42, b=15),
             height=330,
         )
@@ -110,10 +114,12 @@ else:
             hole=0.52,
             title="Expiry Shelf-Life Bands",
             color="expiry_band",
-            color_discrete_map={"Green": "#14532D", "Amber": "#D97706", "Red": "#DC2626"},
+            color_discrete_map={"Green": "#00FF9D", "Amber": "#FBBF24", "Red": "#FF4D6D"},
+            template="plotly_dark",
         )
         fig_band.update_layout(
-            paper_bgcolor="#F7FBFD",
+            paper_bgcolor="#04060A",
+            font=dict(color="#E2EEFA"),
             margin=dict(l=10, r=10, t=42, b=15),
             height=330,
             legend=dict(orientation="h", y=-0.12),

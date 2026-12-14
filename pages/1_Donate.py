@@ -20,7 +20,7 @@ from utils.ui import apply_custom_theme, expiry_pill_html, render_disclaimer, re
 st.set_page_config(page_title="Donate a Medicine | MedShare", page_icon="📦", layout="wide")
 init_db()
 apply_custom_theme()
-render_top_navbar(active="Donate", dark=False)
+render_top_navbar(active="Donate", dark=True)
 
 st.title("Donate a Medicine")
 st.markdown(
@@ -48,7 +48,7 @@ with col_guide:
     st.markdown(
         """
         <div class="med-card">
-            <h4 style="margin-top:0; color:#14532D;">Expiry Band Guide</h4>
+            <h4 style="margin-top:0; color:#00F0FF;">Expiry Band Guide</h4>
             <p style="margin-bottom:0.5rem;"><span class="pill pill-green">Green</span> More than 6 months left</p>
             <p style="margin-bottom:0.5rem;"><span class="pill pill-amber">Amber</span> 3 to 6 months left</p>
             <p style="margin-bottom:0.5rem;"><span class="pill pill-red">Red</span> Under 3 months left (urgent)</p>
