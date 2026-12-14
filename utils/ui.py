@@ -1,84 +1,77 @@
-"""Shared dark-neon UI styling, Coca-Cola-style top navigation bar, and disclaimer."""
+"""Shared pitch-black neon-tube UI styling in Light Blue (#BFE3F5), Dark/Neon Green (#14532D / #22C55E), and Lavender (#B7A6E8)."""
 
 from __future__ import annotations
 
 import streamlit as st
 
 COLORS = {
-    "bg": "#04060A",
-    "surface": "#0B101A",
-    "neon_cyan": "#00F0FF",
-    "neon_green": "#00FF9D",
-    "neon_purple": "#B86BFF",
-    "text": "#F1F7FF",
+    "bg": "#000000",
+    "light_blue": "#BFE3F5",
+    "dark_green": "#14532D",
+    "neon_green": "#22C55E",
+    "lavender": "#B7A6E8",
+    "text": "#F7FBFD",
 }
 
 
 def render_top_navbar(active: str = "Home", dark: bool = True) -> None:
-    """Render a sleek dark-obsidian Coca-Cola-style horizontal top navbar and hide the sidebar."""
-    bar_bg = "#060910"
-    bar_border = "rgba(0, 240, 255, 0.2)"
-    text_color = "#F1F7FF"
-    hover_color = "#00F0FF"
-    active_color = "#00FF9D"
-    brand_accent = "#00F0FF"
-    sub_color = "#93A7BF"
-
+    """Render a pitch-black Coca-Cola-style top navbar with Light Blue, Green & Lavender neon glow."""
     st.html(
-        f"""
+        """
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
         <style>
-        html, body, [class*="css"], p, li, input, textarea, select, button {{
+        html, body, [class*="css"], p, li, input, textarea, select, button {
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
-        }}
-        h1, h2, h3, h4, [data-testid="stMetricValue"] {{
+        }
+        h1, h2, h3, h4, [data-testid="stMetricValue"] {
             font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif !important;
-        }}
+        }
         [data-testid="stSidebar"],
         [data-testid="stSidebarNav"],
         [data-testid="collapsedControl"],
         button[kind="header"],
-        [data-testid="stHeader"] {{
+        [data-testid="stHeader"] {
             display: none !important;
-        }}
-        div[data-testid="stHorizontalBlock"]:has(.med-nav-brand) {{
-            background: {bar_bg};
-            border-bottom: 1px solid {bar_border};
-            padding: 0.72rem 2.2rem !important;
+        }
+        div[data-testid="stHorizontalBlock"]:has(.med-nav-brand) {
+            background: #000000;
+            border-bottom: 1px solid rgba(183, 166, 232, 0.35);
+            box-shadow: 0 4px 24px rgba(183, 166, 232, 0.16), 0 1px 0 rgba(191, 227, 245, 0.25);
+            padding: 0.75rem 2.2rem !important;
             align-items: center !important;
             position: sticky;
             top: 0;
             z-index: 999;
             margin: 0 !important;
-        }}
-        .med-nav-brand {{
+        }
+        .med-nav-brand {
             display: flex;
             align-items: baseline;
             gap: 6px;
             user-select: none;
             white-space: nowrap;
-        }}
-        .med-nav-brand .tiny {{
+        }
+        .med-nav-brand .tiny {
             font-size: 0.65rem;
             font-weight: 800;
             letter-spacing: 0.14em;
-            color: {sub_color};
-        }}
-        .med-nav-brand .script {{
+            color: #9BB6C7;
+        }
+        .med-nav-brand .script {
             font-family: 'Space Grotesk', sans-serif !important;
-            font-size: 1.5rem;
+            font-size: 1.55rem;
             font-weight: 700;
             letter-spacing: -0.04em;
-            color: {brand_accent};
-            text-shadow: 0 0 14px rgba(0, 240, 255, 0.35);
-        }}
+            color: #BFE3F5;
+            text-shadow: 0 0 10px rgba(191, 227, 245, 0.8), 0 0 24px rgba(183, 166, 232, 0.55);
+        }
         a[data-testid="stPageLink-NavLink"],
         a[data-testid="stPageLink-NavLink"] p,
         a[data-testid="stPageLink-NavLink"] span,
-        a[data-testid="stPageLink-NavLink"] div {{
-            color: {text_color} !important;
+        a[data-testid="stPageLink-NavLink"] div {
+            color: #F7FBFD !important;
             background: transparent !important;
             border: none !important;
             font-size: 0.98rem !important;
@@ -86,26 +79,28 @@ def render_top_navbar(active: str = "Home", dark: bool = True) -> None:
             letter-spacing: -0.01em !important;
             white-space: nowrap !important;
             opacity: 1 !important;
-        }}
-        a[data-testid="stPageLink-NavLink"] {{
+        }
+        a[data-testid="stPageLink-NavLink"] {
             padding: 0.4rem 0.55rem !important;
             justify-content: center !important;
             border-radius: 8px !important;
-            transition: color 0.18s ease, background 0.18s ease !important;
-        }}
+            transition: all 0.2s ease !important;
+        }
         a[data-testid="stPageLink-NavLink"]:hover,
         a[data-testid="stPageLink-NavLink"]:hover p,
-        a[data-testid="stPageLink-NavLink"]:hover span {{
-            color: {hover_color} !important;
-        }}
+        a[data-testid="stPageLink-NavLink"]:hover span {
+            color: #B7A6E8 !important;
+            text-shadow: 0 0 12px rgba(183, 166, 232, 0.85) !important;
+        }
         a[data-testid="stPageLink-NavLink"][aria-current="page"],
         a[data-testid="stPageLink-NavLink"][aria-current="page"] p,
-        a[data-testid="stPageLink-NavLink"][aria-current="page"] span {{
-            color: {active_color} !important;
+        a[data-testid="stPageLink-NavLink"][aria-current="page"] span {
+            color: #BFE3F5 !important;
+            text-shadow: 0 0 12px rgba(191, 227, 245, 0.85) !important;
             text-decoration: underline !important;
             text-underline-offset: 6px !important;
             text-decoration-thickness: 2.5px !important;
-        }}
+        }
         </style>
         """
     )
@@ -132,13 +127,13 @@ def render_top_navbar(active: str = "Home", dark: bool = True) -> None:
 
 
 def apply_custom_theme() -> None:
-    """Inject consistent dark-obsidian and neon styling across all interior pages."""
+    """Inject pitch-black neon-tube glow styling in Light Blue, Green, and Lavender."""
     st.html(
         """
         <style>
         html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
-            background-color: #04060A !important;
-            color: #F1F7FF !important;
+            background-color: #000000 !important;
+            color: #F7FBFD !important;
         }
         .block-container {
             padding-top: 0 !important;
@@ -155,91 +150,101 @@ def apply_custom_theme() -> None:
             padding-right: 1.5rem;
         }
         h1, h2, h3 {
-            color: #FFFFFF !important;
+            color: #F7FBFD !important;
             letter-spacing: -0.02em;
+            text-shadow: 0 0 18px rgba(191, 227, 245, 0.28);
         }
-        h1 {
-            margin-top: 1.25rem !important;
-        }
+        h1 { margin-top: 1.25rem !important; }
+        /* Neon glass-tube metric cards */
         div[data-testid="stMetric"] {
-            background: rgba(11, 16, 26, 0.92) !important;
-            border: 1px solid rgba(0, 240, 255, 0.22) !important;
-            border-left: 4px solid #00FF9D !important;
-            border-radius: 14px !important;
-            padding: 1rem 1.15rem !important;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+            background: #040609 !important;
+            border: 1.5px solid rgba(183, 166, 232, 0.55) !important;
+            border-radius: 16px !important;
+            padding: 1rem 1.2rem !important;
+            box-shadow:
+                0 0 18px rgba(183, 166, 232, 0.22),
+                inset 0 0 14px rgba(191, 227, 245, 0.08) !important;
         }
         div[data-testid="stMetricLabel"] {
-            color: #93A7BF !important;
+            color: #BFE3F5 !important;
             font-weight: 600;
         }
         div[data-testid="stMetricValue"] {
-            color: #00FF9D !important;
+            color: #4ADE80 !important;
+            text-shadow: 0 0 14px rgba(34, 197, 94, 0.55);
         }
         div[data-testid="stMetricDelta"] {
-            color: #B86BFF !important;
+            color: #B7A6E8 !important;
         }
+        /* Neon emerald / light-blue glowing primary buttons */
         .stButton > button[kind="primary"], .stFormSubmitButton > button {
-            background: linear-gradient(90deg, #00FF9D, #00F0FF) !important;
-            color: #04060A !important;
-            border: none !important;
-            border-radius: 10px !important;
+            background: linear-gradient(135deg, #14532D 0%, #22C55E 55%, #BFE3F5 100%) !important;
+            color: #000000 !important;
+            border: 1px solid #BFE3F5 !important;
+            border-radius: 12px !important;
             font-weight: 800 !important;
-            padding: 0.55rem 1.25rem !important;
-            box-shadow: 0 0 18px rgba(0, 255, 157, 0.25);
+            padding: 0.55rem 1.3rem !important;
+            box-shadow: 0 0 18px rgba(34, 197, 94, 0.45), 0 0 32px rgba(191, 227, 245, 0.22) !important;
         }
         .stButton > button[kind="primary"]:hover, .stFormSubmitButton > button:hover {
-            opacity: 0.92;
-            box-shadow: 0 0 24px rgba(0, 240, 255, 0.45);
+            box-shadow: 0 0 26px rgba(191, 227, 245, 0.65), 0 0 40px rgba(183, 166, 232, 0.35) !important;
         }
         .stButton > button[kind="secondary"] {
-            background: rgba(255, 255, 255, 0.06) !important;
-            color: #F1F7FF !important;
-            border: 1px solid rgba(255, 255, 255, 0.16) !important;
-            border-radius: 10px !important;
-            font-weight: 600 !important;
+            background: #06090F !important;
+            color: #BFE3F5 !important;
+            border: 1.5px solid rgba(183, 166, 232, 0.5) !important;
+            border-radius: 12px !important;
+            font-weight: 700 !important;
+            box-shadow: 0 0 12px rgba(183, 166, 232, 0.18) !important;
         }
         div[data-testid="stForm"] {
-            background: rgba(11, 16, 26, 0.78) !important;
-            border: 1px solid rgba(0, 240, 255, 0.16) !important;
-            border-radius: 16px !important;
-            padding: 1.25rem !important;
+            background: #040609 !important;
+            border: 1.5px solid rgba(191, 227, 245, 0.35) !important;
+            border-radius: 18px !important;
+            padding: 1.3rem !important;
+            box-shadow: 0 0 24px rgba(191, 227, 245, 0.12), inset 0 0 16px rgba(183, 166, 232, 0.06) !important;
         }
         .med-card {
-            background: rgba(11, 16, 26, 0.92);
-            border: 1px solid rgba(0, 240, 255, 0.18);
-            border-radius: 16px;
-            padding: 1.2rem 1.35rem;
-            margin-bottom: 0.9rem;
-            color: #E2EEFA;
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+            background: #040609;
+            border: 1.5px solid rgba(191, 227, 245, 0.38);
+            border-radius: 18px;
+            padding: 1.25rem 1.4rem;
+            margin-bottom: 1rem;
+            color: #F7FBFD;
+            box-shadow:
+                0 0 20px rgba(191, 227, 245, 0.14),
+                0 0 34px rgba(183, 166, 232, 0.10),
+                inset 0 0 12px rgba(191, 227, 245, 0.05);
         }
         .med-card-accent {
-            border-top: 3px solid #B86BFF;
+            border-color: rgba(183, 166, 232, 0.68);
+            box-shadow:
+                0 0 22px rgba(183, 166, 232, 0.25),
+                inset 0 0 14px rgba(183, 166, 232, 0.09);
         }
         .pill {
             display: inline-block;
-            padding: 0.22rem 0.68rem;
+            padding: 0.22rem 0.72rem;
             border-radius: 999px;
             font-size: 0.78rem;
             font-weight: 700;
             margin-right: 0.35rem;
             margin-bottom: 0.25rem;
         }
-        .pill-green { background: rgba(0, 255, 157, 0.15); color: #00FF9D; border: 1px solid rgba(0, 255, 157, 0.4); }
-        .pill-amber { background: rgba(245, 158, 11, 0.16); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.4); }
-        .pill-red { background: rgba(255, 77, 109, 0.16); color: #FF6B86; border: 1px solid rgba(255, 77, 109, 0.45); }
-        .pill-lavender { background: rgba(184, 107, 255, 0.16); color: #D8B4FE; border: 1px solid rgba(184, 107, 255, 0.45); }
-        .pill-blue { background: rgba(0, 240, 255, 0.14); color: #00F0FF; border: 1px solid rgba(0, 240, 255, 0.4); }
-        .pill-gray { background: rgba(148, 163, 184, 0.15); color: #CBD5E1; border: 1px solid rgba(148, 163, 184, 0.35); }
+        .pill-green { background: rgba(20, 83, 45, 0.45); color: #4ADE80; border: 1px solid #22C55E; box-shadow: 0 0 10px rgba(34, 197, 94, 0.35); }
+        .pill-amber { background: rgba(180, 83, 9, 0.32); color: #FCD34D; border: 1px solid #F59E0B; box-shadow: 0 0 10px rgba(245, 158, 11, 0.3); }
+        .pill-red { background: rgba(153, 27, 27, 0.35); color: #FDA4AF; border: 1px solid #F43F5E; box-shadow: 0 0 10px rgba(244, 63, 94, 0.35); }
+        .pill-lavender { background: rgba(183, 166, 232, 0.18); color: #DDD6FE; border: 1px solid #B7A6E8; box-shadow: 0 0 12px rgba(183, 166, 232, 0.4); }
+        .pill-blue { background: rgba(191, 227, 245, 0.16); color: #BFE3F5; border: 1px solid #BFE3F5; box-shadow: 0 0 12px rgba(191, 227, 245, 0.38); }
+        .pill-gray { background: rgba(148, 163, 184, 0.16); color: #CBD5E1; border: 1px solid rgba(148, 163, 184, 0.45); }
         .disclaimer-box {
             margin-top: 2.5rem;
             padding: 1rem 1.25rem;
-            border-radius: 12px;
-            background: rgba(13, 19, 32, 0.92);
-            border: 1px solid rgba(184, 107, 255, 0.32);
-            border-left: 4px solid #B86BFF;
-            color: #B8CAE0;
+            border-radius: 14px;
+            background: #040609;
+            border: 1.5px solid rgba(183, 166, 232, 0.5);
+            box-shadow: 0 0 20px rgba(183, 166, 232, 0.16);
+            color: #C8DCE8;
             font-size: 0.88rem;
             line-height: 1.55;
         }

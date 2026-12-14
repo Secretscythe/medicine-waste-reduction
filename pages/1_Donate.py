@@ -48,7 +48,7 @@ with col_guide:
     st.markdown(
         """
         <div class="med-card">
-            <h4 style="margin-top:0; color:#00F0FF;">Expiry Band Guide</h4>
+            <h4 style="margin-top:0; color:#BFE3F5;">Expiry Band Guide</h4>
             <p style="margin-bottom:0.5rem;"><span class="pill pill-green">Green</span> More than 6 months left</p>
             <p style="margin-bottom:0.5rem;"><span class="pill pill-amber">Amber</span> 3 to 6 months left</p>
             <p style="margin-bottom:0.5rem;"><span class="pill pill-red">Red</span> Under 3 months left (urgent)</p>

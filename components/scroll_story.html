@@ -9,14 +9,15 @@
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg-void: #04060A;
-    --bg-panel: rgba(11, 16, 26, 0.78);
-    --neon-cyan: #00F0FF;
-    --neon-green: #00FF9D;
-    --neon-purple: #B86BFF;
-    --text-main: #F1F7FF;
-    --text-muted: #93A7BF;
-    --border-subtle: rgba(0, 240, 255, 0.16);
+    --bg-void: #000000;
+    --bg-panel: rgba(5, 7, 11, 0.92);
+    --neon-cyan: #BFE3F5;
+    --neon-green: #22C55E;
+    --neon-purple: #B7A6E8;
+    --dark-green: #14532D;
+    --text-main: #F7FBFD;
+    --text-muted: #A9C2D1;
+    --border-subtle: rgba(191, 227, 245, 0.25);
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -38,10 +39,10 @@
     overflow-y: auto;
     overflow-x: hidden;
     background:
-      radial-gradient(circle at 26% 38%, rgba(0, 240, 255, 0.09) 0%, transparent 48%),
-      radial-gradient(circle at 72% 65%, rgba(184, 107, 255, 0.10) 0%, transparent 50%),
-      radial-gradient(circle at 50% 100%, rgba(0, 255, 157, 0.06) 0%, transparent 45%),
-      linear-gradient(180deg, #04060A 0%, #070B12 50%, #04060A 100%);
+      radial-gradient(circle at 28% 82%, rgba(183, 166, 232, 0.20) 0%, transparent 42%),
+      radial-gradient(circle at 52% 86%, rgba(191, 227, 245, 0.14) 0%, transparent 40%),
+      radial-gradient(circle at 18% 32%, rgba(20, 83, 45, 0.22) 0%, transparent 46%),
+      #000000;
     scroll-behavior: smooth;
   }
 
@@ -283,11 +284,12 @@
   .step-card.is-active {
     opacity: 1;
     transform: translateY(0) scale(1);
-    border-color: rgba(0, 240, 255, 0.48);
+    border: 2px solid #B7A6E8;
     box-shadow:
-      0 24px 60px rgba(0, 0, 0, 0.72),
-      0 0 32px rgba(0, 240, 255, 0.14),
-      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      0 0 16px rgba(183, 166, 232, 0.55),
+      0 0 38px rgba(191, 227, 245, 0.28),
+      0 24px 60px rgba(0, 0, 0, 0.85),
+      inset 0 0 18px rgba(183, 166, 232, 0.14);
   }
 
   .step-kicker {
@@ -841,31 +843,36 @@
     const rad = (angleDeg * Math.PI) / 180;
     const tiltRad = (tiltDeg * Math.PI) / 180;
 
-    // 1. Studio obsidian floor, neon turntable & soft floating shadow (stays horizontal!)
+    // 1. Pitch-black glossy floor with lush Lavender + Light Blue + Green neon bloom (reference glow)
     const floorY = 186;
     ctx.save();
-    const poolGrad = ctx.createRadialGradient(0, floorY, 10, 0, floorY, 210);
-    poolGrad.addColorStop(0, "rgba(0, 240, 255, 0.24)");
-    poolGrad.addColorStop(0.5, "rgba(184, 107, 255, 0.11)");
-    poolGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+    const poolGrad = ctx.createRadialGradient(0, floorY + 8, 12, 0, floorY + 8, 225);
+    poolGrad.addColorStop(0.00, "rgba(183, 166, 232, 0.52)");
+    poolGrad.addColorStop(0.35, "rgba(191, 227, 245, 0.28)");
+    poolGrad.addColorStop(0.65, "rgba(20, 83, 45, 0.22)");
+    poolGrad.addColorStop(1.00, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = poolGrad;
-    ctx.beginPath(); ctx.ellipse(0, floorY, 210, 38, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, floorY + 8, 225, 48, 0, 0, Math.PI * 2); ctx.fill();
 
-    // Turntable calibration rings
-    ctx.strokeStyle = "rgba(0, 240, 255, 0.34)";
-    ctx.lineWidth = 1.4;
+    // Glowing neon-tube turntable rings (Light Blue + Lavender)
+    ctx.strokeStyle = "#BFE3F5";
+    ctx.shadowColor = "#BFE3F5"; ctx.shadowBlur = 16;
+    ctx.lineWidth = 2.0;
     ctx.beginPath(); ctx.ellipse(0, floorY, 158, 26, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = "rgba(184, 107, 255, 0.26)";
-    ctx.setLineDash([4, 9]);
+    ctx.strokeStyle = "#B7A6E8";
+    ctx.shadowColor = "#B7A6E8"; ctx.shadowBlur = 14;
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([6, 9]);
     ctx.beginPath(); ctx.ellipse(0, floorY, 126, 20, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.setLineDash([]);
+    ctx.shadowBlur = 0;
 
-    // Orbiting angle beacon
+    // Orbiting neon-green beacon
     const mx = Math.sin(rad) * 158;
     const my = floorY + Math.cos(rad) * 26;
-    ctx.fillStyle = "#00FF9D";
-    ctx.shadowColor = "#00FF9D"; ctx.shadowBlur = 12;
-    ctx.beginPath(); ctx.arc(mx, my, 4.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#4ADE80";
+    ctx.shadowColor = "#22C55E"; ctx.shadowBlur = 16;
+    ctx.beginPath(); ctx.arc(mx, my, 5, 0, Math.PI * 2); ctx.fill();
     ctx.shadowBlur = 0;
 
     // Soft floating shadow shifted slightly toward the slanted bottom edge
@@ -963,18 +970,20 @@
     ctx.fillStyle = neckShadow;
     ctx.fillRect(-neckR - 6, neckTop - 2, (neckR + 6) * 2, 32);
 
-    // Subtle neon studio rim kisses (cyan left, violet right)
-    const leftNeonRim = ctx.createLinearGradient(-R, 0, -R + 12, 0);
-    leftNeonRim.addColorStop(0, "rgba(0, 240, 255, 0.62)");
-    leftNeonRim.addColorStop(1, "rgba(0, 240, 255, 0)");
+    // Intense neon-tube rim light kisses (Light Blue left, Lavender Purple right)
+    const leftNeonRim = ctx.createLinearGradient(-R, 0, -R + 18, 0);
+    leftNeonRim.addColorStop(0, "rgba(191, 227, 245, 0.92)");
+    leftNeonRim.addColorStop(0.5, "rgba(191, 227, 245, 0.35)");
+    leftNeonRim.addColorStop(1, "rgba(191, 227, 245, 0)");
     ctx.fillStyle = leftNeonRim;
-    ctx.fillRect(-R, bodyTop - 18, 12, bodyBot - bodyTop + 40);
+    ctx.fillRect(-R, bodyTop - 18, 18, bodyBot - bodyTop + 40);
 
-    const rightNeonRim = ctx.createLinearGradient(R - 12, 0, R, 0);
-    rightNeonRim.addColorStop(0, "rgba(184, 107, 255, 0)");
-    rightNeonRim.addColorStop(1, "rgba(184, 107, 255, 0.55)");
+    const rightNeonRim = ctx.createLinearGradient(R - 18, 0, R, 0);
+    rightNeonRim.addColorStop(0, "rgba(183, 166, 232, 0)");
+    rightNeonRim.addColorStop(0.5, "rgba(183, 166, 232, 0.42)");
+    rightNeonRim.addColorStop(1, "rgba(183, 166, 232, 0.92)");
     ctx.fillStyle = rightNeonRim;
-    ctx.fillRect(R - 12, bodyTop - 18, 12, bodyBot - bodyTop + 40);
+    ctx.fillRect(R - 18, bodyTop - 18, 18, bodyBot - bodyTop + 40);
     ctx.restore();
 
     // Subtle glossy translucent tamper-evident neck shrink band

@@ -24,8 +24,8 @@ st.html(
     """
     <style>
     html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
-        background-color: #04060A !important;
-        color: #F1F7FF !important;
+        background-color: #000000 !important;
+        color: #F7FBFD !important;
     }
     [data-testid="stHeader"] {
         background: transparent !important;
@@ -47,22 +47,23 @@ st.html(
         padding: 2.2rem 2rem 3rem;
     }
     div[data-testid="stMetric"] {
-        background: rgba(11, 16, 26, 0.9) !important;
-        border: 1px solid rgba(0, 240, 255, 0.24) !important;
-        border-left: 4px solid #00FF9D !important;
-        border-radius: 14px !important;
+        background: #040609 !important;
+        border: 1.5px solid rgba(183, 166, 232, 0.55) !important;
+        border-radius: 16px !important;
         padding: 1rem 1.15rem !important;
+        box-shadow: 0 0 20px rgba(183, 166, 232, 0.22), inset 0 0 12px rgba(191, 227, 245, 0.08) !important;
     }
-    div[data-testid="stMetricLabel"] { color: #93A7BF !important; }
-    div[data-testid="stMetricValue"] { color: #00FF9D !important; }
-    div[data-testid="stMetricDelta"] { color: #B86BFF !important; }
+    div[data-testid="stMetricLabel"] { color: #BFE3F5 !important; }
+    div[data-testid="stMetricValue"] { color: #4ADE80 !important; text-shadow: 0 0 14px rgba(34, 197, 94, 0.55); }
+    div[data-testid="stMetricDelta"] { color: #B7A6E8 !important; }
     .disclaimer-box {
         margin-top: 2rem;
         padding: 1rem 1.25rem;
-        border-radius: 12px;
-        background: rgba(15, 22, 36, 0.9);
-        border: 1px solid rgba(184, 107, 255, 0.35);
-        color: #B8CAE0;
+        border-radius: 14px;
+        background: #040609;
+        border: 1.5px solid rgba(183, 166, 232, 0.5);
+        box-shadow: 0 0 20px rgba(183, 166, 232, 0.16);
+        color: #C8DCE8;
         font-size: 0.86rem;
         line-height: 1.55;
     }

@@ -72,14 +72,14 @@ else:
             y="category",
             orientation="h",
             title="Available Units by Medicine Type",
-            color_discrete_sequence=["#00FF9D"],
+            color_discrete_sequence=["#22C55E"],
             labels={"quantity": "Units", "category": ""},
             template="plotly_dark",
         )
         fig_cat.update_layout(
-            plot_bgcolor="#0B101A",
-            paper_bgcolor="#04060A",
-            font=dict(color="#E2EEFA"),
+            plot_bgcolor="#05070B",
+            paper_bgcolor="#000000",
+            font=dict(color="#F7FBFD"),
             margin=dict(l=10, r=15, t=42, b=15),
             height=330,
         )
@@ -92,14 +92,14 @@ else:
             x="city",
             y="quantity",
             title="Available Units by City / Area",
-            color_discrete_sequence=["#B86BFF"],
+            color_discrete_sequence=["#B7A6E8"],
             labels={"quantity": "Units", "city": ""},
             template="plotly_dark",
         )
         fig_city.update_layout(
-            plot_bgcolor="#0B101A",
-            paper_bgcolor="#04060A",
-            font=dict(color="#E2EEFA"),
+            plot_bgcolor="#05070B",
+            paper_bgcolor="#000000",
+            font=dict(color="#F7FBFD"),
             margin=dict(l=10, r=15, t=42, b=15),
             height=330,
         )
@@ -114,12 +114,12 @@ else:
             hole=0.52,
             title="Expiry Shelf-Life Bands",
             color="expiry_band",
-            color_discrete_map={"Green": "#00FF9D", "Amber": "#FBBF24", "Red": "#FF4D6D"},
+            color_discrete_map={"Green": "#22C55E", "Amber": "#BFE3F5", "Red": "#B7A6E8"},
             template="plotly_dark",
         )
         fig_band.update_layout(
-            paper_bgcolor="#04060A",
-            font=dict(color="#E2EEFA"),
+            paper_bgcolor="#000000",
+            font=dict(color="#F7FBFD"),
             margin=dict(l=10, r=10, t=42, b=15),
             height=330,
             legend=dict(orientation="h", y=-0.12),

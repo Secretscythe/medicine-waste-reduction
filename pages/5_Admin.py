@@ -61,7 +61,7 @@ with tab_orgs:
             f"""
             <div class="med-card">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <strong style="font-size:1.05rem; color:#00F0FF;">{org['name']}</strong>
+                    <strong style="font-size:1.05rem; color:#BFE3F5;">{org['name']}</strong>
                     {badge}
                 </div>
                 <p style="margin:0.35rem 0 0; font-size:0.9rem; color:#C7D8EC;">
@@ -97,7 +97,7 @@ with tab_listings:
                 f"""
                 <div class="med-card">
                     <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-                        <strong style="color:#00F0FF;">
+                        <strong style="color:#BFE3F5;">
                             #{d_id} · {d['medicine_name']} ({d['strength']}) — Qty {d['quantity']}
                         </strong>
                         <div>{status_pill_html(d['status'])} {status_pill_html(d['review_status'])}</div>

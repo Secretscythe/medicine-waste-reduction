@@ -72,7 +72,7 @@ else:
                 f"""
                 <div class="med-card med-card-accent">
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                        <h3 style="margin:0; font-size:1.18rem; color:#00F0FF !important;">{row['name']}</h3>
+                        <h3 style="margin:0; font-size:1.18rem; color:#BFE3F5 !important;">{row['name']}</h3>
                         <span class="pill pill-green">Verified ✓</span>
                     </div>
                     <p style="margin:0.45rem 0 0.25rem; color:#C7D8EC; font-size:0.93rem;">
