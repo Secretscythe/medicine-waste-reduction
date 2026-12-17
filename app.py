@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import streamlit as st
-import streamlit.components.v1 as components
+import streamlit.components.v1
 
 from utils.db import get_summary_metrics, init_db
 from utils.donate_ui import render_donate_section
@@ -46,9 +46,8 @@ st.html(
 render_top_navbar(active="Home", dark=True)
 
 # Full-screen 360° scroll-driven interactive story component
-story_path = Path(__file__).resolve().parent / "components" / "scroll_story.html"
-story_html = story_path.read_text(encoding="utf-8")
-components.html(story_html, height=820, scrolling=False)
+html = Path("scroll_story_gsap.html").read_text(encoding="utf-8")
+st.components.v1.html(html, height=800, scrolling=True)
 
 # Live Platform Impact
 st.markdown("<h3 style='color:#F7FBFD; margin-top:2rem; margin-bottom:1rem;'>Live Platform Impact</h3>", unsafe_allow_html=True)
