@@ -61,10 +61,10 @@ with tab_orgs:
             f"""
             <div class="med-card">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <strong style="font-size:1.05rem; color:#BFE3F5;">{org['name']}</strong>
+                    <strong style="font-size:1.05rem; color:#14532D;">{org['name']}</strong>
                     {badge}
                 </div>
-                <p style="margin:0.35rem 0 0; font-size:0.9rem; color:#C7D8EC;">
+                <p style="margin:0.35rem 0 0; font-size:0.9rem; color:#3B4650;">
                     {org['address']}, {org['city']} · {org['contact']} · <em>{org['accepted_categories']}</em>
                 </p>
             </div>
@@ -97,16 +97,16 @@ with tab_listings:
                 f"""
                 <div class="med-card">
                     <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-                        <strong style="color:#BFE3F5;">
+                        <strong style="color:#14532D;">
                             #{d_id} · {d['medicine_name']} ({d['strength']}) — Qty {d['quantity']}
                         </strong>
                         <div>{status_pill_html(d['status'])} {status_pill_html(d['review_status'])}</div>
                     </div>
-                    <p style="margin:0.4rem 0 0; font-size:0.9rem; color:#D1E3F8;">
+                    <p style="margin:0.4rem 0 0; font-size:0.9rem; color:#3B4650;">
                         <strong>Category:</strong> {d['category']} · <strong>Expiry:</strong> {d['expiry_date']} ({d['days_left']}d) ·
                         <strong>City:</strong> {d['city']}
                     </p>
-                    <p style="margin:0.2rem 0 0; font-size:0.86rem; color:#93A7BF;">
+                    <p style="margin:0.2rem 0 0; font-size:0.86rem; color:#5A6B77;">
                         <strong>Donor (Private):</strong> {d['donor_name']} · {d['donor_contact']} · {d['packaging_condition']}
                     </p>
                 </div>

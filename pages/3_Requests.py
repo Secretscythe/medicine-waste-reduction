@@ -50,18 +50,18 @@ with tab_manage:
                     <div class="med-card">
                         <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; align-items:center;">
                             <div>
-                                <strong style="font-size:1.1rem; color:#BFE3F5;">
+                                <strong style="font-size:1.1rem; color:#14532D;">
                                     Request #{r['request_id']} · {r['medicine_name']} ({r['strength']})
                                 </strong>
-                                <span style="color:#93A7BF; font-size:0.9rem;"> — Qty: {r['quantity']} · {r['category']}</span>
+                                <span style="color:#5A6B77; font-size:0.9rem;"> — Qty: {r['quantity']} · {r['category']}</span>
                             </div>
                             <div>{req_badge} {exp_badge}</div>
                         </div>
-                        <p style="margin:0.55rem 0 0.25rem; font-size:0.92rem; color:#D1E3F8;">
+                        <p style="margin:0.55rem 0 0.25rem; font-size:0.92rem; color:#3B4650;">
                             <strong>Requesting NGO:</strong> {r['organization_name']} ({r['organization_city']}) ·
                             <strong>Donor:</strong> {r['donor_name']} ({r['donation_city']})
                         </p>
-                        <p style="margin:0.2rem 0 0; font-size:0.88rem; color:#93A7BF;">
+                        <p style="margin:0.2rem 0 0; font-size:0.88rem; color:#5A6B77;">
                             <strong>Notes:</strong> {r['notes'] or 'No notes provided.'}
                         </p>
                     </div>

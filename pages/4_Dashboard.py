@@ -72,14 +72,14 @@ else:
             y="category",
             orientation="h",
             title="Available Units by Medicine Type",
-            color_discrete_sequence=["#22C55E"],
+            color_discrete_sequence=["#14532D"],
             labels={"quantity": "Units", "category": ""},
-            template="plotly_dark",
+            template="plotly_white",
         )
         fig_cat.update_layout(
-            plot_bgcolor="#05070B",
-            paper_bgcolor="#000000",
-            font=dict(color="#F7FBFD"),
+            plot_bgcolor="#F7FBFD",
+            paper_bgcolor="#FFFFFF",
+            font=dict(color="#0F1F17"),
             margin=dict(l=10, r=15, t=42, b=15),
             height=330,
         )
@@ -94,12 +94,12 @@ else:
             title="Available Units by City / Area",
             color_discrete_sequence=["#B7A6E8"],
             labels={"quantity": "Units", "city": ""},
-            template="plotly_dark",
+            template="plotly_white",
         )
         fig_city.update_layout(
-            plot_bgcolor="#05070B",
-            paper_bgcolor="#000000",
-            font=dict(color="#F7FBFD"),
+            plot_bgcolor="#F7FBFD",
+            paper_bgcolor="#FFFFFF",
+            font=dict(color="#0F1F17"),
             margin=dict(l=10, r=15, t=42, b=15),
             height=330,
         )
@@ -114,12 +114,12 @@ else:
             hole=0.52,
             title="Expiry Shelf-Life Bands",
             color="expiry_band",
-            color_discrete_map={"Green": "#22C55E", "Amber": "#BFE3F5", "Red": "#B7A6E8"},
-            template="plotly_dark",
+            color_discrete_map={"Green": "#14532D", "Amber": "#BFE3F5", "Red": "#B7A6E8"},
+            template="plotly_white",
         )
         fig_band.update_layout(
-            paper_bgcolor="#000000",
-            font=dict(color="#F7FBFD"),
+            paper_bgcolor="#FFFFFF",
+            font=dict(color="#0F1F17"),
             margin=dict(l=10, r=10, t=42, b=15),
             height=330,
             legend=dict(orientation="h", y=-0.12),

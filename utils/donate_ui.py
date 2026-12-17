@@ -20,7 +20,7 @@ from utils.ui import expiry_pill_html
 def render_donate_section(key_prefix: str = "donate") -> None:
     """Render the full Donate a Medicine form and eligibility guide."""
     st.markdown(
-        "<h2 style='color:#F7FBFD; margin-top:2rem; margin-bottom:0.35rem;'>Donate a Medicine</h2>",
+        "<h2 style='color:#14532D; margin-top:2rem; margin-bottom:0.35rem;'>Donate a Medicine</h2>",
         unsafe_allow_html=True,
     )
     st.markdown(
@@ -33,8 +33,8 @@ def render_donate_section(key_prefix: str = "donate") -> None:
         st.html(
             """
             <div class="med-card med-card-accent">
-                <h3 style="margin-top:0; color:#F7FBFD;">Eligibility Checklist</h3>
-                <ul style="padding-left:1.15rem; line-height:1.75; font-size:0.93rem; color:#D1E3F8;">
+                <h3 style="margin-top:0; color:#14532D;">Eligibility Checklist</h3>
+                <ul style="padding-left:1.15rem; line-height:1.75; font-size:0.93rem; color:#3B4650;">
                     <li><strong>Sealed &amp; unopened:</strong> Original box, bottle, or blister pack with intact safety seal.</li>
                     <li><strong>In-date:</strong> Expiry date must be in the future (ideally 3+ months left).</li>
                     <li><strong>Room-temperature only:</strong> No refrigerated or cold-chain items.</li>
@@ -42,7 +42,7 @@ def render_donate_section(key_prefix: str = "donate") -> None:
                 </ul>
             </div>
             <div class="med-card">
-                <h4 style="margin-top:0; color:#BFE3F5;">Expiry Band Guide</h4>
+                <h4 style="margin-top:0; color:#4A3D8F;">Expiry Band Guide</h4>
                 <p style="margin-bottom:0.5rem;"><span class="pill pill-green">Green</span> More than 6 months left</p>
                 <p style="margin-bottom:0.5rem;"><span class="pill pill-amber">Amber</span> 3 to 6 months left</p>
                 <p style="margin-bottom:0.5rem;"><span class="pill pill-red">Red</span> Under 3 months left (urgent)</p>

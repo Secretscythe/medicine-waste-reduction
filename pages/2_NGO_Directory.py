@@ -72,16 +72,16 @@ else:
                 f"""
                 <div class="med-card med-card-accent">
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                        <h3 style="margin:0; font-size:1.18rem; color:#BFE3F5 !important;">{row['name']}</h3>
+                        <h3 style="margin:0; font-size:1.18rem; color:#14532D !important;">{row['name']}</h3>
                         <span class="pill pill-green">Verified ✓</span>
                     </div>
-                    <p style="margin:0.45rem 0 0.25rem; color:#C7D8EC; font-size:0.93rem;">
+                    <p style="margin:0.45rem 0 0.25rem; color:#3B4650; font-size:0.93rem;">
                         <strong>Location:</strong> {row['address']}, {row['city']}
                     </p>
-                    <p style="margin:0.2rem 0; color:#C7D8EC; font-size:0.93rem;">
+                    <p style="margin:0.2rem 0; color:#3B4650; font-size:0.93rem;">
                         <strong>Hours:</strong> {row['opening_hours']}
                     </p>
-                    <p style="margin:0.2rem 0 0.65rem; color:#C7D8EC; font-size:0.93rem;">
+                    <p style="margin:0.2rem 0 0.65rem; color:#3B4650; font-size:0.93rem;">
                         <strong>Contact:</strong> {row['contact']}
                     </p>
                     <div style="margin-top:0.3rem;">{cats_html}</div>

@@ -50,7 +50,7 @@ html = Path("scroll_story_gsap.html").read_text(encoding="utf-8")
 st.components.v1.html(html, height=800, scrolling=True)
 
 # Live Platform Impact
-st.markdown("<h3 style='color:#F7FBFD; margin-top:2rem; margin-bottom:1rem;'>Live Platform Impact</h3>", unsafe_allow_html=True)
+st.markdown("<h3 style='color:#14532D; margin-top:2rem; margin-bottom:1rem;'>Live Platform Impact</h3>", unsafe_allow_html=True)
 metrics = get_summary_metrics()
 c1, c2, c3, c4 = st.columns(4)
 c1.metric("Available Listings", metrics["available_listings"], f"{metrics['available_units']} units ready")
