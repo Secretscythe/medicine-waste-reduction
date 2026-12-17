@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MedLoop: scroll story (GSAP)</title>
+<style>
+:root{--blue:#BFE3F5;--green:#14532D;--lav:#B7A6E8;--ink:#0F1F17;--bg:#F7FBFD}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Inter,"Segoe UI",system-ui,sans-serif}
+#track{height:800vh}
+#stage{position:fixed;inset:0;overflow:hidden;background:radial-gradient(120% 90% at 50% 38%,#eaf6fc 0%,var(--blue) 68%,#a6d2ea 100%)}
+#bar{position:fixed;top:0;left:0;height:4px;width:100%;background:var(--green);transform:scaleX(0);transform-origin:0 50%;z-index:9}
+.c{position:absolute;left:50%;top:50%}
+#pk{width:620px;height:380px;margin:-190px 0 0 -310px;perspective:1500px;z-index:2}
+#bob,#cube{position:absolute;inset:0;transform-style:preserve-3d}
+.face{position:absolute;inset:0;border-radius:28px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face svg{display:block;width:100%;height:100%}
+.front{transform:translateZ(3px)}.back{transform:rotateY(180deg) translateZ(3px)}
+.sheen{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 46%,transparent 62%) 0 0/250% 100%;mix-blend-mode:soft-light;pointer-events:none}
+.scan{position:absolute;top:0;bottom:0;left:-4%;width:5%;opacity:0;background:linear-gradient(90deg,transparent,rgba(111,227,160,.85),transparent);pointer-events:none}
+.hl{position:absolute;left:3%;top:84%;width:46%;height:12.5%;border:3px solid #8a6fe0;border-radius:12px;opacity:0;animation:pulse 1.4s ease-in-out infinite;pointer-events:none}
+@keyframes pulse{50%{box-shadow:0 0 22px 6px rgba(183,166,232,.9)}}
+#shadow{position:absolute;left:50%;bottom:-70px;width:520px;height:70px;margin-left:-260px;background:radial-gradient(closest-side,rgba(15,45,30,.42),transparent);transform-origin:50% 50%}
+#form{width:460px;margin:-170px 0 0 -230px;background:#fbfdff;border-radius:16px;box-shadow:0 30px 50px rgba(15,45,30,.3);overflow:hidden;opacity:0;visibility:hidden;z-index:1}
+#form h4{margin:0;padding:16px 22px;background:var(--green);color:#fff;font-size:1.1rem}
+#form div{display:flex;align-items:center;justify-content:space-between;margin:14px 22px;font-size:.95rem;color:#3b4650}
+#form i{display:block;width:230px;height:30px;border-radius:7px;background:#e8f4fb;border:2px solid var(--lav)}
+#form b{display:inline-block;margin:6px 22px 20px 0;padding:10px 18px;border-radius:9px;background:var(--lav);color:#2a1f5c}
+#form b+b{background:var(--green);color:#fff;float:right;margin-right:0}
+#map{width:460px;height:320px;margin:-160px 0 0 -230px;border-radius:18px;box-shadow:0 30px 50px rgba(15,45,30,.28);opacity:0;visibility:hidden;z-index:1}
+#pin{width:70px;height:100px;margin:-100px 0 0 -35px;opacity:0;visibility:hidden;z-index:3;filter:drop-shadow(0 10px 8px rgba(15,45,30,.35))}
+#boxB,#boxF,#lid{margin-left:-210px;opacity:0;visibility:hidden}
+#boxB{width:420px;height:230px;margin-top:-115px;border-radius:14px;background:linear-gradient(#0d3a20,#1d6b3e);z-index:1;box-shadow:0 34px 50px rgba(15,45,30,.3)}
+#boxF{width:420px;height:170px;margin-top:-55px;border-radius:0 0 14px 14px;background:linear-gradient(135deg,#1f7a46,#14532D 60%,#0e3d21);z-index:3;display:flex;align-items:center;justify-content:center;color:#eaf6fc;font-weight:800;font-size:1.6rem;overflow:hidden}
+#boxF:before{content:"";position:absolute;left:46%;top:0;width:8%;height:100%;background:rgba(183,166,232,.85)}
+#boxF span{position:relative;margin-top:50px}
+#lid{width:440px;height:44px;margin-left:-220px;margin-top:-22px;border-radius:10px;background:linear-gradient(#2a8a52,#14532D);z-index:4;box-shadow:0 10px 18px rgba(15,45,30,.3)}
+#heart{width:130px;height:120px;margin:-60px 0 0 -65px;opacity:0;visibility:hidden;z-index:5;filter:drop-shadow(0 14px 10px rgba(60,30,120,.35))}
+.p{position:fixed;top:50%;width:min(430px,38vw);padding:24px 26px;border-radius:22px;background:rgba(247,251,253,.8);backdrop-filter:blur(10px);border:1.5px solid var(--lav);opacity:0;visibility:hidden;margin-top:-130px;z-index:6}
+.L{left:6vw}.R{right:6vw}
+.p h2{margin:0 0 8px;font-size:1.65rem;line-height:1.15;color:var(--green);letter-spacing:-.01em}
+.p .n{display:inline-block;margin-bottom:10px;padding:3px 12px;border-radius:99px;background:var(--lav);color:#2a1f5c;font-weight:700;font-size:.85rem}
+.p p{margin:0 0 12px;line-height:1.5;font-size:1.02rem}
+.p ul{margin:0;padding:0;list-style:none}
+.p li{position:relative;padding-left:28px;margin:7px 0;font-size:.97rem}
+.p li:before{content:"";position:absolute;left:2px;top:.25em;width:15px;height:8px;border-left:3px solid var(--green);border-bottom:3px solid var(--green);transform:rotate(-45deg) scale(.9)}
+.C{top:auto;bottom:7vh;left:50%;margin:0 0 0 calc(min(640px,90vw)/-2);width:min(640px,90vw);text-align:center;background:none;border:0;backdrop-filter:none;padding:0}
+.C h1{margin:0;font-size:clamp(2rem,5vw,3.6rem);line-height:1.05;color:var(--green);letter-spacing:-.02em}
+.C p{margin:10px 0 0;font-size:1.2rem}
+.C .hint{margin-top:16px;font-size:.95rem;color:#2a1f5c;animation:nudge 1.8s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateY(6px)}}
+.btn{display:inline-block;margin-top:14px;padding:12px 22px;border-radius:12px;background:var(--green);color:#fff;text-decoration:none;font-weight:700}
+.btn:focus-visible{outline:3px solid var(--lav);outline-offset:3px}
+@media (max-width:760px){
+ .p{width:90vw;left:5vw!important;right:auto!important;top:auto;bottom:3vh;margin-top:0;padding:16px 18px}
+ .C{left:50%!important;bottom:5vh}
+ .p h2{font-size:1.3rem}.p p{font-size:.92rem;margin-bottom:8px}.p li{font-size:.9rem;margin:3px 0}
+}
+@media (prefers-reduced-motion:reduce){.C .hint,.hl{animation:none}}
+</style></head>
+<body>
+<div id="bar"></div>
+<div id="track"></div>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="foilG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a7b0b8"/><stop offset=".45" stop-color="#f4f6f8"/><stop offset="1" stop-color="#98a2ab"/></linearGradient>
+<linearGradient id="cardG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8d0f4"/><stop offset=".5" stop-color="#f4fafd"/><stop offset="1" stop-color="#bfe3f5"/></linearGradient>
+<radialGradient id="dome" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".45" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#bcd8e8" stop-opacity=".22"/></radialGradient>
+<radialGradient id="cav" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#3c505c" stop-opacity=".45"/></radialGradient>
+<linearGradient id="cpA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".65" stop-color="#e4e0f5"/><stop offset="1" stop-color="#aaa3cc"/></linearGradient>
+<linearGradient id="cpB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2d8ff"/><stop offset=".6" stop-color="#a58de4"/><stop offset="1" stop-color="#6a52bd"/></linearGradient>
+<filter id="ds" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="3" dy="7" stdDeviation="4.5" flood-color="#0b2a1a" flood-opacity=".4"/></filter>
+<filter id="br"><feTurbulence type="fractalNoise" baseFrequency="0.002 0.75" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 -.35"/></filter>
+<filter id="br2"><feTurbulence type="fractalNoise" baseFrequency="0.003 0.9" numOctaves="2" seed="8"/><feColorMatrix values="0 0 0 0 .2 0 0 0 0 .25 0 0 0 0 .3 0 0 0 .8 -.38"/></filter>
+<linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2d8ff"/><stop offset=".5" stop-color="#b7a6e8"/><stop offset="1" stop-color="#7a63cf"/></linearGradient>
+</defs></svg>
+
+<div id="stage">
+ <div id="form" class="c"><h4>Register donation</h4><div>Medicine name<i></i></div><div>Strength<i></i></div><div>Quantity<i></i></div><div>Expiry date<i></i></div><b>Add photo</b><b>Save</b></div>
+ <div id="map" class="c"><svg viewBox="0 0 460 320" width="460" height="320" style="border-radius:18px"><rect width="460" height="320" fill="#e4f3fa"/><rect x="30" y="30" width="150" height="110" rx="10" fill="#bfe3c9"/><rect x="290" y="190" width="140" height="100" rx="10" fill="#bfe3c9"/><g fill="#fff"><rect y="160" width="460" height="26"/><rect x="230" width="26" height="320"/><rect y="70" width="460" height="12"/><rect x="380" width="12" height="320"/></g><circle cx="230" cy="173" r="46" fill="none" stroke="#B7A6E8" stroke-width="5" opacity=".8"/></svg></div>
+ <div id="boxB" class="c bx"></div>
+ <div id="pk" class="c"><div id="shadow"></div><div id="bob"><div id="cube">
+  <div class="face front"><svg id="fs" viewBox="0 0 620 380"></svg><div class="sheen"></div><div class="scan"></div></div>
+  <div class="face back"><svg id="bs" viewBox="0 0 620 380"></svg><div class="sheen"></div><div class="hl"></div></div>
+ </div></div></div>
+ <div id="boxF" class="c bx"><span>MedLoop</span></div>
+ <div id="lid" class="c bx"></div>
+ <svg id="pin" class="c" viewBox="0 0 70 100"><path d="M35 98C35 98 4 56 4 33a31 31 0 0 1 62 0C66 56 35 98 35 98Z" fill="#14532D"/><path d="M14 22A25 25 0 0 1 40 6" stroke="#fff" stroke-opacity=".5" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="35" cy="33" r="13" fill="#B7A6E8"/></svg>
+ <svg id="heart" class="c" viewBox="0 0 130 120"><path d="M65 112C20 80 6 55 6 34 6 16 20 6 36 6c13 0 24 7 29 18C70 13 81 6 94 6c16 0 30 10 30 28 0 21-14 46-59 78Z" fill="url(#hg)"/><path d="M26 26c6-10 18-14 28-8" stroke="#fff" stroke-opacity=".7" stroke-width="6" fill="none" stroke-linecap="round"/></svg>
+
+ <section class="p C"><h1>Have unused medicine?</h1><p>Don’t let it go to waste.</p><div class="hint">Scroll to see how to donate it</div></section>
+ <section class="p L"><span class="n">Step 1</span><h2>Check the medicine</h2><p>Look closely at the pack. Only sealed medicine can be donated.</p><ul><li>Unopened and sealed</li><li>Original packaging</li><li>No damage or tampering</li></ul></section>
+ <section class="p R"><span class="n">Step 2</span><h2>Check the expiry date</h2><p>Turn the pack over. The back shows what it is and when it expires.</p><ul><li>Medicine name and strength are readable</li><li>Expiry date is clearly printed</li><li>Plenty of shelf life left (6 months or more is best)</li></ul></section>
+ <section class="p L"><span class="n">Step 3</span><h2>Register your donation</h2><p>Copy the details from the back of the pack and add a photo.</p><ul><li>Name and strength</li><li>Quantity</li><li>Expiry date</li></ul></section>
+ <section class="p R"><span class="n">Step 4</span><h2>Choose a verified organization</h2><p>Pick a nearby NGO or partner pharmacy from the directory.</p><ul><li>Verified organizations only</li><li>Close to you</li><li>Accepts this type of medicine</li></ul></section>
+ <section class="p L"><span class="n">Step 5</span><h2>Confirm the request</h2><p>The organization confirms it can use your medicine. You accept or decline.</p><ul><li>Review the request details</li><li>Agree on pickup or delivery</li></ul></section>
+ <section class="p R"><span class="n">Step 6</span><h2>Hand over and complete</h2><p>Deliver the pack or arrange pickup, then mark the donation complete. Where local rules allow, partner pharmacies such as Walgreens can be an option.</p><a class="btn" href="/Donate" target="_top">Donate a medicine</a></section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+/* ---- artwork: 10 large glossy capsules in clear blisters ---- */
+const XS=[91,209,327,445,563],YS=[105,275];
+const blister=(x,y)=>`<g filter="url(#ds)"><ellipse cx="${x}" cy="${y}" rx="56" ry="40" fill="url(#cav)"/><g transform="translate(${x} ${y})">
+<path d="M0-23H-25A23 23 0 0 0-25 23H0Z" fill="url(#cpA)"/><path d="M0-23H25A23 23 0 0 1 25 23H0Z" fill="url(#cpB)"/>
+<path d="M0-23V23" stroke="#5b4a9a" stroke-opacity=".35" stroke-width="1.5"/><ellipse cx="-14" cy="-13" rx="30" ry="5.5" fill="#fff" opacity=".6"/><ellipse cx="22" cy="-13" rx="16" ry="4.5" fill="#fff" opacity=".4"/></g>
+<ellipse cx="${x}" cy="${y}" rx="56" ry="40" fill="url(#dome)" stroke="#fff" stroke-opacity=".75" stroke-width="2"/>
+<path d="M${x-42} ${y-24}Q${x-12} ${y-46} ${x+30} ${y-33}" stroke="#fff" stroke-opacity=".85" stroke-width="4.5" fill="none" stroke-linecap="round"/></g>`;
+const emb=(x,y)=>`<ellipse cx="${x+2}" cy="${y+2}" rx="56" ry="40" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3"/><ellipse cx="${x}" cy="${y}" rx="56" ry="40" fill="none" stroke="#56626c" stroke-opacity=".4" stroke-width="3"/>`;
+let bl='',em='',bc='';XS.forEach(x=>YS.forEach(y=>{bl+=blister(x,y);em+=emb(x,y)}));
+for(let i=0;i<38;i++)bc+=`<rect x="${470+i*3.9}" y="22" width="${i%3?1.6:2.6}" height="30" fill="#222"/>`;
+document.getElementById('fs').innerHTML=`<rect width="620" height="380" fill="url(#cardG)"/><rect width="620" height="380" filter="url(#br)" opacity=".35"/>
+<path d="M60 190a26 26 0 1 0 8-19" stroke="#14532D" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="76" cy="166" r="8" fill="#B7A6E8"/>
+<text x="330" y="205" text-anchor="middle" font-family="Inter,Arial" font-weight="800" font-size="62" fill="#14532D">MedLoop</text>
+<text x="330" y="236" text-anchor="middle" font-family="Inter,Arial" font-weight="600" font-size="17" fill="#4a3d8f">Give unused medicine a second purpose</text>
+<text x="28" y="40" font-family="Inter,Arial" font-weight="600" font-size="16" fill="#3b4650">Amoxicillin 500 mg, 10 capsules</text>
+<text x="28" y="366" font-family="Inter,Arial" font-weight="600" font-size="15" fill="#3b4650">Keep sealed in the original packaging</text>${bl}
+<rect x="1.5" y="1.5" width="617" height="377" rx="27" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3"/>`;
+document.getElementById('bs').innerHTML=`<rect width="620" height="380" fill="url(#foilG)"/><rect width="620" height="380" filter="url(#br)"/><rect width="620" height="380" filter="url(#br2)" opacity=".5"/>${em}
+<text x="28" y="48" font-family="Inter,Arial" font-weight="800" font-size="30" fill="#14532D">MedLoop</text>${bc}
+<text x="310" y="184" text-anchor="middle" font-family="Inter,Arial" font-weight="800" font-size="36" fill="#1b2a22">AMOXICILLIN 500 mg</text>
+<text x="310" y="212" text-anchor="middle" font-family="Inter,Arial" font-weight="500" font-size="15" fill="#3b4650">Each capsule contains amoxicillin 500 mg. Store below 25 °C.</text>
+<text x="30" y="360" font-family="Inter,Arial" font-weight="800" font-size="31" fill="#0F1F17">EXP 08/2028</text>
+<text x="340" y="360" font-family="Inter,Arial" font-weight="700" font-size="25" fill="#0F1F17">LOT MW-24731</text>
+<text x="340" y="333" font-family="Inter,Arial" font-weight="600" font-size="16" fill="#3b4650">MFD 08/2025</text>
+<rect x="1.5" y="1.5" width="617" height="377" rx="27" fill="none" stroke="#8d97a0" stroke-width="3"/>`;
+
+/* ---- scroll timeline ---- */
+gsap.registerPlugin(ScrollTrigger);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mob=()=>innerWidth<761;
+const X=v=>()=>mob()?0:v*innerWidth*.25;
+const Y=v=>()=>(mob()?-.15*innerHeight:0)+v*innerHeight/100;
+const Sc=k=>()=>k*Math.min(1,innerWidth*(mob()?.9:.5)/620);
+const BY=Y(14),BS=Sc(.85);
+const P=gsap.utils.toArray('.p');
+gsap.set(P[0],{autoAlpha:1});
+gsap.set('#cube',{rotationY:-18,rotationX:6});
+gsap.set('#pk',{scale:Sc(1)});
+gsap.set('#form,#map',{transformPerspective:1500});
+if(!reduce){gsap.to('#bob',{y:-10,duration:2.2,yoyo:true,repeat:-1,ease:'sine.inOut'});gsap.to('#bob',{rotationY:4,duration:3.4,yoyo:true,repeat:-1,ease:'sine.inOut'})}
+
+const tl=gsap.timeline({defaults:{ease:'power2.inOut',duration:1},
+ scrollTrigger:{trigger:'#track',start:'top top',end:'bottom bottom',scrub:reduce?true:1.1,invalidateOnRefresh:true}});
+/* stage 1: check the seal */
+tl.to('#pk',{x:X(1),y:Y(0),scale:Sc(.82)},0).to('#cube',{rotationY:-28,rotationX:8},0)
+ .fromTo('.scan',{left:'-4%',opacity:0},{left:'100%',opacity:.9,duration:.8,ease:'none'},.5).to('.scan',{opacity:0,duration:.2},1.3)
+/* stage 2: flip to the back, zoom in on the expiry date */
+ .to('#pk',{x:X(-1),y:Y(0),scale:Sc(1.02)},1).to('#cube',{rotationY:180,rotationX:0},1)
+ .to('.hl',{opacity:1,duration:.4},1.7).to('.hl',{opacity:0,duration:.4},2.5)
+/* stage 3: lie flat on the form */
+ .to('#pk',{x:X(1),y:Y(-3),scale:Sc(.74)},2).to('#cube',{rotationY:360,rotationX:56},2).to('#shadow',{opacity:0,duration:.5},2)
+ .fromTo('#form',{autoAlpha:0,scale:.5,x:X(1),y:Y(9),rotationX:56},{autoAlpha:1,scale:1,x:X(1),y:Y(9),rotationX:56,duration:.8},2.2)
+ .to('#form',{autoAlpha:0,scale:.6,duration:.5},3.1)
+/* stage 4: drop a pin on the map */
+ .to('#pk',{x:X(-1),y:Y(-25),scale:Sc(.52)},3).to('#cube',{rotationY:372,rotationX:18},3)
+ .fromTo('#map',{autoAlpha:0,scale:.5,x:X(-1),y:Y(12),rotationX:55},{autoAlpha:1,scale:1,x:X(-1),y:Y(12),rotationX:55,duration:.8},3.2)
+ .fromTo('#pin',{autoAlpha:0,x:X(-1),y:()=>-innerHeight*.9},{autoAlpha:1,x:X(-1),y:Y(12),duration:.8,ease:'bounce.out'},3.4)
+ .to('#map,#pin',{autoAlpha:0,duration:.4},4.1)
+/* stage 5: the pack sinks into a donation box */
+ .to('#pk',{x:X(1),y:()=>BY()-170*BS(),scale:Sc(.5)},4).to('#cube',{rotationY:360,rotationX:70},4)
+ .fromTo('#boxB,#boxF',{autoAlpha:0,x:X(1),y:BY,scale:BS},{autoAlpha:1,x:X(1),y:BY,scale:BS,duration:.6},4.2)
+ .to('#pk',{y:BY,duration:.5},4.55)
+ .to('#pk',{autoAlpha:0,duration:.01},5.05)
+/* stage 6: lid closes, the box moves aside, heart pops */
+ .fromTo('#lid',{autoAlpha:0,x:X(1),scale:BS,y:()=>BY()-(115+22+190)*BS()},{autoAlpha:1,x:X(1),scale:BS,y:()=>BY()-(115+22)*BS(),duration:.45,ease:'bounce.out'},5.05)
+ .to('.bx',{x:X(-1),duration:.6},5.45)
+ .fromTo('#heart',{autoAlpha:0,scale:0,x:X(-1),y:()=>BY()-190*BS()},{autoAlpha:1,scale:1,x:X(-1),y:()=>BY()-190*BS(),duration:.5,ease:'back.out(2.2)'},5.5)
+/* reflection sweep across the whole story */
+ .to('.sheen',{backgroundPosition:'100% 0',duration:6,ease:'none'},0);
+/* text panels cross-fade with each stage */
+P.forEach((p,i)=>{
+ if(i>0)tl.fromTo(p,{autoAlpha:0,y:40},{autoAlpha:1,y:0,duration:.35,ease:'power2.out'},i-.3);
+ if(i<P.length-1)tl.to(p,{autoAlpha:0,y:-40,duration:.3,ease:'power2.in'},i+.35);
+});
+tl.set({},{},6);
+gsap.to('#bar',{scaleX:1,ease:'none',scrollTrigger:{trigger:'#track',start:'top top',end:'bottom bottom',scrub:true}});
+addEventListener('load',()=>ScrollTrigger.refresh());
+</script>
+</body></html>
