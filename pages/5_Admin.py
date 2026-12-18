@@ -1,133 +1,235 @@
-"""Page 5: Restricted Admin Panel — Verify NGOs & Review Listings."""
+"""Page 5: Admin Review Queue — Exact v2 Mockup (Donations + Driver Pickup Photos)."""
 
 from __future__ import annotations
 
-import os
+from pathlib import Path
 
 import streamlit as st
 
+from utils.auth import require_role
 from utils.db import (
-    get_donations_df,
-    get_organizations_df,
+    create_user,
+    get_all_users_df,
+    get_pending_medicines_df,
+    get_pending_order_reviews_df,
     init_db,
-    set_donation_review_status,
-    set_organization_verified,
-    sync_expired_donations,
+    record_review,
+    set_user_role,
 )
-from utils.ui import apply_custom_theme, render_disclaimer, render_top_navbar, status_pill_html
+from utils.style import apply_v2_theme, render_disclaimer, render_topbar
 
-st.set_page_config(page_title="Admin Panel | MedShare", page_icon="🛡️", layout="wide")
+st.set_page_config(page_title="Admin Review Queue | Medicine Waste Reduction", page_icon="🛡️", layout="wide")
 init_db()
-apply_custom_theme()
-render_top_navbar(active="Admin", dark=True)
+apply_v2_theme()
+render_topbar(right_status="Admin: review queue")
 
-ADMIN_PASSCODE = os.environ.get("ADMIN_PASSCODE", "admin123")
+admin = require_role(("admin",), "Admin Review Queue")
 
-st.title("Admin Verification & Moderation")
-st.markdown("Restricted area for verifying charitable organizations and reviewing medicine listings.")
+# Light-blue left queue panel styling matching Mockup 4
+st.html(
+    """
+    <style>
+    .queue-panel-wrap {
+        background: #BFE3F5;
+        border-radius: 12px;
+        padding: 1.25rem 1.1rem;
+    }
+    </style>
+    """
+)
 
-if "is_admin" not in st.session_state:
-    st.session_state.is_admin = False
+# Build unified review queue: pending donations + pending driver pickup checks
+pending_meds = get_pending_medicines_df()
+pending_orders = get_pending_order_reviews_df()
 
-if not st.session_state.is_admin:
-    with st.form("admin_login"):
-        st.info("Prototype demo passcode: `admin123` (override via `ADMIN_PASSCODE` environment variable).")
-        pw = st.text_input("Admin passcode", type="password")
-        if st.form_submit_button("Sign In as Admin", type="primary"):
-            if pw == ADMIN_PASSCODE:
-                st.session_state.is_admin = True
-                st.rerun()
-            else:
-                st.error("Incorrect passcode.")
-    render_disclaimer()
-    st.stop()
+queue: list[dict] = []
+for _, m in pending_meds.iterrows():
+    queue.append(
+        {
+            "key": f"med_{m['id']}",
+            "target_type": "Medicine",
+            "target_id": int(m["id"]),
+            "title": f"{m['medicine_name']} {m['strength']}",
+            "subtitle": "Donation photos",
+            "heading": f"{m['medicine_name']} {m['strength']}: donation",
+            "meta": f"Donor: {m['donor_name']} · Qty: {m['quantity']} · Expiry: {m['expiry_date']} · City: {m['city_area']}",
+            "front_photo": m["front_photo"],
+            "back_photo": m["back_photo"],
+            "listing_front": None,
+            "listing_back": None,
+        }
+    )
+for _, o in pending_orders.iterrows():
+    queue.append(
+        {
+            "key": f"ord_{o['id']}",
+            "target_type": "Order",
+            "target_id": int(o["id"]),
+            "title": f"Order {o['id']}",
+            "subtitle": "Driver pickup photos",
+            "heading": f"Order {o['id']}: driver pickup check ({o['medicine_name']} {o['strength']})",
+            "meta": f"Buyer: {o['buyer_name']} · Driver: {o['driver_name'] or 'Assigned'} · Expiry: {o['expiry_date']} · City: {o['city_area']}",
+            "front_photo": o["pickup_front_photo"],
+            "back_photo": o["pickup_back_photo"],
+            "listing_front": o["listing_front_photo"],
+            "listing_back": o["listing_back_photo"],
+        }
+    )
 
-top_l, top_r = st.columns([5, 1])
-with top_r:
-    if st.button("Sign Out"):
-        st.session_state.is_admin = False
-        st.rerun()
+st.markdown("<div style='height:1.1rem;'></div>", unsafe_allow_html=True)
 
-tab_orgs, tab_listings, tab_tools = st.tabs(["Verify Organizations", "Review Medicine Listings", "Maintenance"])
+if "admin_selected_key" not in st.session_state or st.session_state["admin_selected_key"] not in [q["key"] for q in queue]:
+    st.session_state["admin_selected_key"] = queue[0]["key"] if queue else None
 
-with tab_orgs:
-    orgs_df = get_organizations_df(verified_only=False)
-    st.caption(f"Total organizations: {len(orgs_df)} ({int(orgs_df['verified'].sum()) if not orgs_df.empty else 0} verified)")
-    for _, org in orgs_df.iterrows():
-        org_id = int(org["id"])
-        is_ver = bool(org["verified"])
-        badge = '<span class="pill pill-green">Verified ✓</span>' if is_ver else '<span class="pill pill-amber">Pending Verification</span>'
-        st.markdown(
-            f"""
-            <div class="med-card">
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <strong style="font-size:1.05rem; color:#14532D;">{org['name']}</strong>
-                    {badge}
-                </div>
-                <p style="margin:0.35rem 0 0; font-size:0.9rem; color:#3B4650;">
-                    {org['address']}, {org['city']} · {org['contact']} · <em>{org['accepted_categories']}</em>
-                </p>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        c1, _ = st.columns([1.4, 5])
-        if not is_ver:
-            if c1.button("Verify Organization ✓", key=f"ver_{org_id}", type="primary"):
-                set_organization_verified(org_id, True)
-                st.success(f"{org['name']} is now verified and visible in the NGO Directory.")
-                st.rerun()
-        else:
-            if c1.button("Revoke Verification", key=f"unver_{org_id}"):
-                set_organization_verified(org_id, False)
-                st.warning(f"Verification revoked for {org['name']}.")
-                st.rerun()
+left_col, right_col = st.columns([0.85, 1.85], gap="large")
 
-with tab_listings:
-    all_donations = get_donations_df(include_private=True, include_expired=True)
-    review_filter = st.selectbox("Filter by review status", ["All", "Pending", "Approved", "Rejected"])
-    shown = all_donations if review_filter == "All" else all_donations[all_donations["review_status"] == review_filter]
-
-    if shown.empty:
-        st.info("No listings in this review state.")
+with left_col:
+    st.html(
+        f'<div class="queue-panel-wrap">'
+        f'<div style="font-size:1.02rem; font-weight:800; color:#0F1F17; margin-bottom:0.85rem;">'
+        f'Waiting for review ({len(queue)})</div>'
+    )
+    if not queue:
+        st.info("All caught up! No items waiting for review.")
     else:
-        for _, d in shown.iterrows():
-            d_id = int(d["id"])
-            st.markdown(
+        for item in queue:
+            is_sel = item["key"] == st.session_state["admin_selected_key"]
+            card_cls = "v2-card-active" if is_sel else "v2-card"
+            st.html(
                 f"""
-                <div class="med-card">
-                    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-                        <strong style="color:#14532D;">
-                            #{d_id} · {d['medicine_name']} ({d['strength']}) — Qty {d['quantity']}
-                        </strong>
-                        <div>{status_pill_html(d['status'])} {status_pill_html(d['review_status'])}</div>
-                    </div>
-                    <p style="margin:0.4rem 0 0; font-size:0.9rem; color:#3B4650;">
-                        <strong>Category:</strong> {d['category']} · <strong>Expiry:</strong> {d['expiry_date']} ({d['days_left']}d) ·
-                        <strong>City:</strong> {d['city']}
-                    </p>
-                    <p style="margin:0.2rem 0 0; font-size:0.86rem; color:#5A6B77;">
-                        <strong>Donor (Private):</strong> {d['donor_name']} · {d['donor_contact']} · {d['packaging_condition']}
-                    </p>
+                <div class="{card_cls}" style="margin-bottom:0.4rem;">
+                    <div style="font-weight:800; font-size:0.98rem; color:#0F1F17;">{item['title']}</div>
+                    <div style="font-size:0.86rem; color:#233B2E; margin-top:2px;">{item['subtitle']}</div>
                 </div>
-                """,
-                unsafe_allow_html=True,
+                """
             )
-            a1, a2, _ = st.columns([1, 1, 4.5])
-            if d["review_status"] != "Approved":
-                if a1.button("Approve", key=f"app_d_{d_id}", type="primary"):
-                    set_donation_review_status(d_id, "Approved")
+            if not is_sel:
+                if st.button(f"Review {item['title']}", key=f"sel_{item['key']}", type="secondary", use_container_width=True):
+                    st.session_state["admin_selected_key"] = item["key"]
                     st.rerun()
-            if d["review_status"] != "Rejected":
-                if a2.button("Reject", key=f"rej_d_{d_id}"):
-                    set_donation_review_status(d_id, "Rejected")
+    st.html("</div>")
+
+with right_col:
+    selected = next((q for q in queue if q["key"] == st.session_state["admin_selected_key"]), None)
+    if selected is None:
+        st.subheader("No pending items to review")
+        st.write("When a donor submits a medicine or a driver uploads pickup photos, it will appear here.")
+    else:
+        st.markdown(f"<h1 style='margin-top:0; margin-bottom:0.35rem;'>{selected['heading']}</h1>", unsafe_allow_html=True)
+        st.caption(selected["meta"])
+
+        # Side-by-side Front & Back dashed-green photo boxes matching Mockup 4
+        ph1, ph2 = st.columns(2, gap="medium")
+        with ph1:
+            if selected["front_photo"] and Path(str(selected["front_photo"])).exists():
+                st.image(str(selected["front_photo"]), caption="Front photo", use_container_width=True)
+            else:
+                st.html(
+                    """
+                    <div class="photo-drop-box">
+                        <div class="cam-icon">📷</div>
+                        <div style="font-size:0.92rem; font-weight:500;">Front photo</div>
+                    </div>
+                    """
+                )
+        with ph2:
+            if selected["back_photo"] and Path(str(selected["back_photo"])).exists():
+                st.image(str(selected["back_photo"]), caption="Back photo", use_container_width=True)
+            else:
+                st.html(
+                    """
+                    <div class="photo-drop-box">
+                        <div class="cam-icon">📷</div>
+                        <div style="font-size:0.92rem; font-weight:500;">Back photo</div>
+                    </div>
+                    """
+                )
+
+        if selected["target_type"] == "Order" and (selected["listing_front"] or selected["listing_back"]):
+            with st.expander("Compare with original approved listing photos"):
+                oc1, oc2 = st.columns(2)
+                if selected["listing_front"] and Path(str(selected["listing_front"])).exists():
+                    oc1.image(str(selected["listing_front"]), caption="Approved listing — Front", use_container_width=True)
+                if selected["listing_back"] and Path(str(selected["listing_back"])).exists():
+                    oc2.image(str(selected["listing_back"]), caption="Approved listing — Back", use_container_width=True)
+
+        # 3 Admin verification checkboxes matching Mockup 4
+        st.markdown("<div style='height:0.4rem;'></div>", unsafe_allow_html=True)
+        chk1 = st.checkbox("Expiry date is readable and still in the future", key=f"c1_{selected['key']}")
+        chk2 = st.checkbox("Sealed, in original packaging", key=f"c2_{selected['key']}")
+        chk3 = st.checkbox("Pack looks genuine, not tampered with", key=f"c3_{selected['key']}")
+
+        reason = st.text_input(
+            "Reason (required if rejecting)",
+            placeholder="Add a note for the donor" if selected["target_type"] == "Medicine" else "Add a note for the driver & buyer",
+            key=f"reason_{selected['key']}",
+        )
+
+        st.markdown("<div style='height:0.5rem;'></div>", unsafe_allow_html=True)
+        b1, b2, _ = st.columns([0.85, 0.95, 2.5], gap="small")
+        with b1:
+            if st.button("Reject", key=f"rej_{selected['key']}", type="secondary", use_container_width=True):
+                try:
+                    record_review(
+                        target_type=selected["target_type"],
+                        target_id=selected["target_id"],
+                        reviewer_id=admin["id"],
+                        decision="Rejected",
+                        reason=reason,
+                    )
+                    st.warning(f"Rejected {selected['title']}.")
+                    st.rerun()
+                except ValueError as exc:
+                    st.error(str(exc))
+        with b2:
+            if st.button("Approve", key=f"app_{selected['key']}", type="primary", use_container_width=True):
+                if not (chk1 and chk2 and chk3):
+                    st.error("Please tick all three verification checkboxes before approving.")
+                else:
+                    record_review(
+                        target_type=selected["target_type"],
+                        target_id=selected["target_id"],
+                        reviewer_id=admin["id"],
+                        decision="Approved",
+                        reason=reason,
+                    )
+                    st.success(f"Approved {selected['title']}!")
                     st.rerun()
 
-with tab_tools:
-    st.subheader("Expiry Sweep")
-    st.write("Expired items are automatically marked Expired on every page load. You can also trigger a manual sweep here.")
-    if st.button("Run Expiry Sweep Now", type="primary"):
-        count = sync_expired_donations()
-        st.success(f"Expiry sweep complete. Marked {count} expired listing(s).")
+# Staff & Driver role management (Section 4 & 5: Admin accounts created by staff; Admin marks Drivers)
+st.markdown("---")
+with st.expander("Manage users, drivers & staff accounts"):
+    users_df = get_all_users_df()
+    st.dataframe(users_df, use_container_width=True, hide_index=True)
+
+    u1, u2 = st.columns(2, gap="large")
+    with u1:
+        st.markdown("**Assign User / Driver Role**")
+        non_admins = users_df[users_df["role"] != "admin"]
+        if not non_admins.empty:
+            user_map = {f"{r['name']} ({r['email']}) — {r['role']}": int(r["id"]) for _, r in non_admins.iterrows()}
+            chosen = st.selectbox("Select account", list(user_map.keys()))
+            new_role = st.selectbox("New role", ["user", "driver"])
+            if st.button("Update role", type="primary"):
+                set_user_role(user_map[chosen], new_role)
+                st.success("Role updated.")
+                st.rerun()
+
+    with u2:
+        st.markdown("**Create New Admin Account (Staff Only)**")
+        with st.form("create_admin_form", clear_on_submit=True):
+            a_name = st.text_input("Staff name")
+            a_email = st.text_input("Staff email")
+            a_pw = st.text_input("Initial password", type="password")
+            if st.form_submit_button("Create Admin Account", type="primary"):
+                if not a_name.strip() or not a_email.strip() or len(a_pw) < 6:
+                    st.error("Name, email, and a password of at least 6 characters are required.")
+                else:
+                    try:
+                        create_user(a_name, a_email, a_pw, role="admin")
+                        st.success(f"Admin account created for {a_email}.")
+                        st.rerun()
+                    except ValueError as exc:
+                        st.error(str(exc))
 
 render_disclaimer()

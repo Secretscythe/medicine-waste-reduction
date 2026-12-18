@@ -1,38 +1,19 @@
-"""SQLite database layer for Medicine Waste Reduction & Donation Platform."""
+"""SQLite database layer for Medicine Waste Reduction & Donation Platform (v2)."""
 
 from __future__ import annotations
 
 import sqlite3
-from datetime import date, datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+import bcrypt
 import pandas as pd
-
-from utils.expiry import get_expiry_info
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = PROJECT_ROOT / "data"
 UPLOADS_DIR = DATA_DIR / "uploads"
-DB_PATH = DATA_DIR / "medicine_donations.db"
-
-MEDICINE_CATEGORIES = [
-    "Pain Relief",
-    "Vitamins & Supplements",
-    "Allergy & Respiratory",
-    "Digestive Health",
-    "First Aid & Topical",
-    "Cardiovascular",
-    "Diabetes Care",
-    "Antibiotics (Sealed Rx)",
-    "Other",
-]
-
-PACKAGING_CONDITIONS = [
-    "Sealed & unopened (original box)",
-    "Unopened blister pack (factory sealed)",
-    "Factory-sealed bottle (intact safety ring)",
-]
+DB_PATH = DATA_DIR / "medloop_v2.db"
 
 
 def get_connection() -> sqlite3.Connection:
@@ -44,480 +25,442 @@ def get_connection() -> sqlite3.Connection:
     return conn
 
 
+def hash_password(plain: str) -> str:
+    return bcrypt.hashpw(plain.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+
+
+def verify_password(plain: str, hashed: str) -> bool:
+    try:
+        return bcrypt.checkpw(plain.encode("utf-8"), hashed.encode("utf-8"))
+    except Exception:
+        return False
+
+
 def init_db() -> None:
-    """Create tables if needed, seed starter data on first run, and sync expired items."""
+    """Initialize v2 schema (users, medicines, orders, reviews) and seed starter data."""
     conn = get_connection()
     with conn:
         conn.executescript(
             """
-            CREATE TABLE IF NOT EXISTS donations (
+            CREATE TABLE IF NOT EXISTS users (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                donor_name TEXT NOT NULL,
-                donor_contact TEXT NOT NULL,
+                name TEXT NOT NULL,
+                email TEXT NOT NULL UNIQUE,
+                password_hash TEXT NOT NULL,
+                role TEXT NOT NULL CHECK (role IN ('user', 'driver', 'admin'))
+            );
+
+            CREATE TABLE IF NOT EXISTS medicines (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                donor_id INTEGER NOT NULL,
                 medicine_name TEXT NOT NULL,
-                category TEXT NOT NULL DEFAULT 'Other',
                 strength TEXT NOT NULL,
                 quantity INTEGER NOT NULL,
                 expiry_date TEXT NOT NULL,
-                packaging_condition TEXT NOT NULL,
-                city TEXT NOT NULL,
-                photo_path TEXT,
-                status TEXT NOT NULL DEFAULT 'Listed',
-                review_status TEXT NOT NULL DEFAULT 'Approved',
-                created_at TEXT NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS organizations (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name TEXT NOT NULL,
-                address TEXT NOT NULL,
-                city TEXT NOT NULL,
-                lat REAL,
-                lon REAL,
-                contact TEXT NOT NULL,
-                accepted_categories TEXT NOT NULL,
-                opening_hours TEXT NOT NULL DEFAULT 'Mon–Fri 9:00 AM – 5:00 PM',
-                verified INTEGER NOT NULL DEFAULT 0,
-                created_at TEXT NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS requests (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                donation_id INTEGER NOT NULL,
-                organization_id INTEGER NOT NULL,
-                status TEXT NOT NULL DEFAULT 'Pending',
-                notes TEXT,
+                city_area TEXT NOT NULL,
+                front_photo TEXT,
+                back_photo TEXT,
+                status TEXT NOT NULL DEFAULT 'Pending review',
                 created_at TEXT NOT NULL,
-                updated_at TEXT NOT NULL,
-                FOREIGN KEY (donation_id) REFERENCES donations(id) ON DELETE CASCADE,
-                FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE
+                FOREIGN KEY (donor_id) REFERENCES users(id) ON DELETE CASCADE
+            );
+
+            CREATE TABLE IF NOT EXISTS orders (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                medicine_id INTEGER NOT NULL,
+                buyer_id INTEGER NOT NULL,
+                driver_id INTEGER,
+                pickup_front_photo TEXT,
+                pickup_back_photo TEXT,
+                status TEXT NOT NULL DEFAULT 'Purchased',
+                created_at TEXT NOT NULL,
+                FOREIGN KEY (medicine_id) REFERENCES medicines(id) ON DELETE CASCADE,
+                FOREIGN KEY (buyer_id) REFERENCES users(id) ON DELETE CASCADE,
+                FOREIGN KEY (driver_id) REFERENCES users(id) ON DELETE SET NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS reviews (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                target_type TEXT NOT NULL CHECK (target_type IN ('Medicine', 'Order')),
+                target_id INTEGER NOT NULL,
+                reviewer_id INTEGER NOT NULL,
+                decision TEXT NOT NULL CHECK (decision IN ('Approved', 'Rejected')),
+                reason TEXT,
+                created_at TEXT NOT NULL,
+                FOREIGN KEY (reviewer_id) REFERENCES users(id) ON DELETE CASCADE
             );
             """
         )
 
     _seed_if_empty(conn)
     conn.close()
-    sync_expired_donations()
 
 
 def _seed_if_empty(conn: sqlite3.Connection) -> None:
-    org_count = conn.execute("SELECT COUNT(*) FROM organizations").fetchone()[0]
-    if org_count > 0:
+    if conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] > 0:
         return
 
     now_str = datetime.now().isoformat(timespec="seconds")
-    today = date.today()
 
-    seed_orgs = [
-        (
-            "GreenBridge Community Clinic",
-            "214 Elmwood Ave",
-            "Austin",
-            30.2672,
-            -97.7431,
-            "donations@greenbridgeclinic.org | (512) 555-0142",
-            "Pain Relief, Vitamins & Supplements, Allergy & Respiratory, First Aid & Topical",
-            "Mon–Sat 8:30 AM – 6:00 PM",
-            1,
-            now_str,
-        ),
-        (
-            "CareShare Medical Relief",
-            "890 Harbor Blvd, Suite 12",
-            "Seattle",
-            47.6062,
-            -122.3321,
-            "intake@caresharerelief.org | (206) 555-0198",
-            "Pain Relief, Cardiovascular, Diabetes Care, Digestive Health, Vitamins & Supplements",
-            "Mon–Fri 9:00 AM – 5:30 PM",
-            1,
-            now_str,
-        ),
-        (
-            "Mercy Neighborhood Pharmacy & Aid",
-            "455 Oakridge St",
-            "Denver",
-            39.7392,
-            -104.9903,
-            "rx-aid@mercyneighborhood.org | (303) 555-0115",
-            "Pain Relief, Allergy & Respiratory, Digestive Health, First Aid & Topical, Antibiotics (Sealed Rx)",
-            "Tue–Sat 9:00 AM – 5:00 PM",
-            1,
-            now_str,
-        ),
-        (
-            "HopeHands Health Foundation",
-            "1203 Peachtree Way",
-            "Atlanta",
-            33.7490,
-            -84.3880,
-            "support@hopehandshealth.org | (404) 555-0174",
-            "Vitamins & Supplements, First Aid & Topical, Pain Relief, Diabetes Care",
-            "Mon–Fri 8:00 AM – 4:30 PM",
-            1,
-            now_str,
-        ),
-        (
-            "Harborview Free Health Center",
-            "78 Beacon St",
-            "Boston",
-            42.3601,
-            -71.0589,
-            "supplies@harborviewfree.org | (617) 555-0163",
-            "Allergy & Respiratory, Cardiovascular, Pain Relief, Digestive Health",
-            "Mon–Fri 9:00 AM – 6:00 PM",
-            1,
-            now_str,
-        ),
-        (
-            "Sunrise Mobile Outreach Clinic",
-            "310 Mesa Verde Rd",
-            "Austin",
-            30.2950,
-            -97.7210,
-            "hello@sunrisemobile.org | (512) 555-0189",
-            "Pain Relief, First Aid & Topical, Vitamins & Supplements",
-            "Wed–Sun 10:00 AM – 4:00 PM",
-            0,  # Pending admin verification
-            now_str,
-        ),
+    # Seed default demo accounts (bcrypt hashed)
+    users = [
+        ("Maya Patel", "user@medloop.org", hash_password("user123"), "user"),
+        ("Alex Rivera", "driver@medloop.org", hash_password("driver123"), "driver"),
+        ("Sam Chen", "admin@medloop.org", hash_password("admin123"), "admin"),
+        ("Jordan Lee", "buyer@medloop.org", hash_password("user123"), "user"),
     ]
+    with conn:
+        conn.executemany(
+            "INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)",
+            users,
+        )
 
+    # Seed medicines matching mockup examples + available dashboard items
+    medicines = [
+        # Pending review (appear in Admin Review Queue matching mockup)
+        (1, "Amoxicillin", "500 mg", 1, "08 / 2028", "Austin", None, None, "Pending review", now_str),
+        (1, "Ibuprofen", "200 mg", 2, "11 / 2027", "Seattle", None, None, "Pending review", now_str),
+        # Approved listings (available on Buy page & Dashboard)
+        (1, "Cetirizine", "10 mg", 2, "06 / 2028", "Austin", None, None, "Approved", now_str),
+        (4, "Vitamin D3", "2000 IU", 4, "03 / 2029", "Seattle", None, None, "Approved", now_str),
+        (1, "Acetaminophen", "500 mg", 3, "09 / 2028", "Denver", None, None, "Approved", now_str),
+        (4, "Omeprazole", "20 mg", 2, "12 / 2027", "Austin", None, None, "Approved", now_str),
+        (1, "Loratadine", "10 mg", 3, "05 / 2028", "Boston", None, None, "Approved", now_str),
+        # Purchased (linked to Order 1042 — Driver pickup check in progress)
+        (1, "Amoxicillin", "500 mg", 1, "10 / 2028", "Austin", None, None, "Purchased", now_str),
+        # Purchased (linked to Order 1043 — Ready for Driver to photograph)
+        (4, "Ibuprofen", "400 mg", 1, "07 / 2028", "Denver", None, None, "Purchased", now_str),
+        # Delivered (linked to Order 1041)
+        (1, "Multivitamin", "60 count", 2, "01 / 2029", "Denver", None, None, "Delivered", now_str),
+    ]
     with conn:
         conn.executemany(
             """
-            INSERT INTO organizations
-            (name, address, city, lat, lon, contact, accepted_categories, opening_hours, verified, created_at)
+            INSERT INTO medicines
+            (donor_id, medicine_name, strength, quantity, expiry_date, city_area,
+             front_photo, back_photo, status, created_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
-            seed_orgs,
+            medicines,
         )
 
-    seed_donations = [
-        ("Maya Patel", "maya.p@example.com", "Ibuprofen", "Pain Relief", "200 mg", 3, (today + timedelta(days=290)).isoformat(), PACKAGING_CONDITIONS[0], "Austin", None, "Listed", "Approved", now_str),
-        ("Daniel Kim", "d.kim@example.com", "Cetirizine (Allergy Relief)", "Allergy & Respiratory", "10 mg", 2, (today + timedelta(days=145)).isoformat(), PACKAGING_CONDITIONS[1], "Seattle", None, "Listed", "Approved", now_str),
-        ("Elena Morales", "elena.m@example.com", "Vitamin D3", "Vitamins & Supplements", "2000 IU", 4, (today + timedelta(days=410)).isoformat(), PACKAGING_CONDITIONS[2], "Austin", None, "Listed", "Approved", now_str),
-        ("Marcus Johnson", "m.johnson@example.com", "Omeprazole", "Digestive Health", "20 mg", 2, (today + timedelta(days=62)).isoformat(), PACKAGING_CONDITIONS[0], "Denver", None, "Listed", "Approved", now_str),
-        ("Priya Nair", "priya.n@example.com", "Acetaminophen", "Pain Relief", "500 mg", 5, (today + timedelta(days=240)).isoformat(), PACKAGING_CONDITIONS[2], "Boston", None, "Requested", "Approved", now_str),
-        ("Liam O'Connor", "liam.oc@example.com", "Hydrocortisone Cream 1%", "First Aid & Topical", "1% (30 g)", 3, (today + timedelta(days=120)).isoformat(), PACKAGING_CONDITIONS[0], "Atlanta", None, "Listed", "Approved", now_str),
-        ("Sofia Chen", "sofia.c@example.com", "Oral Rehydration Salts", "Digestive Health", "10 sachets", 6, (today + timedelta(days=340)).isoformat(), PACKAGING_CONDITIONS[0], "Seattle", None, "Accepted", "Approved", now_str),
-        ("Noah Brooks", "noah.b@example.com", "Loratadine", "Allergy & Respiratory", "10 mg", 2, (today + timedelta(days=48)).isoformat(), PACKAGING_CONDITIONS[1], "Boston", None, "Listed", "Pending", now_str),
-        ("Amina Hassan", "amina.h@example.com", "Multivitamin Tablets", "Vitamins & Supplements", "60 count", 2, (today + timedelta(days=215)).isoformat(), PACKAGING_CONDITIONS[2], "Denver", None, "Completed", "Approved", now_str),
-        ("Lucas Rivera", "lucas.r@example.com", "Antiseptic First Aid Spray", "First Aid & Topical", "100 ml", 4, (today + timedelta(days=165)).isoformat(), PACKAGING_CONDITIONS[2], "Austin", None, "Completed", "Approved", now_str),
+    # Seed orders including Order 1042 from the mockups
+    orders = [
+        (1041, 10, 4, 2, None, None, "Delivered", now_str),
+        (1042, 8, 4, 2, None, None, "Pickup photos sent", now_str),
+        (1043, 9, 1, 2, None, None, "Purchased", now_str),
     ]
-
     with conn:
         conn.executemany(
             """
-            INSERT INTO donations
-            (donor_name, donor_contact, medicine_name, category, strength, quantity, expiry_date,
-             packaging_condition, city, photo_path, status, review_status, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO orders
+            (id, medicine_id, buyer_id, driver_id, pickup_front_photo, pickup_back_photo, status, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """,
-            seed_donations,
-        )
-
-    seed_requests = [
-        (5, 5, "Pending", "We can pick up on Thursday afternoon for our community clinic.", now_str, now_str),
-        (7, 2, "Accepted", "Confirmed drop-off at Harbor Blvd reception desk.", now_str, now_str),
-        (9, 3, "Completed", "Received sealed and verified by our pharmacist. Thank you!", now_str, now_str),
-        (10, 1, "Completed", "Delivered to Elmwood clinic and logged into inventory.", now_str, now_str),
-    ]
-
-    with conn:
-        conn.executemany(
-            """
-            INSERT INTO requests (donation_id, organization_id, status, notes, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?)
-            """,
-            seed_requests,
+            orders,
         )
 
 
-def sync_expired_donations() -> int:
-    """Mark any active donation with a past expiry date as Expired."""
-    today_iso = date.today().isoformat()
+# --- User & Auth Queries ---
+
+def get_user_by_email(email: str) -> dict[str, Any] | None:
+    conn = get_connection()
+    row = conn.execute("SELECT * FROM users WHERE lower(email) = lower(?)", (email.strip(),)).fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+
+def get_all_users_df() -> pd.DataFrame:
+    conn = get_connection()
+    df = pd.read_sql_query("SELECT id, name, email, role FROM users ORDER BY id ASC", conn)
+    conn.close()
+    return df
+
+
+def create_user(name: str, email: str, password: str, role: str = "user") -> int:
+    if role not in ("user", "driver", "admin"):
+        raise ValueError("Invalid role.")
+    conn = get_connection()
+    try:
+        with conn:
+            cur = conn.execute(
+                "INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)",
+                (name.strip(), email.strip().lower(), hash_password(password), role),
+            )
+            return int(cur.lastrowid)
+    except sqlite3.IntegrityError as exc:
+        raise ValueError("An account with this email already exists.") from exc
+    finally:
+        conn.close()
+
+
+def set_user_role(user_id: int, new_role: str) -> None:
+    if new_role not in ("user", "driver", "admin"):
+        raise ValueError("Invalid role.")
     conn = get_connection()
     with conn:
-        cur = conn.execute(
-            """
-            UPDATE donations
-            SET status = 'Expired'
-            WHERE expiry_date <= ?
-              AND status IN ('Listed', 'Requested', 'Accepted')
-            """,
-            (today_iso,),
-        )
-        updated = cur.rowcount
-        # Also cancel any pending requests linked to newly expired donations
-        conn.execute(
-            """
-            UPDATE requests
-            SET status = 'Cancelled', updated_at = ?
-            WHERE status = 'Pending'
-              AND donation_id IN (SELECT id FROM donations WHERE status = 'Expired')
-            """,
-            (datetime.now().isoformat(timespec="seconds"),),
-        )
+        conn.execute("UPDATE users SET role = ? WHERE id = ?", (new_role, user_id))
     conn.close()
-    return updated
 
 
-def create_donation(
-    donor_name: str,
-    donor_contact: str,
+def get_default_driver_id() -> int | None:
+    conn = get_connection()
+    row = conn.execute("SELECT id FROM users WHERE role = 'driver' ORDER BY id ASC LIMIT 1").fetchone()
+    conn.close()
+    return int(row["id"]) if row else None
+
+
+# --- Medicines Queries ---
+
+def create_medicine(
+    donor_id: int,
     medicine_name: str,
-    category: str,
     strength: str,
     quantity: int,
-    expiry_date: date,
-    packaging_condition: str,
-    city: str,
-    photo_path: str | None = None,
+    expiry_date: str,
+    city_area: str,
+    front_photo: str,
+    back_photo: str,
 ) -> int:
-    """Insert a new medicine donation after validating expiry."""
-    if expiry_date <= date.today():
-        raise ValueError("Expired medicines cannot be registered for donation.")
-
     now_str = datetime.now().isoformat(timespec="seconds")
     conn = get_connection()
     with conn:
         cur = conn.execute(
             """
-            INSERT INTO donations
-            (donor_name, donor_contact, medicine_name, category, strength, quantity,
-             expiry_date, packaging_condition, city, photo_path, status, review_status, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Listed', 'Pending', ?)
+            INSERT INTO medicines
+            (donor_id, medicine_name, strength, quantity, expiry_date, city_area,
+             front_photo, back_photo, status, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Pending review', ?)
             """,
             (
-                donor_name.strip(),
-                donor_contact.strip(),
+                donor_id,
                 medicine_name.strip(),
-                category,
                 strength.strip(),
                 int(quantity),
-                expiry_date.isoformat(),
-                packaging_condition,
-                city.strip(),
-                photo_path,
+                expiry_date.strip(),
+                city_area.strip(),
+                front_photo,
+                back_photo,
                 now_str,
             ),
         )
-        donation_id = int(cur.lastrowid)
+        med_id = int(cur.lastrowid)
     conn.close()
-    return donation_id
+    return med_id
 
 
-def get_donations_df(include_private: bool = False, include_expired: bool = False) -> pd.DataFrame:
-    """Return donations enriched with expiry metrics. Private contact is omitted by default."""
-    sync_expired_donations()
-    conn = get_connection()
-    cols = (
-        "id, donor_name, donor_contact, medicine_name, category, strength, quantity, "
-        "expiry_date, packaging_condition, city, photo_path, status, review_status, created_at"
-        if include_private
-        else "id, donor_name, medicine_name, category, strength, quantity, "
-        "expiry_date, packaging_condition, city, photo_path, status, review_status, created_at"
-    )
-    query = f"SELECT {cols} FROM donations"
-    if not include_expired:
-        query += " WHERE status != 'Expired' AND review_status != 'Rejected'"
-    query += " ORDER BY id DESC"
-    df = pd.read_sql_query(query, conn)
-    conn.close()
-
-    if df.empty:
-        df["days_left"] = pd.Series(dtype="int64")
-        df["expiry_band"] = pd.Series(dtype="object")
-        df["expiry_label"] = pd.Series(dtype="object")
-        return df
-
-    infos = df["expiry_date"].apply(get_expiry_info)
-    df["days_left"] = infos.apply(lambda i: i.days_left)
-    df["expiry_band"] = infos.apply(lambda i: i.band)
-    df["expiry_label"] = infos.apply(lambda i: i.label)
-    return df
-
-
-def get_organizations_df(verified_only: bool = True) -> pd.DataFrame:
-    conn = get_connection()
-    query = "SELECT * FROM organizations"
-    if verified_only:
-        query += " WHERE verified = 1"
-    query += " ORDER BY name ASC"
-    df = pd.read_sql_query(query, conn)
-    conn.close()
-    return df
-
-
-def create_organization(
-    name: str,
-    address: str,
-    city: str,
-    contact: str,
-    accepted_categories: list[str],
-    opening_hours: str,
-    lat: float | None = None,
-    lon: float | None = None,
-) -> int:
-    now_str = datetime.now().isoformat(timespec="seconds")
-    conn = get_connection()
-    with conn:
-        cur = conn.execute(
-            """
-            INSERT INTO organizations
-            (name, address, city, lat, lon, contact, accepted_categories, opening_hours, verified, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?)
-            """,
-            (
-                name.strip(),
-                address.strip(),
-                city.strip(),
-                lat,
-                lon,
-                contact.strip(),
-                ", ".join(accepted_categories),
-                opening_hours.strip(),
-                now_str,
-            ),
-        )
-        org_id = int(cur.lastrowid)
-    conn.close()
-    return org_id
-
-
-def set_organization_verified(org_id: int, verified: bool) -> None:
-    conn = get_connection()
-    with conn:
-        conn.execute("UPDATE organizations SET verified = ? WHERE id = ?", (1 if verified else 0, org_id))
-    conn.close()
-
-
-def set_donation_review_status(donation_id: int, review_status: str) -> None:
-    conn = get_connection()
-    with conn:
-        conn.execute(
-            "UPDATE donations SET review_status = ? WHERE id = ?",
-            (review_status, donation_id),
-        )
-    conn.close()
-
-
-def create_request(donation_id: int, organization_id: int, notes: str = "") -> int:
-    """Create a donation request from a verified NGO and mark the donation Requested."""
-    now_str = datetime.now().isoformat(timespec="seconds")
-    conn = get_connection()
-    with conn:
-        row = conn.execute(
-            "SELECT status, expiry_date FROM donations WHERE id = ?",
-            (donation_id,),
-        ).fetchone()
-        if not row:
-            raise ValueError("Donation not found.")
-        if row["status"] != "Listed":
-            raise ValueError(f"This medicine is currently '{row['status']}' and cannot be requested.")
-        if row["expiry_date"] <= date.today().isoformat():
-            raise ValueError("This medicine has expired.")
-
-        cur = conn.execute(
-            """
-            INSERT INTO requests (donation_id, organization_id, status, notes, created_at, updated_at)
-            VALUES (?, ?, 'Pending', ?, ?, ?)
-            """,
-            (donation_id, organization_id, notes.strip(), now_str, now_str),
-        )
-        conn.execute(
-            "UPDATE donations SET status = 'Requested' WHERE id = ?",
-            (donation_id,),
-        )
-        req_id = int(cur.lastrowid)
-    conn.close()
-    return req_id
-
-
-def update_request_status(request_id: int, new_status: str) -> None:
-    """Transition a request through Pending -> Accepted -> Completed (or Declined/Cancelled)."""
-    now_str = datetime.now().isoformat(timespec="seconds")
-    conn = get_connection()
-    with conn:
-        req = conn.execute(
-            "SELECT donation_id FROM requests WHERE id = ?",
-            (request_id,),
-        ).fetchone()
-        if not req:
-            raise ValueError("Request not found.")
-        donation_id = req["donation_id"]
-
-        conn.execute(
-            "UPDATE requests SET status = ?, updated_at = ? WHERE id = ?",
-            (new_status, now_str, request_id),
-        )
-
-        if new_status == "Accepted":
-            conn.execute("UPDATE donations SET status = 'Accepted' WHERE id = ?", (donation_id,))
-        elif new_status == "Completed":
-            conn.execute("UPDATE donations SET status = 'Completed' WHERE id = ?", (donation_id,))
-        elif new_status in ("Declined", "Cancelled"):
-            # Return the medicine to Listed if it has not expired
-            don = conn.execute("SELECT expiry_date FROM donations WHERE id = ?", (donation_id,)).fetchone()
-            next_don_status = "Listed" if (don and don["expiry_date"] > date.today().isoformat()) else "Expired"
-            conn.execute("UPDATE donations SET status = ? WHERE id = ?", (next_don_status, donation_id))
-    conn.close()
-
-
-def get_requests_df() -> pd.DataFrame:
-    """Return joined requests, donations (no private donor contact), and organization info."""
-    sync_expired_donations()
+def get_approved_medicines_df() -> pd.DataFrame:
     conn = get_connection()
     df = pd.read_sql_query(
         """
-        SELECT
-            r.id AS request_id,
-            r.donation_id,
-            r.organization_id,
-            r.status AS request_status,
-            r.notes,
-            r.created_at,
-            r.updated_at,
-            d.medicine_name,
-            d.strength,
-            d.quantity,
-            d.category,
-            d.expiry_date,
-            d.city AS donation_city,
-            d.donor_name,
-            d.status AS donation_status,
-            o.name AS organization_name,
-            o.city AS organization_city,
-            o.contact AS organization_contact
-        FROM requests r
-        JOIN donations d ON r.donation_id = d.id
-        JOIN organizations o ON r.organization_id = o.id
-        ORDER BY r.id DESC
+        SELECT m.id, m.donor_id, u.name AS donor_name, m.medicine_name, m.strength,
+               m.quantity, m.expiry_date, m.city_area, m.front_photo, m.back_photo,
+               m.status, m.created_at
+        FROM medicines m
+        JOIN users u ON m.donor_id = u.id
+        WHERE m.status = 'Approved'
+        ORDER BY m.id DESC
         """,
         conn,
     )
     conn.close()
-    if not df.empty:
-        infos = df["expiry_date"].apply(get_expiry_info)
-        df["days_left"] = infos.apply(lambda i: i.days_left)
-        df["expiry_band"] = infos.apply(lambda i: i.band)
     return df
 
 
-def get_summary_metrics() -> dict[str, Any]:
-    """Quick platform-wide metrics for the Home page and Dashboard."""
-    df = get_donations_df(include_private=False, include_expired=False)
-    orgs = get_organizations_df(verified_only=True)
-    available = df[df["status"] == "Listed"] if not df.empty else df
-    completed = df[df["status"] == "Completed"] if not df.empty else df
-    expiring_soon = available[available["expiry_band"] == "Red"] if not available.empty else available
+def get_pending_medicines_df() -> pd.DataFrame:
+    conn = get_connection()
+    df = pd.read_sql_query(
+        """
+        SELECT m.*, u.name AS donor_name
+        FROM medicines m
+        JOIN users u ON m.donor_id = u.id
+        WHERE m.status = 'Pending review'
+        ORDER BY m.id ASC
+        """,
+        conn,
+    )
+    conn.close()
+    return df
 
+
+def get_user_donations_df(user_id: int) -> pd.DataFrame:
+    conn = get_connection()
+    df = pd.read_sql_query(
+        """
+        SELECT m.*,
+               (SELECT r.reason FROM reviews r
+                WHERE r.target_type = 'Medicine' AND r.target_id = m.id
+                ORDER BY r.id DESC LIMIT 1) AS review_reason
+        FROM medicines m
+        WHERE m.donor_id = ?
+        ORDER BY m.id DESC
+        """,
+        conn,
+        params=(user_id,),
+    )
+    conn.close()
+    return df
+
+
+# --- Orders Queries ---
+
+def create_order(medicine_id: int, buyer_id: int) -> int:
+    now_str = datetime.now().isoformat(timespec="seconds")
+    driver_id = get_default_driver_id()
+    conn = get_connection()
+    with conn:
+        med = conn.execute("SELECT status, donor_id FROM medicines WHERE id = ?", (medicine_id,)).fetchone()
+        if not med:
+            raise ValueError("Medicine listing not found.")
+        if med["status"] != "Approved":
+            raise ValueError("This medicine is no longer available.")
+        cur = conn.execute(
+            """
+            INSERT INTO orders (medicine_id, buyer_id, driver_id, status, created_at)
+            VALUES (?, ?, ?, 'Purchased', ?)
+            """,
+            (medicine_id, buyer_id, driver_id, now_str),
+        )
+        conn.execute("UPDATE medicines SET status = 'Purchased' WHERE id = ?", (medicine_id,))
+        order_id = int(cur.lastrowid)
+    conn.close()
+    return order_id
+
+
+def submit_pickup_photos(order_id: int, driver_id: int, front_photo: str, back_photo: str) -> None:
+    conn = get_connection()
+    with conn:
+        conn.execute(
+            """
+            UPDATE orders
+            SET driver_id = ?, pickup_front_photo = ?, pickup_back_photo = ?, status = 'Pickup photos sent'
+            WHERE id = ?
+            """,
+            (driver_id, front_photo, back_photo, order_id),
+        )
+    conn.close()
+
+
+def mark_order_delivered(order_id: int) -> None:
+    conn = get_connection()
+    with conn:
+        row = conn.execute("SELECT medicine_id, status FROM orders WHERE id = ?", (order_id,)).fetchone()
+        if not row:
+            raise ValueError("Order not found.")
+        if row["status"] != "Admin approved":
+            raise ValueError("Delivery can only be completed after admin approval.")
+        conn.execute("UPDATE orders SET status = 'Delivered' WHERE id = ?", (order_id,))
+        conn.execute("UPDATE medicines SET status = 'Delivered' WHERE id = ?", (row["medicine_id"],))
+    conn.close()
+
+
+def get_pending_order_reviews_df() -> pd.DataFrame:
+    conn = get_connection()
+    df = pd.read_sql_query(
+        """
+        SELECT o.*, m.medicine_name, m.strength, m.quantity, m.expiry_date, m.city_area,
+               m.front_photo AS listing_front_photo, m.back_photo AS listing_back_photo,
+               b.name AS buyer_name, d.name AS driver_name
+        FROM orders o
+        JOIN medicines m ON o.medicine_id = m.id
+        JOIN users b ON o.buyer_id = b.id
+        LEFT JOIN users d ON o.driver_id = d.id
+        WHERE o.status = 'Pickup photos sent'
+        ORDER BY o.id ASC
+        """,
+        conn,
+    )
+    conn.close()
+    return df
+
+
+def get_driver_orders_df(driver_id: int | None = None) -> pd.DataFrame:
+    conn = get_connection()
+    df = pd.read_sql_query(
+        """
+        SELECT o.*, m.medicine_name, m.strength, m.quantity, m.expiry_date, m.city_area,
+               b.name AS buyer_name, donor.name AS donor_name,
+               (SELECT r.reason FROM reviews r
+                WHERE r.target_type = 'Order' AND r.target_id = o.id
+                ORDER BY r.id DESC LIMIT 1) AS review_reason
+        FROM orders o
+        JOIN medicines m ON o.medicine_id = m.id
+        JOIN users b ON o.buyer_id = b.id
+        JOIN users donor ON m.donor_id = donor.id
+        ORDER BY o.id DESC
+        """,
+        conn,
+    )
+    conn.close()
+    return df
+
+
+def get_user_orders_df(user_id: int) -> pd.DataFrame:
+    conn = get_connection()
+    df = pd.read_sql_query(
+        """
+        SELECT o.*, m.medicine_name, m.strength, m.quantity, m.expiry_date, m.city_area,
+               (SELECT r.reason FROM reviews r
+                WHERE r.target_type = 'Order' AND r.target_id = o.id
+                ORDER BY r.id DESC LIMIT 1) AS review_reason
+        FROM orders o
+        JOIN medicines m ON o.medicine_id = m.id
+        WHERE o.buyer_id = ?
+        ORDER BY o.id DESC
+        """,
+        conn,
+        params=(user_id,),
+    )
+    conn.close()
+    return df
+
+
+# --- Admin Review Decisions ---
+
+def record_review(
+    target_type: str,
+    target_id: int,
+    reviewer_id: int,
+    decision: str,
+    reason: str = "",
+) -> None:
+    if decision == "Rejected" and not reason.strip():
+        raise ValueError("A reason is required when rejecting.")
+
+    now_str = datetime.now().isoformat(timespec="seconds")
+    conn = get_connection()
+    with conn:
+        conn.execute(
+            """
+            INSERT INTO reviews (target_type, target_id, reviewer_id, decision, reason, created_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (target_type, target_id, reviewer_id, decision, reason.strip(), now_str),
+        )
+        if target_type == "Medicine":
+            new_status = "Approved" if decision == "Approved" else "Rejected"
+            conn.execute("UPDATE medicines SET status = ? WHERE id = ?", (new_status, target_id))
+        elif target_type == "Order":
+            new_status = "Admin approved" if decision == "Approved" else "Held"
+            conn.execute("UPDATE orders SET status = ? WHERE id = ?", (new_status, target_id))
+    conn.close()
+
+
+# --- Dashboard Summary ---
+
+def get_dashboard_metrics() -> dict[str, int]:
+    conn = get_connection()
+    approved_listings = conn.execute("SELECT COUNT(*) FROM medicines WHERE status = 'Approved'").fetchone()[0]
+    approved_units = conn.execute("SELECT COALESCE(SUM(quantity), 0) FROM medicines WHERE status = 'Approved'").fetchone()[0]
+    deliveries_completed = conn.execute("SELECT COUNT(*) FROM orders WHERE status = 'Delivered'").fetchone()[0]
+    pending_reviews = (
+        conn.execute("SELECT COUNT(*) FROM medicines WHERE status = 'Pending review'").fetchone()[0]
+        + conn.execute("SELECT COUNT(*) FROM orders WHERE status = 'Pickup photos sent'").fetchone()[0]
+    )
+    conn.close()
     return {
-        "available_listings": int(len(available)),
-        "available_units": int(available["quantity"].sum()) if not available.empty else 0,
-        "completed_donations": int(len(completed)),
-        "completed_units": int(completed["quantity"].sum()) if not completed.empty else 0,
-        "verified_ngos": int(len(orgs)),
-        "expiring_soon": int(len(expiring_soon)),
+        "approved_listings": int(approved_listings),
+        "approved_units": int(approved_units),
+        "deliveries_completed": int(deliveries_completed),
+        "pending_reviews": int(pending_reviews),
     }

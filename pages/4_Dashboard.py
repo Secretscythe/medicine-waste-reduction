@@ -1,157 +1,95 @@
-"""Page 4: Medicine Availability & Expiry Dashboard."""
+"""Page 4: Medicine Availability Dashboard (v2 — Approved Unsold Listings Only)."""
 
 from __future__ import annotations
 
 import plotly.express as px
 import streamlit as st
 
-from utils.db import get_donations_df, get_summary_metrics, init_db
-from utils.ui import apply_custom_theme, render_disclaimer, render_top_navbar
+from utils.db import get_approved_medicines_df, get_dashboard_metrics, init_db
+from utils.style import apply_v2_theme, render_disclaimer, render_topbar
 
-st.set_page_config(page_title="Availability Dashboard | MedShare", page_icon="📊", layout="wide")
+st.set_page_config(page_title="Dashboard | Medicine Waste Reduction", page_icon="📊", layout="wide")
 init_db()
-apply_custom_theme()
-render_top_navbar(active="Dashboard", dark=True)
+apply_v2_theme()
+render_topbar()
 
-st.title("Medicine Availability & Expiry Dashboard")
-st.markdown(
-    "Live overview of available, in-date medicines by category, city, and expiry window. "
-    "Expired items are automatically filtered out on every page load."
-)
+st.markdown("<div style='height:1.1rem;'></div>", unsafe_allow_html=True)
+st.title("Medicine availability dashboard")
+st.markdown("Live counts of **admin-approved, unsold** medicines available by name and by city.")
 
-metrics = get_summary_metrics()
-k1, k2, k3, k4 = st.columns(4)
-k1.metric("Available Listings", metrics["available_listings"])
-k2.metric("Total Units Available", metrics["available_units"])
-k3.metric("Donations Completed", metrics["completed_donations"])
-k4.metric("Expiring Soon (<3 months)", metrics["expiring_soon"])
+metrics = get_dashboard_metrics()
+k1, k2, k3 = st.columns(3)
+k1.metric("Approved medicines available", metrics["approved_listings"], f"{metrics['approved_units']} total packs")
+k2.metric("Deliveries completed", metrics["deliveries_completed"])
+k3.metric("Waiting for admin review", metrics["pending_reviews"])
 
-df = get_donations_df(include_private=False, include_expired=False)
-active_df = df[df["status"].isin(["Listed", "Requested", "Accepted"])].copy() if not df.empty else df
-
-if active_df.empty:
-    st.info("No active medicines available right now. Visit the Donate page to add a listing.")
+df = get_approved_medicines_df()
+if df.empty:
+    st.info("No approved, unsold medicines are currently available.")
     render_disclaimer()
     st.stop()
 
-# Filters
-st.markdown("### Filter Availability")
-fc1, fc2, fc3, fc4 = st.columns(4)
-with fc1:
-    cities = ["All"] + sorted(active_df["city"].dropna().unique().tolist())
-    f_city = st.selectbox("City / Area", cities)
-with fc2:
-    categories = ["All"] + sorted(active_df["category"].dropna().unique().tolist())
-    f_cat = st.selectbox("Category", categories)
-with fc3:
-    f_band = st.selectbox("Expiry Window", ["All", "Green (>6m)", "Amber (3–6m)", "Red (<3m)"])
-with fc4:
-    f_status = st.selectbox("Status", ["Listed (Available)", "All Active"])
+st.markdown("### Filter availability")
+f1, f2 = st.columns(2)
+with f1:
+    cities = ["All cities"] + sorted(df["city_area"].dropna().unique().tolist())
+    sel_city = st.selectbox("City or area", cities)
+with f2:
+    names = ["All medicines"] + sorted(df["medicine_name"].dropna().unique().tolist())
+    sel_name = st.selectbox("Medicine name", names)
 
-filtered = active_df.copy()
-if f_city != "All":
-    filtered = filtered[filtered["city"] == f_city]
-if f_cat != "All":
-    filtered = filtered[filtered["category"] == f_cat]
-if f_band != "All":
-    band_key = f_band.split(" ")[0]
-    filtered = filtered[filtered["expiry_band"] == band_key]
-if f_status == "Listed (Available)":
-    filtered = filtered[filtered["status"] == "Listed"]
+filtered = df.copy()
+if sel_city != "All cities":
+    filtered = filtered[filtered["city_area"] == sel_city]
+if sel_name != "All medicines":
+    filtered = filtered[filtered["medicine_name"] == sel_name]
 
 if filtered.empty:
-    st.warning("No medicines match the selected filters.")
+    st.warning("No approved listings match those filters.")
 else:
-    ch1, ch2, ch3 = st.columns([1.2, 1.1, 0.9])
-
-    with ch1:
-        by_cat = filtered.groupby("category", as_index=False)["quantity"].sum().sort_values("quantity", ascending=True)
-        fig_cat = px.bar(
-            by_cat,
+    c1, c2 = st.columns(2, gap="large")
+    with c1:
+        by_name = filtered.groupby("medicine_name", as_index=False)["quantity"].sum().sort_values("quantity", ascending=True)
+        fig_name = px.bar(
+            by_name,
             x="quantity",
-            y="category",
+            y="medicine_name",
             orientation="h",
-            title="Available Units by Medicine Type",
+            title="Approved packs available by medicine name",
             color_discrete_sequence=["#14532D"],
-            labels={"quantity": "Units", "category": ""},
-            template="plotly_white",
+            labels={"quantity": "Packs", "medicine_name": ""},
         )
-        fig_cat.update_layout(
-            plot_bgcolor="#F7FBFD",
-            paper_bgcolor="#FFFFFF",
-            font=dict(color="#0F1F17"),
+        fig_name.update_layout(
+            plot_bgcolor="#FFFFFF",
+            paper_bgcolor="#F7FBFD",
+            font=dict(color="#0F1F17", family="Inter, sans-serif"),
             margin=dict(l=10, r=15, t=42, b=15),
             height=330,
         )
-        st.plotly_chart(fig_cat, use_container_width=True)
+        st.plotly_chart(fig_name, use_container_width=True)
 
-    with ch2:
-        by_city = filtered.groupby("city", as_index=False)["quantity"].sum().sort_values("quantity", ascending=False)
+    with c2:
+        by_city = filtered.groupby("city_area", as_index=False)["quantity"].sum().sort_values("quantity", ascending=False)
         fig_city = px.bar(
             by_city,
-            x="city",
+            x="city_area",
             y="quantity",
-            title="Available Units by City / Area",
+            title="Approved packs available by city or area",
             color_discrete_sequence=["#B7A6E8"],
-            labels={"quantity": "Units", "city": ""},
-            template="plotly_white",
+            labels={"quantity": "Packs", "city_area": ""},
         )
         fig_city.update_layout(
-            plot_bgcolor="#F7FBFD",
-            paper_bgcolor="#FFFFFF",
-            font=dict(color="#0F1F17"),
+            plot_bgcolor="#FFFFFF",
+            paper_bgcolor="#F7FBFD",
+            font=dict(color="#0F1F17", family="Inter, sans-serif"),
             margin=dict(l=10, r=15, t=42, b=15),
             height=330,
         )
         st.plotly_chart(fig_city, use_container_width=True)
 
-    with ch3:
-        by_band = filtered.groupby("expiry_band", as_index=False)["quantity"].sum()
-        fig_band = px.pie(
-            by_band,
-            names="expiry_band",
-            values="quantity",
-            hole=0.52,
-            title="Expiry Shelf-Life Bands",
-            color="expiry_band",
-            color_discrete_map={"Green": "#14532D", "Amber": "#BFE3F5", "Red": "#B7A6E8"},
-            template="plotly_white",
-        )
-        fig_band.update_layout(
-            paper_bgcolor="#FFFFFF",
-            font=dict(color="#0F1F17"),
-            margin=dict(l=10, r=10, t=42, b=15),
-            height=330,
-            legend=dict(orientation="h", y=-0.12),
-        )
-        st.plotly_chart(fig_band, use_container_width=True)
-
-    # Expiring soon alert section
-    soon_df = filtered[filtered["expiry_band"] == "Red"].sort_values("days_left")
-    if not soon_df.empty:
-        st.markdown("### Priority: Items Expiring Within 3 Months")
-        st.dataframe(
-            soon_df[["medicine_name", "strength", "category", "quantity", "city", "expiry_date", "days_left", "status"]],
-            use_container_width=True,
-            hide_index=True,
-        )
-
-    st.markdown("### Available Medicine Listings")
-    display_cols = [
-        "id",
-        "medicine_name",
-        "strength",
-        "category",
-        "quantity",
-        "city",
-        "expiry_date",
-        "days_left",
-        "expiry_band",
-        "packaging_condition",
-        "status",
-    ]
+    st.markdown("### Approved unsold listings")
     st.dataframe(
-        filtered[display_cols].sort_values("days_left"),
+        filtered[["id", "medicine_name", "strength", "quantity", "expiry_date", "city_area", "status"]],
         use_container_width=True,
         hide_index=True,
     )

@@ -1,0 +1,185 @@
+"""Page 6: Driver Pickup Check — Exact v2 Mockup (Pickup Photos + 4-Step Progress Bar)."""
+
+from __future__ import annotations
+
+import uuid
+from pathlib import Path
+
+import streamlit as st
+
+from utils.auth import require_role
+from utils.db import (
+    UPLOADS_DIR,
+    get_driver_orders_df,
+    init_db,
+    mark_order_delivered,
+    submit_pickup_photos,
+)
+from utils.style import apply_v2_theme, render_disclaimer, render_topbar
+
+st.set_page_config(page_title="Driver Pickup Check | Medicine Waste Reduction", page_icon="🚚", layout="wide")
+init_db()
+apply_v2_theme()
+render_topbar(right_status="Signed in as Driver")
+
+driver = require_role(("driver",), "Driver Pickup Check")
+
+st.markdown("<div style='height:1.1rem;'></div>", unsafe_allow_html=True)
+
+orders_df = get_driver_orders_df(driver["id"])
+if orders_df.empty:
+    st.info("No orders assigned for pickup right now.")
+    render_disclaimer()
+    st.stop()
+
+# Order switcher
+order_labels = {
+    f"Order {int(r['id'])} — {r['medicine_name']} {r['strength']} ({r['status']})": int(r["id"])
+    for _, r in orders_df.iterrows()
+}
+selected_label = st.selectbox("Select order", list(order_labels.keys()))
+order_id = order_labels[selected_label]
+order = orders_df[orders_df["id"] == order_id].iloc[0]
+status = order["status"]
+
+# Header row matching Mockup 5: "Order 1042: pickup check" on left, "Amoxicillin 500 mg, 1 pack" on right
+h_left, h_right = st.columns([2.2, 1.0])
+with h_left:
+    st.markdown(f"<h1 style='margin-top:0.2rem;'>Order {order_id}: pickup check</h1>", unsafe_allow_html=True)
+with h_right:
+    st.markdown(
+        f"<div style='text-align:right; font-size:1.02rem; font-weight:600; color:#0F1F17; padding-top:0.9rem;'>"
+        f"{order['medicine_name']} {order['strength']}, {int(order['quantity'])} pack</div>",
+        unsafe_allow_html=True,
+    )
+
+if status == "Held" and order["review_reason"]:
+    st.error(f"Order held by admin: {order['review_reason']}. Do not deliver.")
+
+# 3-column middle row matching Mockup 5: Front photo | Back photo | Light-blue instructions box
+c1, c2, c3 = st.columns([1.05, 1.05, 1.0], gap="medium")
+
+with c1:
+    if order["pickup_front_photo"] and Path(str(order["pickup_front_photo"])).exists():
+        st.image(str(order["pickup_front_photo"]), caption="Uploaded front photo", use_container_width=True)
+    else:
+        st.html(
+            """
+            <div class="photo-drop-box">
+                <div class="cam-icon">📷</div>
+                <div style="font-size:0.92rem; font-weight:500;">Front of the pack</div>
+            </div>
+            """
+        )
+    front_upload = st.file_uploader(
+        "Pickup front photo",
+        type=["png", "jpg", "jpeg", "webp"],
+        key=f"drv_front_{order_id}",
+        label_visibility="collapsed",
+    )
+
+with c2:
+    if order["pickup_back_photo"] and Path(str(order["pickup_back_photo"])).exists():
+        st.image(str(order["pickup_back_photo"]), caption="Uploaded back photo", use_container_width=True)
+    else:
+        st.html(
+            """
+            <div class="photo-drop-box">
+                <div class="cam-icon">📷</div>
+                <div style="font-size:0.92rem; font-weight:500;">Back of the pack</div>
+            </div>
+            """
+        )
+    back_upload = st.file_uploader(
+        "Pickup back photo",
+        type=["png", "jpg", "jpeg", "webp"],
+        key=f"drv_back_{order_id}",
+        label_visibility="collapsed",
+    )
+
+with c3:
+    st.html(
+        """
+        <div class="lightblue-banner" style="min-height:170px;">
+            Take both photos before you leave the pickup. An admin compares them with the approved listing.
+            <strong>Do not deliver until approved.</strong>
+        </div>
+        """
+    )
+
+# Action buttons depending on status
+st.markdown("<div style='height:0.5rem;'></div>", unsafe_allow_html=True)
+a1, a2 = st.columns([1.1, 3.0])
+with a1:
+    if status in ("Purchased", "Held"):
+        if st.button("Send to admin", type="primary", use_container_width=True):
+            if front_upload is None or back_upload is None:
+                st.error("Please upload both the front and back photos of the pack before sending to admin.")
+            else:
+                UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+                f_ext = front_upload.name.split(".")[-1].lower()
+                b_ext = back_upload.name.split(".")[-1].lower()
+                f_path = UPLOADS_DIR / f"pickup_front_{order_id}_{uuid.uuid4().hex[:8]}.{f_ext}"
+                b_path = UPLOADS_DIR / f"pickup_back_{order_id}_{uuid.uuid4().hex[:8]}.{b_ext}"
+                f_path.write_bytes(front_upload.getvalue())
+                b_path.write_bytes(back_upload.getvalue())
+                submit_pickup_photos(order_id, driver["id"], str(f_path), str(b_path))
+                st.success(f"Pickup photos sent for Order {order_id}. Waiting for admin approval.")
+                st.rerun()
+    elif status == "Pickup photos sent":
+        st.info("Photos sent — waiting for admin approval before delivery.")
+    elif status == "Admin approved":
+        if st.button("Mark as Delivered", type="primary", use_container_width=True):
+            mark_order_delivered(order_id)
+            st.success(f"Order {order_id} marked Delivered!")
+            st.rerun()
+    elif status == "Delivered":
+        st.success("Order delivered.")
+
+# Bottom 4-step progress tracker matching Mockup 5 pixel-for-pixel!
+# Step states: dark green (#14532D) completed, lavender (#B7A6E8) current/pending, light blue (#BFE3F5) upcoming
+step_index = {
+    "Purchased": 1,
+    "Pickup photos sent": 3,
+    "Held": 3,
+    "Admin approved": 4,
+    "Delivered": 5,
+}.get(status, 1)
+
+steps_meta = [
+    (1, "Picked up"),
+    (2, "Photos sent"),
+    (3, "Admin approval"),
+    (4, "Delivered"),
+]
+
+circles_html = []
+for num, label in steps_meta:
+    if num < step_index:
+        bg, fg = "#14532D", "#FFFFFF"
+    elif num == step_index:
+        bg, fg = "#B7A6E8", "#0F1F17"
+    else:
+        bg, fg = "#BFE3F5", "#0F1F17"
+    circles_html.append(
+        f"""
+        <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+            <div style="width:34px; height:34px; border-radius:50%; background:{bg}; color:{fg};
+                        display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.9rem;">
+                {num}
+            </div>
+            <div style="font-size:0.86rem; font-weight:600; color:#0F1F17;">{label}</div>
+        </div>
+        """
+    )
+
+st.html(
+    f"""
+    <div style="margin-top:3.2rem; border-top:1px solid #6B8A78; padding-top:1.4rem;
+                display:grid; grid-template-columns:repeat(4, 1fr); gap:12px;">
+        {''.join(circles_html)}
+    </div>
+    """
+)
+
+render_disclaimer()
