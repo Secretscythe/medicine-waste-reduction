@@ -84,7 +84,7 @@ p, li {
 /* Carbon (#252525) flat full-bleed top bar */
 div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) {
   background: var(--color-carbon) !important;
-  padding: 12px 32px !important;
+  padding: 18px 32px 24px !important;
   align-items: center !important;
   position: sticky;
   top: 0;
@@ -99,19 +99,21 @@ div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) {
 .mwr-topbar-brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   color: var(--color-on-dark) !important;
-  font-size: 14px;
+  font-size: 20px;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
   white-space: nowrap;
+  padding-bottom: 6px;
 }
 .mwr-brand-sub {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--color-on-dark);
   border: 1px solid rgba(255, 255, 255, 0.35);
-  padding: 2px 8px;
+  padding: 3px 10px;
   border-radius: 0px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
