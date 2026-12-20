@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import html
+
 import plotly.express as px
 import streamlit as st
 
@@ -77,6 +79,22 @@ st.markdown(
     '.st-key-dash_filter_card .stSelectbox label p { font-size: 0.86rem !important; font-weight: 700 !important; color: #000000 !important; }'
     '.st-key-dash_filter_card .stSelectbox [data-baseweb="select"] > div { border-radius: 12px !important; border: 1px solid rgba(0,0,0,0.14) !important; }'
     '.st-key-dash_table_card [data-testid="stDataFrame"] { border-radius: 12px !important; overflow: hidden !important; }'
+    '.dash-table-wrap { width: 100%; overflow-x: auto; border: 1px solid rgba(0,0,0,0.08); border-radius: 14px; background: #FFFFFF; }'
+    '.dash-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; text-align: left; }'
+    '.dash-table thead th { background: #F4F6FA; color: #4A4A52; font-size: 0.76rem; font-weight: 700; '
+    'text-transform: uppercase; letter-spacing: 0.06em; padding: 13px 18px; border-bottom: 1px solid rgba(0,0,0,0.08); white-space: nowrap; }'
+    '.dash-table tbody td { padding: 15px 18px; border-bottom: 1px solid rgba(0,0,0,0.06); color: #000000; vertical-align: middle; }'
+    '.dash-table tbody tr:last-child td { border-bottom: none; }'
+    '.dash-table tbody tr:hover { background: rgba(150,181,216,0.12); }'
+    '.dash-med-name { font-weight: 700; color: #000000; }'
+    '.dash-strength { color: #4A4A52; font-weight: 500; }'
+    '.dash-pack-chip { display: inline-flex; align-items: center; justify-content: center; '
+    'background: rgba(150,181,216,0.24); color: #346EAA; font-weight: 700; font-size: 0.82rem; '
+    'padding: 4px 11px; border-radius: 999px; white-space: nowrap; }'
+    '.dash-status-chip { display: inline-flex; align-items: center; gap: 6px; '
+    'background: #346EAA; color: #FFFFFF; font-weight: 700; font-size: 0.76rem; '
+    'letter-spacing: 0.04em; text-transform: uppercase; padding: 5px 12px; border-radius: 999px; white-space: nowrap; }'
+    '.dash-status-dot { width: 6px; height: 6px; border-radius: 50%; background: #FFFFFF; display: inline-block; }'
     '@media (max-width: 780px) { .dash-kpi-grid { grid-template-columns: 1fr; } .dash-hero-stat { width: 100%; text-align: left; } }'
     '</style>',
     unsafe_allow_html=True,
@@ -267,16 +285,35 @@ else:
             f"</div>",
             unsafe_allow_html=True,
         )
-        display_df = filtered[["medicine_name", "strength", "quantity", "expiry_date", "city_area", "status"]].rename(
-            columns={
-                "medicine_name": "Medicine",
-                "strength": "Strength",
-                "quantity": "Packs",
-                "expiry_date": "Expiry Date",
-                "city_area": "City / Area",
-                "status": "Status",
-            }
+        rows_html = []
+        for _, r in filtered.iterrows():
+            med = html.escape(str(r["medicine_name"]))
+            strength = html.escape(str(r["strength"]))
+            qty = int(r["quantity"])
+            qty_label = f"{qty} pack" if qty == 1 else f"{qty} packs"
+            expiry = html.escape(str(r["expiry_date"]))
+            city = html.escape(str(r["city_area"]))
+            status = html.escape(str(r["status"]))
+            rows_html.append(
+                f"<tr>"
+                f"<td class='dash-med-name'>{med}</td>"
+                f"<td class='dash-strength'>{strength}</td>"
+                f"<td><span class='dash-pack-chip'>{qty_label}</span></td>"
+                f"<td style='font-variant-numeric:tabular-nums;'>{expiry}</td>"
+                f"<td>{city}</td>"
+                f"<td><span class='dash-status-chip'><span class='dash-status-dot'></span>{status}</span></td>"
+                f"</tr>"
+            )
+        st.markdown(
+            "<div class='dash-table-wrap'>"
+            "<table class='dash-table'>"
+            "<thead><tr>"
+            "<th>Medicine</th><th>Strength</th><th>Packs</th>"
+            "<th>Expiry Date</th><th>City / Area</th><th>Status</th>"
+            "</tr></thead>"
+            f"<tbody>{''.join(rows_html)}</tbody>"
+            "</table></div>",
+            unsafe_allow_html=True,
         )
-        st.dataframe(display_df, use_container_width=True, hide_index=True)
 
 render_disclaimer()
