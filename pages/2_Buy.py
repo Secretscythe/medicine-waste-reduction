@@ -19,21 +19,23 @@ user = get_current_user()
 
 st.markdown(
     '<style>'
-    '.buy-med-slot { position:relative; height:176px; margin-bottom:10px; }'
-    '.buy-med-card { position:absolute; top:0; left:0; right:0; height:82px; overflow:hidden; '
+    '.buy-med-slot { position:relative; height:190px; margin-bottom:10px; }'
+    '.buy-med-card { position:absolute; top:0; left:0; right:0; height:112px; overflow:hidden; '
     'background:#FFFFFF; border:1px solid rgba(0,0,0,0.15); border-radius:20px; '
     'padding:24px 28px; cursor:pointer; box-sizing:border-box; '
-    'transition:height 0.38s cubic-bezier(0.6,0,0.9,1), border-color 0.36s cubic-bezier(0.6,0,0.9,1), box-shadow 0.36s cubic-bezier(0.6,0,0.9,1); '
+    'transition:height 0.24s ease, border-color 0.22s ease, box-shadow 0.22s ease; '
     'box-shadow:0 4px 16px rgba(0,0,0,0.05) !important; }'
-    '.buy-med-card:hover, .buy-med-card:focus-within { height:168px; border-color:#346EAA; z-index:5; '
+    '.buy-med-card:hover, .buy-med-card:focus-within { height:184px; border-color:#346EAA; z-index:5; '
     'box-shadow:0 10px 26px rgba(52,110,170,0.14) !important; }'
-    '.buy-med-head { display:flex; justify-content:space-between; align-items:center; gap:10px; height:34px; }'
+    '.buy-med-head { display:flex; justify-content:space-between; align-items:center; gap:10px; height:36px; '
+    'transform:translateY(14px); transition:transform 0.22s ease; }'
+    '.buy-med-card:hover .buy-med-head, .buy-med-card:focus-within .buy-med-head { transform:translateY(0); }'
     '.buy-med-title { font-size:1.35rem; font-weight:800; color:#000000; letter-spacing:-0.02em; }'
     '.buy-med-details { margin-top:18px; padding-top:14px; border-top:1px solid rgba(0,0,0,0.1); '
-    'opacity:0; transform:translateY(10px); '
-    'transition:opacity 0.36s cubic-bezier(0.6,0,0.9,1), transform 0.36s cubic-bezier(0.6,0,0.9,1); }'
+    'opacity:0; transform:translateY(12px); '
+    'transition:opacity 0.22s ease 0.08s, transform 0.22s ease 0.08s; }'
     '.buy-med-card:hover .buy-med-details, .buy-med-card:focus-within .buy-med-details { opacity:1; transform:translateY(0); }'
-    '@media (hover: none) { .buy-med-card { height:168px; } .buy-med-details { opacity:1; transform:none; } }'
+    '@media (hover: none) { .buy-med-card { height:184px; } .buy-med-head { transform:none; } .buy-med-details { opacity:1; transform:none; } }'
     '</style>',
     unsafe_allow_html=True,
 )
