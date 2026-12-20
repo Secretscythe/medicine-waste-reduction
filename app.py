@@ -14,19 +14,22 @@ st.set_page_config(
     page_title="Medicine Waste Reduction — How It Works",
     page_icon="💊",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
 init_db()
 apply_v2_theme()
 
-# Make the Light Blue scroll-story iframe full-bleed right below the dark green top bar
+# Make the How It Works page 100% full-screen edge-to-edge
 st.markdown(
     '<style>'
+    '.block-container, [data-testid="stMainBlockContainer"] {'
+    ' max-width: 100% !important; width: 100% !important; padding: 0 !important; margin: 0 !important; }'
+    'div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) {'
+    ' width: 100% !important; max-width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; }'
     'iframe[title="streamlit_components_v1.html"], [data-testid="stCustomComponentV1"] iframe {'
-    ' width: 100% !important; height: calc(100vh - 56px) !important; display: block !important; border: none !important; }'
-    '.block-container > div > div > div:has(iframe) {'
-    ' max-width: 100% !important; padding-left: 0 !important; padding-right: 0 !important; }'
+    ' width: 100vw !important; max-width: 100% !important; height: calc(100vh - 64px) !important; display: block !important; border: none !important; }'
+    '.disclaimer-bar { max-width: 1100px; margin: 32px auto 48px !important; padding: 20px 32px 0 !important; }'
     '</style>',
     unsafe_allow_html=True,
 )
