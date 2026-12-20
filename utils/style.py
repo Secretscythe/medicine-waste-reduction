@@ -492,8 +492,8 @@ button[data-testid="baseButton-secondary"]:hover *,
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 10px;
-  border-radius: 0px;
+  padding: 5px 13px;
+  border-radius: 999px;
   font-size: 11px;
   font-weight: 700;
   background: rgba(150, 181, 216, 0.25);
@@ -516,9 +516,14 @@ button[data-testid="baseButton-secondary"]:hover *,
 .v2-card, .v2-card-active {
   background: var(--color-white);
   border: 1px solid var(--color-border);
-  border-radius: 0px;
-  padding: 24px;
-  margin-bottom: 16px;
+  border-radius: 20px;
+  padding: 26px 28px;
+  margin-bottom: 18px;
+  min-height: 152px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05) !important;
 }
 .v2-card-active {
   border: 1.5px solid var(--color-blue);
