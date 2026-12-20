@@ -69,13 +69,13 @@ p, li {
   display: none !important;
   visibility: hidden !important;
 }
-/* Centered 1100px container with 32px side padding (16px on mobile) */
+/* Centered 1100px container with generous 64px desktop side padding (20px on mobile) */
 .block-container,
 [data-testid="stMainBlockContainer"] {
   padding-top: 0 !important;
   padding-bottom: 64px !important;
-  padding-left: 32px !important;
-  padding-right: 32px !important;
+  padding-left: 64px !important;
+  padding-right: 64px !important;
   max-width: 1100px !important;
   margin-left: auto !important;
   margin-right: auto !important;
@@ -84,7 +84,7 @@ p, li {
 /* Carbon (#252525) flat full-bleed top bar */
 div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) {
   background: var(--color-carbon) !important;
-  padding: 18px 32px 24px !important;
+  padding: 18px 64px 24px !important;
   align-items: center !important;
   position: sticky;
   top: 0;
@@ -563,8 +563,11 @@ button[data-testid="baseButton-secondary"]:hover *,
 @media (max-width: 780px) {
   .block-container,
   [data-testid="stMainBlockContainer"] {
-    padding-left: 16px !important;
-    padding-right: 16px !important;
+    padding-left: 20px !important;
+    padding-right: 20px !important;
+  }
+  div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) {
+    padding: 14px 20px 18px !important;
   }
   .formulary-hero { margin: 36px auto 36px; }
   .step-flow { flex-direction: column; align-items: flex-start; gap: 10px; }
