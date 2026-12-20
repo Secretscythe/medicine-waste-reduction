@@ -227,7 +227,7 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
   margin-bottom: 8px !important;
 }
 .stTextInput label p, .stNumberInput label p, .stSelectbox label p, .stDateInput label p, .stTextArea label p {
-  font-size: 14px !important;
+  font-size: 17px !important;
   font-weight: 700 !important;
   color: var(--color-black) !important;
   line-height: 1.4 !important;
