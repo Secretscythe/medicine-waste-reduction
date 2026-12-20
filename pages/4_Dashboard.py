@@ -13,90 +13,23 @@ init_db()
 apply_v2_theme()
 render_topbar()
 
-st.html(
-    """
-    <style>
-    .dash-hero {
-        background: linear-gradient(135deg, #E8F5FC 0%, #F7FBFD 65%, #F2EEFB 100%);
-        border: 1px solid #CBE4F0;
-        border-radius: 16px;
-        padding: 1.5rem 1.8rem;
-        margin: 1.2rem 0 1.35rem;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 12px;
-    }
-    .dash-kpi-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 16px;
-        margin-bottom: 1.5rem;
-    }
-    .dash-kpi {
-        background: #FFFFFF;
-        border: 1px solid #CFE0D8;
-        border-radius: 14px;
-        padding: 1.2rem 1.35rem;
-        box-shadow: 0 4px 14px rgba(15, 31, 23, 0.04);
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        min-height: 128px;
-    }
-    .dash-kpi-top {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 0.45rem;
-    }
-    .dash-kpi-label {
-        font-size: 0.86rem;
-        font-weight: 600;
-        color: #3D5A4C;
-    }
-    .dash-kpi-icon {
-        width: 34px;
-        height: 34px;
-        border-radius: 10px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.05rem;
-    }
-    .dash-kpi-val {
-        font-size: 2.15rem;
-        font-weight: 800;
-        color: #14532D;
-        line-height: 1.1;
-        letter-spacing: -0.03em;
-    }
-    .dash-kpi-sub {
-        font-size: 0.8rem;
-        font-weight: 600;
-        color: #4A685A;
-        margin-top: 0.4rem;
-    }
-    .dash-section-card {
-        background: #FFFFFF;
-        border: 1px solid #D5E4EC;
-        border-radius: 16px;
-        padding: 1.15rem 1.35rem 0.6rem;
-        box-shadow: 0 4px 16px rgba(15, 31, 23, 0.04);
-        margin-bottom: 1.25rem;
-    }
-    .dash-section-title {
-        font-size: 1.02rem;
-        font-weight: 700;
-        color: #0F1F17;
-        margin-bottom: 0.35rem;
-    }
-    @media (max-width: 780px) {
-        .dash-kpi-grid { grid-template-columns: 1fr; }
-    }
-    </style>
-    """
+st.markdown(
+    '<style>'
+    '.dash-hero { background: #FFFFFF; border: 1px solid #CBD8E2; border-radius: 14px; '
+    'padding: 1.35rem 1.65rem; margin: 1.4rem 0 1.25rem; display: flex; justify-content: space-between; '
+    'align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: 0 1px 3px rgba(15,31,23,0.04); }'
+    '.dash-kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 1.35rem; }'
+    '.dash-kpi { background: #FFFFFF; border: 1px solid #CBD8E2; border-radius: 12px; '
+    'padding: 1.15rem 1.3rem; box-shadow: 0 1px 3px rgba(15,31,23,0.04); display: flex; '
+    'flex-direction: column; justify-content: space-between; min-height: 118px; }'
+    '.dash-kpi-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; }'
+    '.dash-kpi-label { font-size: 0.84rem; font-weight: 500; color: #526470; }'
+    '.dash-kpi-val { font-size: 2rem; font-weight: 700; color: #14532D; line-height: 1.1; letter-spacing: -0.025em; }'
+    '.dash-kpi-sub { font-size: 0.78rem; font-weight: 500; color: #526470; margin-top: 0.35rem; }'
+    '.dash-section-title { font-size: 0.98rem; font-weight: 600; color: #1B262C; margin-bottom: 0.45rem; }'
+    '@media (max-width: 780px) { .dash-kpi-grid { grid-template-columns: 1fr; } }'
+    '</style>',
+    unsafe_allow_html=True,
 )
 
 metrics = get_dashboard_metrics()
@@ -119,35 +52,22 @@ st.html(
 )
 
 # Equal-height KPI cards
-st.html(
-    f"""
-    <div class="dash-kpi-grid">
-        <div class="dash-kpi" style="border-top: 4px solid #14532D;">
-            <div class="dash-kpi-top">
-                <span class="dash-kpi-label">Approved medicines available</span>
-                <span class="dash-kpi-icon" style="background:#DCFCE7;">💊</span>
-            </div>
-            <div class="dash-kpi-val">{metrics['approved_listings']}</div>
-            <div class="dash-kpi-sub">{metrics['approved_units']} total sealed packs ready</div>
-        </div>
-        <div class="dash-kpi" style="border-top: 4px solid #BFE3F5;">
-            <div class="dash-kpi-top">
-                <span class="dash-kpi-label">Deliveries completed</span>
-                <span class="dash-kpi-icon" style="background:#E0F2FE;">📦</span>
-            </div>
-            <div class="dash-kpi-val">{metrics['deliveries_completed']}</div>
-            <div class="dash-kpi-sub">Double-checked by admin &amp; driver</div>
-        </div>
-        <div class="dash-kpi" style="border-top: 4px solid #B7A6E8;">
-            <div class="dash-kpi-top">
-                <span class="dash-kpi-label">Waiting for admin review</span>
-                <span class="dash-kpi-icon" style="background:#EDE8FB;">🛡️</span>
-            </div>
-            <div class="dash-kpi-val">{metrics['pending_reviews']}</div>
-            <div class="dash-kpi-sub">Donations &amp; pickup checks in queue</div>
-        </div>
-    </div>
-    """
+st.markdown(
+    f'<div class="dash-kpi-grid">'
+    f'<div class="dash-kpi" style="border-top: 3px solid #14532D;">'
+    f'<div class="dash-kpi-top"><span class="dash-kpi-label">Approved medicines available</span><span class="v2-pill pill-green" style="margin:0;">Live</span></div>'
+    f'<div class="dash-kpi-val">{metrics["approved_listings"]}</div>'
+    f'<div class="dash-kpi-sub">{metrics["approved_units"]} total sealed packs ready</div></div>'
+    f'<div class="dash-kpi" style="border-top: 3px solid #9EB5C4;">'
+    f'<div class="dash-kpi-top"><span class="dash-kpi-label">Deliveries completed</span><span class="v2-pill pill-lightblue" style="margin:0;">Verified</span></div>'
+    f'<div class="dash-kpi-val">{metrics["deliveries_completed"]}</div>'
+    f'<div class="dash-kpi-sub">Double-checked by admin &amp; driver</div></div>'
+    f'<div class="dash-kpi" style="border-top: 3px solid #B7A6E8;">'
+    f'<div class="dash-kpi-top"><span class="dash-kpi-label">Waiting for admin review</span><span class="v2-pill pill-lavender" style="margin:0;">Queue</span></div>'
+    f'<div class="dash-kpi-val">{metrics["pending_reviews"]}</div>'
+    f'<div class="dash-kpi-sub">Donations &amp; pickup checks pending</div></div>'
+    f'</div>',
+    unsafe_allow_html=True,
 )
 
 df = get_approved_medicines_df()

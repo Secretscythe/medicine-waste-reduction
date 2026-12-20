@@ -22,23 +22,14 @@ init_db()
 apply_v2_theme()
 
 # Make the Light Blue scroll-story iframe full-bleed right below the dark green top bar
-st.html(
-    """
-    <style>
-    iframe[title="streamlit_components_v1.html"],
-    [data-testid="stCustomComponentV1"] iframe {
-        width: 100% !important;
-        height: calc(100vh - 58px) !important;
-        display: block !important;
-        border: none !important;
-    }
-    .block-container > div > div > div:has(iframe) {
-        max-width: 100% !important;
-        padding-left: 0 !important;
-        padding-right: 0 !important;
-    }
-    </style>
-    """
+st.markdown(
+    '<style>'
+    'iframe[title="streamlit_components_v1.html"], [data-testid="stCustomComponentV1"] iframe {'
+    ' width: 100% !important; height: calc(100vh - 56px) !important; display: block !important; border: none !important; }'
+    '.block-container > div > div > div:has(iframe) {'
+    ' max-width: 100% !important; padding-left: 0 !important; padding-right: 0 !important; }'
+    '</style>',
+    unsafe_allow_html=True,
 )
 
 render_topbar()

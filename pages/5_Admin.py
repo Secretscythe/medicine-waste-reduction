@@ -16,7 +16,7 @@ from utils.db import (
     record_review,
     set_user_role,
 )
-from utils.style import apply_v2_theme, render_disclaimer, render_topbar
+from utils.style import ICON_CAMERA_SVG, apply_v2_theme, render_disclaimer, render_topbar
 
 st.set_page_config(page_title="Admin Review Queue | Medicine Waste Reduction", page_icon="🛡️", layout="wide")
 init_db()
@@ -26,16 +26,9 @@ render_topbar(right_status="Admin: review queue")
 admin = require_role(("admin",), "Admin Review Queue")
 
 # Light-blue left queue panel styling matching Mockup 4
-st.html(
-    """
-    <style>
-    .queue-panel-wrap {
-        background: #BFE3F5;
-        border-radius: 12px;
-        padding: 1.25rem 1.1rem;
-    }
-    </style>
-    """
+st.markdown(
+    '<style>.queue-panel-wrap { background: #E3EFF7; border: 1px solid #CBD8E2; border-radius: 12px; padding: 1.15rem 1rem; }</style>',
+    unsafe_allow_html=True,
 )
 
 # Build unified review queue: pending donations + pending driver pickup checks
@@ -124,25 +117,19 @@ with right_col:
             if selected["front_photo"] and Path(str(selected["front_photo"])).exists():
                 st.image(str(selected["front_photo"]), caption="Front photo", use_container_width=True)
             else:
-                st.html(
-                    """
-                    <div class="photo-drop-box">
-                        <div class="cam-icon">📷</div>
-                        <div style="font-size:0.92rem; font-weight:500;">Front photo</div>
-                    </div>
-                    """
+                st.markdown(
+                    f'<div class="photo-placeholder-box"><span style="color:#14532D;">{ICON_CAMERA_SVG}</span>'
+                    f'<span>Front photo</span></div>',
+                    unsafe_allow_html=True,
                 )
         with ph2:
             if selected["back_photo"] and Path(str(selected["back_photo"])).exists():
                 st.image(str(selected["back_photo"]), caption="Back photo", use_container_width=True)
             else:
-                st.html(
-                    """
-                    <div class="photo-drop-box">
-                        <div class="cam-icon">📷</div>
-                        <div style="font-size:0.92rem; font-weight:500;">Back photo</div>
-                    </div>
-                    """
+                st.markdown(
+                    f'<div class="photo-placeholder-box"><span style="color:#14532D;">{ICON_CAMERA_SVG}</span>'
+                    f'<span>Back photo</span></div>',
+                    unsafe_allow_html=True,
                 )
 
         if selected["target_type"] == "Order" and (selected["listing_front"] or selected["listing_back"]):

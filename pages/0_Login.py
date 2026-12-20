@@ -13,41 +13,16 @@ init_db()
 apply_v2_theme()
 
 # Split-screen light-blue left panel styling matching Mockup 2
-st.html(
-    """
-    <style>
-    .login-left-panel {
-        background: #BFE3F5;
-        border-radius: 14px;
-        padding: 3.8rem 2.8rem;
-        min-height: 540px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-    }
-    .login-kicker {
-        color: #14532D;
-        font-size: 0.95rem;
-        font-weight: 700;
-        margin-bottom: 1rem;
-    }
-    .login-hero-title {
-        color: #0F1F17;
-        font-size: 2.55rem;
-        line-height: 1.12;
-        font-weight: 800;
-        letter-spacing: -0.03em;
-        margin-bottom: 1.15rem;
-    }
-    .login-hero-sub {
-        color: #1B3327;
-        font-size: 1rem;
-        line-height: 1.55;
-        margin-bottom: 1.5rem;
-        max-width: 340px;
-    }
-    </style>
-    """
+st.markdown(
+    '<style>'
+    '.login-left-panel { background: #E3EFF7; border: 1px solid #CBD8E2; border-radius: 16px; '
+    'padding: 3.2rem 2.6rem; min-height: 480px; display: flex; flex-direction: column; justify-content: center; }'
+    '.login-kicker { color: #14532D; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.85rem; }'
+    '.login-hero-title { color: #1B262C; font-size: 2.25rem; line-height: 1.15; font-weight: 700; '
+    'letter-spacing: -0.025em; margin-bottom: 1rem; }'
+    '.login-hero-sub { color: #526470; font-size: 0.98rem; line-height: 1.6; margin-bottom: 1.5rem; max-width: 340px; }'
+    '</style>',
+    unsafe_allow_html=True,
 )
 
 render_topbar()

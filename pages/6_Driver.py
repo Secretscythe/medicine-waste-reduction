@@ -15,7 +15,7 @@ from utils.db import (
     mark_order_delivered,
     submit_pickup_photos,
 )
-from utils.style import apply_v2_theme, render_disclaimer, render_topbar
+from utils.style import ICON_CAMERA_SVG, ICON_INFO_SVG, apply_v2_theme, render_disclaimer, render_topbar
 
 st.set_page_config(page_title="Driver Pickup Check | Medicine Waste Reduction", page_icon="🚚", layout="wide")
 init_db()
@@ -60,17 +60,14 @@ if status == "Held" and order["review_reason"]:
 c1, c2, c3 = st.columns([1.05, 1.05, 1.0], gap="medium")
 
 with c1:
+    st.markdown(
+        f'<div class="upload-slot-header"><span class="upload-slot-icon">{ICON_CAMERA_SVG}</span>'
+        f'<div><div class="upload-slot-title">Front of the pack<span class="upload-slot-req">*</span></div>'
+        f'<div class="upload-slot-helper">PNG, JPG, WEBP</div></div></div>',
+        unsafe_allow_html=True,
+    )
     if order["pickup_front_photo"] and Path(str(order["pickup_front_photo"])).exists():
         st.image(str(order["pickup_front_photo"]), caption="Uploaded front photo", use_container_width=True)
-    else:
-        st.html(
-            """
-            <div class="photo-drop-box">
-                <div class="cam-icon">📷</div>
-                <div style="font-size:0.92rem; font-weight:500;">Front of the pack</div>
-            </div>
-            """
-        )
     front_upload = st.file_uploader(
         "Pickup front photo",
         type=["png", "jpg", "jpeg", "webp"],
@@ -79,17 +76,14 @@ with c1:
     )
 
 with c2:
+    st.markdown(
+        f'<div class="upload-slot-header"><span class="upload-slot-icon">{ICON_CAMERA_SVG}</span>'
+        f'<div><div class="upload-slot-title">Back of the pack<span class="upload-slot-req">*</span></div>'
+        f'<div class="upload-slot-helper">Show expiry date and batch · PNG, JPG, WEBP</div></div></div>',
+        unsafe_allow_html=True,
+    )
     if order["pickup_back_photo"] and Path(str(order["pickup_back_photo"])).exists():
         st.image(str(order["pickup_back_photo"]), caption="Uploaded back photo", use_container_width=True)
-    else:
-        st.html(
-            """
-            <div class="photo-drop-box">
-                <div class="cam-icon">📷</div>
-                <div style="font-size:0.92rem; font-weight:500;">Back of the pack</div>
-            </div>
-            """
-        )
     back_upload = st.file_uploader(
         "Pickup back photo",
         type=["png", "jpg", "jpeg", "webp"],
@@ -98,13 +92,14 @@ with c2:
     )
 
 with c3:
-    st.html(
-        """
-        <div class="lightblue-banner" style="min-height:170px;">
-            Take both photos before you leave the pickup. An admin compares them with the approved listing.
-            <strong>Do not deliver until approved.</strong>
-        </div>
-        """
+    st.markdown(
+        f'<div class="v2-card" style="background:#E3EFF7; min-height:165px;">'
+        f'<div style="display:flex; align-items:center; gap:7px; font-weight:600; color:#14532D; margin-bottom:0.45rem;">'
+        f'{ICON_INFO_SVG}<span>Pickup instructions</span></div>'
+        f'<p style="margin:0; font-size:0.88rem; color:#1B262C; line-height:1.55;">'
+        f'Take both photos before you leave the pickup. An admin compares them with the approved listing. '
+        f'<strong>Do not deliver until approved.</strong></p></div>',
+        unsafe_allow_html=True,
     )
 
 # Action buttons depending on status
