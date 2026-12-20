@@ -1,4 +1,4 @@
-"""Page 1: Donate a Medicine — Dedicated /Donate Page."""
+"""Page 1: Donate a Medicine — NGLORA 'Apothecary's Formulary' Style."""
 
 from __future__ import annotations
 
@@ -11,7 +11,6 @@ from utils.db import UPLOADS_DIR, create_medicine, init_db
 from utils.style import (
     ICON_CAMERA_SVG,
     ICON_CHECK_SVG,
-    ICON_SHIELD_SVG,
     apply_v2_theme,
     render_disclaimer,
     render_topbar,
@@ -26,7 +25,7 @@ user = require_role(("user", "driver"), "Donate a medicine")
 
 
 def _render_photo_slot(slot_id: str, title: str, helper: str) -> dict | None:
-    """Render a clean single dashed-border upload slot with thumbnail preview + Replace."""
+    """Render a flat 0px-radius dashed upload slot with preview + Replace."""
     rev_key = f"{slot_id}_rev"
     if rev_key not in st.session_state:
         st.session_state[rev_key] = 0
@@ -71,24 +70,25 @@ def _render_photo_slot(slot_id: str, title: str, helper: str) -> dict | None:
     return None
 
 
+# Center-aligned serif headline & Stone subtitle
 st.markdown(
-    '<div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; '
-    'gap:14px; margin:28px 0 24px;">'
-    '<div><h1 style="margin:0;">Donate a medicine</h1>'
-    '<p class="donate-subtitle">'
-    'Thank you for helping medicine reach someone who needs it. Add the details and two photos, and we\'ll check them.'
-    '</p></div>'
-    '<span class="v2-pill pill-lavender" style="margin-top:8px;">Status: Pending review</span>'
+    '<div class="formulary-hero">'
+    '<h1 class="formulary-headline" style="margin:0;">Donate a medicine</h1>'
+    '<p class="formulary-subtitle">'
+    'Thank you for helping medicine reach someone who needs it. Add the details and two photos, and an admin will check them.'
+    '</p>'
+    '<span class="formulary-tag">Status: Pending review</span>'
     '</div>',
     unsafe_allow_html=True,
 )
 
-left_col, right_col = st.columns([1.05, 1.0], gap="large")
+# Symmetrical two equal columns on desktop, stacked on mobile
+left_col, right_col = st.columns(2, gap="large")
 
 with left_col:
-    with st.container(border=True):
+    with st.container(border=True, key="donate_form_card"):
         st.markdown(
-            '<h3 style="margin:0 0 0.9rem; color:#14532D;">Medicine details</h3>',
+            '<h3 style="margin:0 0 16px;">Medicine details</h3>',
             unsafe_allow_html=True,
         )
 
@@ -106,13 +106,14 @@ with left_col:
 
         city_area = st.text_input("City or area", placeholder="e.g., Austin", key="page_don_city")
 
+        # Square numbered progress steps with thin 1px connecting lines
         st.markdown(
             '<div class="step-flow">'
-            '<div class="step-flow-item step-one-highlight"><span class="step-num">1</span><span>Submit</span></div>'
+            '<div class="step-flow-item step-current"><span class="step-sq">1</span><span>Submit</span></div>'
             '<div class="step-sep"></div>'
-            '<div class="step-flow-item"><span class="step-num">2</span><span>Admin review</span></div>'
+            '<div class="step-flow-item"><span class="step-sq">2</span><span>Admin review</span></div>'
             '<div class="step-sep"></div>'
-            '<div class="step-flow-item"><span class="step-num">3</span><span>Listing goes live</span></div>'
+            '<div class="step-flow-item"><span class="step-sq">3</span><span>Listing goes live</span></div>'
             '</div>',
             unsafe_allow_html=True,
         )
@@ -125,19 +126,18 @@ with left_col:
         )
 
         st.markdown(
-            f'<div class="trust-microcopy">'
-            f'<span style="color:#14532D; display:inline-flex;">{ICON_SHIELD_SVG}</span>'
-            f'<span>Only unopened, factory-sealed, in-date medicines are accepted.</span>'
-            f'</div>',
+            '<div class="trust-microcopy">'
+            'Only unopened, factory-sealed, in-date medicines are accepted.'
+            '</div>',
             unsafe_allow_html=True,
         )
 
 with right_col:
-    with st.container(border=True):
+    with st.container(border=True, key="donate_photos_card"):
         st.markdown(
-            '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.9rem;">'
-            '<h3 style="margin:0; color:#14532D;">Pack photos</h3>'
-            '<span class="v2-pill pill-lightblue" style="margin:0;">Both required</span>'
+            '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">'
+            '<h3 style="margin:0;">Pack photos</h3>'
+            '<span class="formulary-tag">Both required</span>'
             '</div>',
             unsafe_allow_html=True,
         )
@@ -147,7 +147,7 @@ with right_col:
             title="Front of the pack",
             helper="Show the medicine name and sealed packaging",
         )
-        st.markdown('<div style="height:0.65rem;"></div>', unsafe_allow_html=True)
+        st.markdown('<div style="height:16px;"></div>', unsafe_allow_html=True)
         back_photo = _render_photo_slot(
             slot_id="page_don_back",
             title="Back of the pack",
