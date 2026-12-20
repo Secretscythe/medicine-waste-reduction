@@ -45,7 +45,10 @@ if user is not None:
 if "login_mode" not in st.session_state:
     st.session_state["login_mode"] = "user"
 if "show_signup" not in st.session_state:
-    st.session_state["show_signup"] = False
+    st.session_state["show_signup"] = st.query_params.get("signup") == "1"
+elif st.query_params.get("signup") == "1":
+    st.session_state["show_signup"] = True
+    st.query_params.clear()
 
 st.markdown("<div style='height:1.2rem;'></div>", unsafe_allow_html=True)
 left_col, right_col = st.columns([1.0, 1.15], gap="large")
