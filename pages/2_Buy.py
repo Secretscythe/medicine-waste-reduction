@@ -19,21 +19,21 @@ user = get_current_user()
 
 st.markdown(
     '<style>'
-    '.buy-med-card { background:#FFFFFF; border:1px solid rgba(0,0,0,0.15); border-radius:20px; '
-    'padding:24px 28px; margin-bottom:14px; height:164px; overflow:hidden; position:relative; '
-    'display:flex; flex-direction:column; justify-content:space-between; cursor:pointer; '
-    'transition:border-color 0.36s cubic-bezier(0.6,0,0.9,1), transform 0.36s cubic-bezier(0.6,0,0.9,1), box-shadow 0.36s cubic-bezier(0.6,0,0.9,1); '
-    'box-shadow:0 4px 16px rgba(0,0,0,0.05) !important; box-sizing:border-box; }'
-    '.buy-med-card:hover, .buy-med-card:focus-within { border-color:#346EAA; transform:translateY(-2px); '
-    'box-shadow:0 8px 24px rgba(52,110,170,0.14) !important; }'
-    '.buy-med-head { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-shrink:0; }'
+    '.buy-med-slot { position:relative; height:176px; margin-bottom:10px; }'
+    '.buy-med-card { position:absolute; top:0; left:0; right:0; height:82px; overflow:hidden; '
+    'background:#FFFFFF; border:1px solid rgba(0,0,0,0.15); border-radius:20px; '
+    'padding:24px 28px; cursor:pointer; box-sizing:border-box; '
+    'transition:height 0.38s cubic-bezier(0.6,0,0.9,1), border-color 0.36s cubic-bezier(0.6,0,0.9,1), box-shadow 0.36s cubic-bezier(0.6,0,0.9,1); '
+    'box-shadow:0 4px 16px rgba(0,0,0,0.05) !important; }'
+    '.buy-med-card:hover, .buy-med-card:focus-within { height:168px; border-color:#346EAA; z-index:5; '
+    'box-shadow:0 10px 26px rgba(52,110,170,0.14) !important; }'
+    '.buy-med-head { display:flex; justify-content:space-between; align-items:center; gap:10px; height:34px; }'
     '.buy-med-title { font-size:1.35rem; font-weight:800; color:#000000; letter-spacing:-0.02em; }'
-    '.buy-med-stage { position:relative; height:64px; overflow:hidden; flex-shrink:0; }'
-    '.buy-med-details { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; '
-    'padding-top:10px; border-top:1px solid rgba(0,0,0,0.1); opacity:0; transform:translateY(18px); '
-    'transition:opacity 0.38s cubic-bezier(0.6,0,0.9,1), transform 0.38s cubic-bezier(0.6,0,0.9,1); pointer-events:none; }'
-    '.buy-med-card:hover .buy-med-details, .buy-med-card:focus-within .buy-med-details { opacity:1; transform:translateY(0); pointer-events:auto; }'
-    '@media (hover: none) { .buy-med-details { opacity:1; transform:none; pointer-events:auto; } }'
+    '.buy-med-details { margin-top:18px; padding-top:14px; border-top:1px solid rgba(0,0,0,0.1); '
+    'opacity:0; transform:translateY(10px); '
+    'transition:opacity 0.36s cubic-bezier(0.6,0,0.9,1), transform 0.36s cubic-bezier(0.6,0,0.9,1); }'
+    '.buy-med-card:hover .buy-med-details, .buy-med-card:focus-within .buy-med-details { opacity:1; transform:translateY(0); }'
+    '@media (hover: none) { .buy-med-card { height:168px; } .buy-med-details { opacity:1; transform:none; } }'
     '</style>',
     unsafe_allow_html=True,
 )
@@ -74,12 +74,12 @@ else:
     for idx, (_, row) in enumerate(shown.iterrows()):
         with cols[idx % 2]:
             st.markdown(
+                f'<div class="buy-med-slot">'
                 f'<div class="buy-med-card" tabindex="0">'
                 f'<div class="buy-med-head">'
                 f'<span class="buy-med-title">{row["medicine_name"]} {row["strength"]}</span>'
                 f'{status_pill("Approved")}'
                 f'</div>'
-                f'<div class="buy-med-stage">'
                 f'<div class="buy-med-details">'
                 f'<p style="margin:0 0 4px; font-size:0.94rem; color:#000000;">'
                 f'<strong>Quantity:</strong> {row["quantity"]} pack(s) &nbsp;·&nbsp; '
@@ -98,11 +98,7 @@ else:
                 st.image(str(row["front_photo"]), width=220)
 
             med_id = int(row["id"])
-            if user is None:
-                st.page_link("pages/0_Login.py", label="Sign in to buy →")
-            elif user["role"] == "admin":
-                st.caption("Admin accounts cannot purchase listings.")
-            else:
+            if user is not None and user["role"] != "admin":
                 if st.button("Buy medicine", key=f"buy_{med_id}", type="primary"):
                     try:
                         order_id = create_order(medicine_id=med_id, buyer_id=user["id"])
