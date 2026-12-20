@@ -17,6 +17,26 @@ render_topbar()
 
 user = get_current_user()
 
+st.markdown(
+    '<style>'
+    '.buy-med-card { background:#FFFFFF; border:1px solid rgba(0,0,0,0.15); border-radius:20px; '
+    'padding:26px 28px; margin-bottom:14px; min-height:140px; display:flex; flex-direction:column; '
+    'justify-content:center; cursor:pointer; transition:border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease; '
+    'box-shadow:0 4px 16px rgba(0,0,0,0.05) !important; }'
+    '.buy-med-card:hover, .buy-med-card:focus-within { border-color:#346EAA; transform:translateY(-2px); '
+    'box-shadow:0 8px 24px rgba(52,110,170,0.14) !important; }'
+    '.buy-med-head { display:flex; justify-content:space-between; align-items:center; gap:10px; }'
+    '.buy-med-title { font-size:1.35rem; font-weight:800; color:#000000; letter-spacing:-0.02em; }'
+    '.buy-med-hint { font-size:0.84rem; color:#4A4A52; margin-top:8px; transition:opacity 0.18s ease, max-height 0.2s ease; max-height:24px; opacity:0.85; }'
+    '.buy-med-card:hover .buy-med-hint, .buy-med-card:focus-within .buy-med-hint { opacity:0; max-height:0; margin-top:0; overflow:hidden; }'
+    '.buy-med-details { max-height:0; opacity:0; overflow:hidden; transform:translateY(6px); '
+    'transition:max-height 0.28s ease, opacity 0.24s ease, transform 0.24s ease, margin-top 0.24s ease; margin-top:0; }'
+    '.buy-med-card:hover .buy-med-details, .buy-med-card:focus-within .buy-med-details { max-height:140px; opacity:1; transform:translateY(0); margin-top:14px; padding-top:12px; border-top:1px solid rgba(0,0,0,0.1); }'
+    '@media (hover: none) { .buy-med-hint { display:none; } .buy-med-details { max-height:140px; opacity:1; transform:none; margin-top:12px; padding-top:10px; border-top:1px solid rgba(0,0,0,0.1); } }'
+    '</style>',
+    unsafe_allow_html=True,
+)
+
 st.markdown("<div style='height:1.1rem;'></div>", unsafe_allow_html=True)
 st.markdown(
     '<div style="font-family:Inter,sans-serif; font-size:42px; font-weight:800; color:#000000; '
@@ -53,19 +73,22 @@ else:
     for idx, (_, row) in enumerate(shown.iterrows()):
         with cols[idx % 2]:
             st.markdown(
-                f'<div class="v2-card" style="border-radius:20px; padding:26px 28px; min-height:152px;">'
-                f'<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">'
-                f'<strong style="font-size:1.12rem; color:#000000;">{row["medicine_name"]} {row["strength"]}</strong>'
+                f'<div class="buy-med-card" tabindex="0">'
+                f'<div class="buy-med-head">'
+                f'<span class="buy-med-title">{row["medicine_name"]} {row["strength"]}</span>'
                 f'{status_pill("Approved")}'
                 f'</div>'
-                f'<p style="margin:0.55rem 0 0.2rem; font-size:0.94rem; color:#000000;">'
+                f'<div class="buy-med-hint">Hover to view expiry date, quantity &amp; city</div>'
+                f'<div class="buy-med-details">'
+                f'<p style="margin:0 0 4px; font-size:0.94rem; color:#000000;">'
                 f'<strong>Quantity:</strong> {row["quantity"]} pack(s) &nbsp;·&nbsp; '
                 f'<strong>Expiry:</strong> {row["expiry_date"]}'
                 f'</p>'
-                f'<p style="margin:0.2rem 0 0; font-size:0.9rem; color:#4A4A52;">'
+                f'<p style="margin:0; font-size:0.9rem; color:#4A4A52;">'
                 f'<strong>City:</strong> {row["city_area"]} &nbsp;·&nbsp; '
                 f'<strong>Admin verified</strong>'
                 f'</p>'
+                f'</div>'
                 f'</div>',
                 unsafe_allow_html=True,
             )
