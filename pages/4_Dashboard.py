@@ -23,9 +23,9 @@ st.markdown(
     'padding: 1.15rem 1.3rem; box-shadow: 0 1px 3px rgba(15,31,23,0.04); display: flex; '
     'flex-direction: column; justify-content: space-between; min-height: 118px; }'
     '.dash-kpi-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; }'
-    '.dash-kpi-label { font-size: 0.84rem; font-weight: 500; color: #526470; }'
+    '.dash-kpi-label { font-size: 1.05rem; font-weight: 700; color: #1B262C; }'
     '.dash-kpi-val { font-size: 2rem; font-weight: 700; color: #14532D; line-height: 1.1; letter-spacing: -0.025em; }'
-    '.dash-kpi-sub { font-size: 0.78rem; font-weight: 500; color: #526470; margin-top: 0.35rem; }'
+    '.dash-kpi-sub { font-size: 0.9rem; font-weight: 500; color: #526470; margin-top: 0.4rem; }'
     '.dash-section-title { font-size: 0.98rem; font-weight: 600; color: #1B262C; margin-bottom: 0.45rem; }'
     '@media (max-width: 780px) { .dash-kpi-grid { grid-template-columns: 1fr; } }'
     '</style>',
