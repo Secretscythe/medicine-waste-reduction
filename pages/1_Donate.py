@@ -70,10 +70,16 @@ def _render_photo_slot(slot_id: str, title: str, helper: str) -> dict | None:
     return None
 
 
-# Center-aligned serif headline & Stone subtitle
+# Center-aligned huge headline & subtitle
 st.markdown(
-    '<div class="formulary-hero">'
-    '<h1 class="formulary-headline" style="margin:0;">Donate a medicine</h1>'
+    '<style>'
+    '.donate-huge-title { font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif !important; '
+    'font-size: clamp(2.8rem, 6vw, 4.2rem) !important; font-weight: 800 !important; '
+    'line-height: 1.08 !important; letter-spacing: -0.03em !important; color: #000000 !important; '
+    'margin: 0 0 14px !important; }'
+    '</style>'
+    '<div class="formulary-hero" style="max-width:780px;">'
+    '<div class="donate-huge-title">Donate a medicine</div>'
     '<p class="formulary-subtitle">'
     'Thank you for helping medicine reach someone who needs it. Add the details and two photos, and an admin will check them.'
     '</p>'
