@@ -20,19 +20,20 @@ user = get_current_user()
 st.markdown(
     '<style>'
     '.buy-med-card { background:#FFFFFF; border:1px solid rgba(0,0,0,0.15); border-radius:20px; '
-    'padding:26px 28px; margin-bottom:14px; min-height:140px; display:flex; flex-direction:column; '
-    'justify-content:center; cursor:pointer; transition:border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease; '
-    'box-shadow:0 4px 16px rgba(0,0,0,0.05) !important; }'
+    'padding:24px 28px; margin-bottom:14px; height:164px; overflow:hidden; position:relative; '
+    'display:flex; flex-direction:column; justify-content:space-between; cursor:pointer; '
+    'transition:border-color 0.36s cubic-bezier(0.6,0,0.9,1), transform 0.36s cubic-bezier(0.6,0,0.9,1), box-shadow 0.36s cubic-bezier(0.6,0,0.9,1); '
+    'box-shadow:0 4px 16px rgba(0,0,0,0.05) !important; box-sizing:border-box; }'
     '.buy-med-card:hover, .buy-med-card:focus-within { border-color:#346EAA; transform:translateY(-2px); '
     'box-shadow:0 8px 24px rgba(52,110,170,0.14) !important; }'
-    '.buy-med-head { display:flex; justify-content:space-between; align-items:center; gap:10px; }'
+    '.buy-med-head { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-shrink:0; }'
     '.buy-med-title { font-size:1.35rem; font-weight:800; color:#000000; letter-spacing:-0.02em; }'
-    '.buy-med-hint { font-size:0.84rem; color:#4A4A52; margin-top:8px; transition:opacity 0.18s ease, max-height 0.2s ease; max-height:24px; opacity:0.85; }'
-    '.buy-med-card:hover .buy-med-hint, .buy-med-card:focus-within .buy-med-hint { opacity:0; max-height:0; margin-top:0; overflow:hidden; }'
-    '.buy-med-details { max-height:0; opacity:0; overflow:hidden; transform:translateY(6px); '
-    'transition:max-height 0.28s ease, opacity 0.24s ease, transform 0.24s ease, margin-top 0.24s ease; margin-top:0; }'
-    '.buy-med-card:hover .buy-med-details, .buy-med-card:focus-within .buy-med-details { max-height:140px; opacity:1; transform:translateY(0); margin-top:14px; padding-top:12px; border-top:1px solid rgba(0,0,0,0.1); }'
-    '@media (hover: none) { .buy-med-hint { display:none; } .buy-med-details { max-height:140px; opacity:1; transform:none; margin-top:12px; padding-top:10px; border-top:1px solid rgba(0,0,0,0.1); } }'
+    '.buy-med-stage { position:relative; height:64px; overflow:hidden; flex-shrink:0; }'
+    '.buy-med-details { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; '
+    'padding-top:10px; border-top:1px solid rgba(0,0,0,0.1); opacity:0; transform:translateY(18px); '
+    'transition:opacity 0.38s cubic-bezier(0.6,0,0.9,1), transform 0.38s cubic-bezier(0.6,0,0.9,1); pointer-events:none; }'
+    '.buy-med-card:hover .buy-med-details, .buy-med-card:focus-within .buy-med-details { opacity:1; transform:translateY(0); pointer-events:auto; }'
+    '@media (hover: none) { .buy-med-details { opacity:1; transform:none; pointer-events:auto; } }'
     '</style>',
     unsafe_allow_html=True,
 )
@@ -78,7 +79,7 @@ else:
                 f'<span class="buy-med-title">{row["medicine_name"]} {row["strength"]}</span>'
                 f'{status_pill("Approved")}'
                 f'</div>'
-                f'<div class="buy-med-hint">Hover to view expiry date, quantity &amp; city</div>'
+                f'<div class="buy-med-stage">'
                 f'<div class="buy-med-details">'
                 f'<p style="margin:0 0 4px; font-size:0.94rem; color:#000000;">'
                 f'<strong>Quantity:</strong> {row["quantity"]} pack(s) &nbsp;·&nbsp; '
@@ -88,6 +89,7 @@ else:
                 f'<strong>City:</strong> {row["city_area"]} &nbsp;·&nbsp; '
                 f'<strong>Admin verified</strong>'
                 f'</p>'
+                f'</div>'
                 f'</div>'
                 f'</div>',
                 unsafe_allow_html=True,
