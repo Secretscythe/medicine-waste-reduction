@@ -15,18 +15,17 @@ render_topbar()
 
 st.markdown(
     '<style>'
-    '.dash-hero { background: #FFFFFF; border: 1px solid #CBD8E2; border-radius: 14px; '
+    '.dash-hero { background: #FFFFFF; border: 1px solid rgba(0,0,0,0.16); border-radius: 0px; '
     'padding: 1.35rem 1.65rem; margin: 1.4rem 0 1.25rem; display: flex; justify-content: space-between; '
-    'align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: 0 1px 3px rgba(15,31,23,0.04); }'
+    'align-items: center; flex-wrap: wrap; gap: 12px; }'
     '.dash-kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 1.35rem; }'
-    '.dash-kpi { background: #FFFFFF; border: 1px solid #CBD8E2; border-radius: 12px; '
-    'padding: 1.15rem 1.3rem; box-shadow: 0 1px 3px rgba(15,31,23,0.04); display: flex; '
-    'flex-direction: column; justify-content: space-between; min-height: 118px; }'
+    '.dash-kpi { background: #FFFFFF; border: 1px solid rgba(0,0,0,0.16); border-radius: 0px; '
+    'padding: 1.15rem 1.3rem; display: flex; flex-direction: column; justify-content: space-between; min-height: 118px; }'
     '.dash-kpi-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; }'
-    '.dash-kpi-label { font-size: 1.05rem; font-weight: 700; color: #1B262C; }'
-    '.dash-kpi-val { font-size: 2rem; font-weight: 700; color: #14532D; line-height: 1.1; letter-spacing: -0.025em; }'
-    '.dash-kpi-sub { font-size: 0.9rem; font-weight: 500; color: #526470; margin-top: 0.4rem; }'
-    '.dash-section-title { font-size: 0.98rem; font-weight: 600; color: #1B262C; margin-bottom: 0.45rem; }'
+    '.dash-kpi-label { font-size: 1.05rem; font-weight: 700; color: #000000; }'
+    '.dash-kpi-val { font-size: 2rem; font-weight: 700; color: #346EAA; line-height: 1.1; letter-spacing: -0.025em; }'
+    '.dash-kpi-sub { font-size: 0.9rem; font-weight: 500; color: #4A4A52; margin-top: 0.4rem; }'
+    '.dash-section-title { font-size: 0.98rem; font-weight: 700; color: #000000; margin-bottom: 0.45rem; }'
     '@media (max-width: 780px) { .dash-kpi-grid { grid-template-columns: 1fr; } }'
     '</style>',
     unsafe_allow_html=True,
@@ -54,16 +53,16 @@ st.html(
 # Equal-height KPI cards
 st.markdown(
     f'<div class="dash-kpi-grid">'
-    f'<div class="dash-kpi" style="border-top: 3px solid #14532D;">'
+    f'<div class="dash-kpi" style="border-top: 3px solid #346EAA;">'
     f'<div class="dash-kpi-top"><span class="dash-kpi-label">Approved medicines available</span><span class="v2-pill pill-green" style="margin:0;">Live</span></div>'
     f'<div class="dash-kpi-val">{metrics["approved_listings"]}</div>'
     f'<div class="dash-kpi-sub">{metrics["approved_units"]} total sealed packs ready</div></div>'
-    f'<div class="dash-kpi" style="border-top: 3px solid #9EB5C4;">'
-    f'<div class="dash-kpi-top"><span class="dash-kpi-label">Deliveries completed</span><span class="v2-pill pill-lightblue" style="margin:0;">Verified</span></div>'
+    f'<div class="dash-kpi" style="border-top: 3px solid #96B5D8;">'
+    f'<div class="dash-kpi-top"><span class="dash-kpi-label">Deliveries completed</span><span class="v2-pill" style="margin:0;">Verified</span></div>'
     f'<div class="dash-kpi-val">{metrics["deliveries_completed"]}</div>'
     f'<div class="dash-kpi-sub">Double-checked by admin &amp; driver</div></div>'
-    f'<div class="dash-kpi" style="border-top: 3px solid #B7A6E8;">'
-    f'<div class="dash-kpi-top"><span class="dash-kpi-label">Waiting for admin review</span><span class="v2-pill pill-lavender" style="margin:0;">Queue</span></div>'
+    f'<div class="dash-kpi" style="border-top: 3px solid #000000;">'
+    f'<div class="dash-kpi-top"><span class="dash-kpi-label">Waiting for admin review</span><span class="v2-pill" style="margin:0;">Queue</span></div>'
     f'<div class="dash-kpi-val">{metrics["pending_reviews"]}</div>'
     f'<div class="dash-kpi-sub">Donations &amp; pickup checks pending</div></div>'
     f'</div>',
@@ -108,13 +107,13 @@ else:
                 y="medicine_name",
                 orientation="h",
                 text="quantity",
-                color_discrete_sequence=["#14532D"],
+                color_discrete_sequence=["#346EAA"],
                 labels={"quantity": "Packs", "medicine_name": ""},
             )
             fig_name.update_traces(
-                marker_cornerradius=7,
+                marker_cornerradius=0,
                 textposition="outside",
-                textfont=dict(color="#14532D", size=12, family="Inter, sans-serif"),
+                textfont=dict(color="#346EAA", size=12, family="Inter, sans-serif"),
                 hovertemplate="<b>%{y}</b><br>%{x} pack(s)<extra></extra>",
             )
             fig_name.update_layout(
@@ -138,13 +137,13 @@ else:
                 x="city_area",
                 y="quantity",
                 text="quantity",
-                color_discrete_sequence=["#B7A6E8"],
+                color_discrete_sequence=["#96B5D8"],
                 labels={"quantity": "Packs", "city_area": ""},
             )
             fig_city.update_traces(
-                marker_cornerradius=7,
+                marker_cornerradius=0,
                 textposition="outside",
-                textfont=dict(color="#3B2B6E", size=12, family="Inter, sans-serif"),
+                textfont=dict(color="#000000", size=12, family="Inter, sans-serif"),
                 hovertemplate="<b>%{x}</b><br>%{y} pack(s)<extra></extra>",
             )
             fig_city.update_layout(

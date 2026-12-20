@@ -27,7 +27,7 @@ admin = require_role(("admin",), "Admin Review Queue")
 
 # Light-blue left queue panel styling matching Mockup 4
 st.markdown(
-    '<style>.queue-panel-wrap { background: #E3EFF7; border: 1px solid #CBD8E2; border-radius: 12px; padding: 1.15rem 1rem; }</style>',
+    '<style>.queue-panel-wrap { background: #FFFFFF; border: 1px solid rgba(0,0,0,0.16); padding: 1.15rem 1rem; }</style>',
     unsafe_allow_html=True,
 )
 
@@ -118,7 +118,7 @@ with right_col:
                 st.image(str(selected["front_photo"]), caption="Front photo", use_container_width=True)
             else:
                 st.markdown(
-                    f'<div class="photo-placeholder-box"><span style="color:#14532D;">{ICON_CAMERA_SVG}</span>'
+                    f'<div class="photo-placeholder-box"><span style="color:#346EAA;">{ICON_CAMERA_SVG}</span>'
                     f'<span>Front photo</span></div>',
                     unsafe_allow_html=True,
                 )
@@ -127,7 +127,7 @@ with right_col:
                 st.image(str(selected["back_photo"]), caption="Back photo", use_container_width=True)
             else:
                 st.markdown(
-                    f'<div class="photo-placeholder-box"><span style="color:#14532D;">{ICON_CAMERA_SVG}</span>'
+                    f'<div class="photo-placeholder-box"><span style="color:#346EAA;">{ICON_CAMERA_SVG}</span>'
                     f'<span>Back photo</span></div>',
                     unsafe_allow_html=True,
                 )

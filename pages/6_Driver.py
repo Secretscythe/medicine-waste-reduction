@@ -93,10 +93,10 @@ with c2:
 
 with c3:
     st.markdown(
-        f'<div class="v2-card" style="background:#E3EFF7; min-height:165px;">'
-        f'<div style="display:flex; align-items:center; gap:7px; font-weight:600; color:#14532D; margin-bottom:0.45rem;">'
+        f'<div class="v2-card" style="background:#FFFFFF; border-top:3px solid #346EAA; min-height:165px;">'
+        f'<div style="display:flex; align-items:center; gap:7px; font-weight:700; color:#346EAA; margin-bottom:0.45rem;">'
         f'{ICON_INFO_SVG}<span>Pickup instructions</span></div>'
-        f'<p style="margin:0; font-size:0.88rem; color:#1B262C; line-height:1.55;">'
+        f'<p style="margin:0; font-size:0.88rem; color:#000000; line-height:1.55;">'
         f'Take both photos before you leave the pickup. An admin compares them with the approved listing. '
         f'<strong>Do not deliver until approved.</strong></p></div>',
         unsafe_allow_html=True,
@@ -151,11 +151,11 @@ steps_meta = [
 circles_html = []
 for num, label in steps_meta:
     if num < step_index:
-        bg, fg = "#14532D", "#FFFFFF"
+        bg, fg = "#346EAA", "#FFFFFF"
     elif num == step_index:
-        bg, fg = "#B7A6E8", "#0F1F17"
+        bg, fg = "#000000", "#FFFFFF"
     else:
-        bg, fg = "#BFE3F5", "#0F1F17"
+        bg, fg = "#96B5D8", "#000000"
     circles_html.append(
         f"""
         <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
