@@ -623,7 +623,7 @@
           <div class="scroll-cue" id="scrollCue">Scroll to continue</div>
 
           <div class="cta-wrap" id="ctaWrap">
-            <a class="donate-pill-btn" id="donateCtaBtn" href="/Login?signup=1" target="_top">Log in to donate</a>
+            <a class="donate-pill-btn" id="donateCtaBtn" href="/Login?signup=1" data-nav="__signup_donate__" data-fallback="Log in">Log in to donate</a>
           </div>
         </div>
 
@@ -634,11 +634,11 @@
             <span class="bottom-nav-tag">MEDLOOP</span>
           </div>
           <div class="bottom-nav-links">
-            <a class="bottom-nav-link" href="/" target="_top">How it works</a>
-            <a class="bottom-nav-link" href="/Donate" target="_top">Donate</a>
-            <a class="bottom-nav-link" href="/Buy" target="_top">Buy</a>
-            <a class="bottom-nav-link" href="/Dashboard" target="_top">Dashboard</a>
-            <a class="bottom-nav-login" href="/Login" target="_top">Log in</a>
+            <a class="bottom-nav-link" href="/" data-nav="How it works">How it works</a>
+            <a class="bottom-nav-link" href="/Donate" data-nav="Donate">Donate</a>
+            <a class="bottom-nav-link" href="/Buy" data-nav="Buy">Buy</a>
+            <a class="bottom-nav-link" href="/Dashboard" data-nav="Dashboard">Dashboard</a>
+            <a class="bottom-nav-login" href="/Login" data-nav="Log in">Log in</a>
           </div>
         </nav>
       </div>
@@ -725,6 +725,47 @@
     segBar.appendChild(b);
     segButtons.push(b);
   }
+
+  // Route all iframe links through parent Streamlit's native st.page_link router (works inside sandboxed iframes!)
+  function triggerParentNav(label, fallbackLabel, href) {
+    const targets = [label, fallbackLabel].filter(Boolean).map(s => s.toLowerCase());
+    try {
+      const parentDoc = window.parent.document;
+      const pageLinks = Array.from(parentDoc.querySelectorAll('a[data-testid="stPageLink-NavLink"], a[data-testid="stSidebarNavLink"]'));
+      for (const wanted of targets) {
+        const match = pageLinks.find(a => a.textContent.trim().toLowerCase() === wanted);
+        if (match) {
+          match.click();
+          return true;
+        }
+      }
+      // Fallback: match by href path segment
+      const seg = href.split("?")[0].replace(/^\/+/, "").toLowerCase();
+      if (seg) {
+        const byHref = pageLinks.find(a => (a.getAttribute("href") || "").toLowerCase().includes(seg));
+        if (byHref) {
+          byHref.click();
+          return true;
+        }
+      }
+      window.parent.location.assign(href);
+      return true;
+    } catch (err) {
+      window.open(href, "_top");
+      return false;
+    }
+  }
+
+  document.querySelectorAll("[data-nav]").forEach(link => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      triggerParentNav(
+        link.getAttribute("data-nav"),
+        link.getAttribute("data-fallback"),
+        link.getAttribute("href") || "/"
+      );
+    });
+  });
 
   function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
   function lerp(a, b, t) { return a + (b - a) * t; }
