@@ -15,8 +15,12 @@ apply_v2_theme()
 # Split-screen light-blue left panel styling matching Mockup 2
 st.markdown(
     '<style>'
-    '.login-left-panel { background: #FFFFFF; border: 1px solid rgba(0,0,0,0.16); border-top: 4px solid #346EAA; '
+    '.login-left-panel { position: relative; overflow: hidden; background: #FFFFFF; '
+    'border: 1px solid rgba(0,0,0,0.12); border-radius: 20px; '
+    'box-shadow: 0 4px 18px rgba(0,0,0,0.04) !important; '
     'padding: 3.2rem 2.6rem; min-height: 480px; display: flex; flex-direction: column; justify-content: center; }'
+    '.login-left-panel::before { content: ""; position: absolute; top: 0; left: 0; right: 0; '
+    'height: 4px; background: #346EAA; }'
     '.login-kicker { color: #346EAA; font-size: 0.9rem; font-weight: 700; margin-bottom: 0.85rem; }'
     '.login-hero-title { color: #000000; font-size: 2.25rem; line-height: 1.15; font-weight: 700; '
     'letter-spacing: -0.025em; margin-bottom: 1rem; }'
