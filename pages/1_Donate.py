@@ -1,20 +1,202 @@
-"""Page 1: Donate a Medicine — Exact v2 Mockup with Required Front & Back Photos."""
+"""Page 1: Donate a Medicine — Dedicated /Donate Page."""
 
 from __future__ import annotations
+
+import uuid
 
 import streamlit as st
 
 from utils.auth import require_role
-from utils.db import init_db
-from utils.donate_section import render_v2_donate_form
-from utils.style import apply_v2_theme, render_disclaimer, render_topbar
+from utils.db import UPLOADS_DIR, create_medicine, init_db
+from utils.style import (
+    ICON_CAMERA_SVG,
+    ICON_CHECK_SVG,
+    ICON_SHIELD_SVG,
+    apply_v2_theme,
+    render_disclaimer,
+    render_topbar,
+)
 
 st.set_page_config(page_title="Donate a Medicine | Medicine Waste Reduction", page_icon="📦", layout="wide")
 init_db()
 apply_v2_theme()
 render_topbar(right_status="Signed in as User")
 
-require_role(("user", "driver"), "Donate a medicine")
+user = require_role(("user", "driver"), "Donate a medicine")
 
-render_v2_donate_form(key_prefix="page_don")
+
+def _render_photo_slot(slot_id: str, title: str, helper: str) -> dict | None:
+    """Render a clean single dashed-border upload slot with thumbnail preview + Replace."""
+    rev_key = f"{slot_id}_rev"
+    if rev_key not in st.session_state:
+        st.session_state[rev_key] = 0
+    uploader_key = f"{slot_id}_file_{st.session_state[rev_key]}"
+    cache_key = f"{slot_id}_cached"
+
+    st.markdown(
+        f'<div class="upload-slot-header">'
+        f'<span class="upload-slot-icon">{ICON_CAMERA_SVG}</span>'
+        f'<div><div class="upload-slot-title">{title}<span class="upload-slot-req">*</span></div>'
+        f'<div class="upload-slot-helper">{helper} · PNG, JPG, WEBP</div></div>'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
+
+    cached = st.session_state.get(cache_key)
+    if cached is not None:
+        st.markdown(
+            f'<div class="upload-preview-badge">{ICON_CHECK_SVG}<span>Photo attached</span></div>',
+            unsafe_allow_html=True,
+        )
+        p_col, b_col = st.columns([1.4, 0.8], gap="small")
+        with p_col:
+            st.image(cached["bytes"], width=150)
+        with b_col:
+            st.caption(cached["name"])
+            if st.button("Replace", key=f"{slot_id}_replace_{st.session_state[rev_key]}", type="secondary", use_container_width=True):
+                st.session_state.pop(cache_key, None)
+                st.session_state[rev_key] += 1
+                st.rerun()
+        return cached
+
+    uploaded = st.file_uploader(
+        title,
+        type=["png", "jpg", "jpeg", "webp"],
+        key=uploader_key,
+        label_visibility="collapsed",
+    )
+    if uploaded is not None:
+        st.session_state[cache_key] = {"name": uploaded.name, "bytes": uploaded.getvalue()}
+        st.rerun()
+    return None
+
+
+st.markdown(
+    '<div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; '
+    'gap:14px; margin:28px 0 24px;">'
+    '<div><h1 style="margin:0;">Donate a medicine</h1>'
+    '<p class="donate-subtitle">'
+    'Thank you for helping medicine reach someone who needs it. Add the details and two photos, and we\'ll check them.'
+    '</p></div>'
+    '<span class="v2-pill pill-lavender" style="margin-top:8px;">Status: Pending review</span>'
+    '</div>',
+    unsafe_allow_html=True,
+)
+
+left_col, right_col = st.columns([1.05, 1.0], gap="large")
+
+with left_col:
+    with st.container(border=True):
+        st.markdown(
+            '<h3 style="margin:0 0 0.9rem; color:#14532D;">Medicine details</h3>',
+            unsafe_allow_html=True,
+        )
+
+        r1a, r1b = st.columns(2, gap="medium")
+        with r1a:
+            medicine_name = st.text_input("Medicine name", placeholder="e.g., Amoxicillin", key="page_don_name")
+        with r1b:
+            strength = st.text_input("Strength", placeholder="e.g., 500 mg", key="page_don_strength")
+
+        r2a, r2b = st.columns(2, gap="medium")
+        with r2a:
+            quantity = st.number_input("Quantity", min_value=1, max_value=100, value=1, step=1, key="page_don_qty")
+        with r2b:
+            expiry_date = st.text_input("Expiry date", placeholder="MM / YYYY", key="page_don_exp")
+
+        city_area = st.text_input("City or area", placeholder="e.g., Austin", key="page_don_city")
+
+        st.markdown(
+            '<div class="step-flow">'
+            '<div class="step-flow-item step-one-highlight"><span class="step-num">1</span><span>Submit</span></div>'
+            '<div class="step-sep"></div>'
+            '<div class="step-flow-item"><span class="step-num">2</span><span>Admin review</span></div>'
+            '<div class="step-sep"></div>'
+            '<div class="step-flow-item"><span class="step-num">3</span><span>Listing goes live</span></div>'
+            '</div>',
+            unsafe_allow_html=True,
+        )
+
+        submit_clicked = st.button(
+            "Send for review",
+            type="primary",
+            use_container_width=True,
+            key="page_don_submit",
+        )
+
+        st.markdown(
+            f'<div class="trust-microcopy">'
+            f'<span style="color:#14532D; display:inline-flex;">{ICON_SHIELD_SVG}</span>'
+            f'<span>Only unopened, factory-sealed, in-date medicines are accepted.</span>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+
+with right_col:
+    with st.container(border=True):
+        st.markdown(
+            '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.9rem;">'
+            '<h3 style="margin:0; color:#14532D;">Pack photos</h3>'
+            '<span class="v2-pill pill-lightblue" style="margin:0;">Both required</span>'
+            '</div>',
+            unsafe_allow_html=True,
+        )
+
+        front_photo = _render_photo_slot(
+            slot_id="page_don_front",
+            title="Front of the pack",
+            helper="Show the medicine name and sealed packaging",
+        )
+        st.markdown('<div style="height:0.65rem;"></div>', unsafe_allow_html=True)
+        back_photo = _render_photo_slot(
+            slot_id="page_don_back",
+            title="Back of the pack",
+            helper="Show the expiry date and batch number",
+        )
+
+if submit_clicked:
+    errors = []
+    if not medicine_name.strip():
+        errors.append("Please enter the medicine name.")
+    if not strength.strip():
+        errors.append("Please enter the strength (e.g., 500 mg).")
+    if not expiry_date.strip():
+        errors.append("Please enter the expiry date (e.g., 08 / 2028).")
+    if not city_area.strip():
+        errors.append("Please enter your city or area.")
+    if front_photo is None:
+        errors.append("Front of the pack photo is required.")
+    if back_photo is None:
+        errors.append("Back of the pack photo (expiry date and batch number) is required.")
+
+    if errors:
+        for e in errors:
+            st.error(e)
+    else:
+        UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+        f_ext = front_photo["name"].split(".")[-1].lower()
+        b_ext = back_photo["name"].split(".")[-1].lower()
+        f_path = UPLOADS_DIR / f"don_front_{uuid.uuid4().hex[:10]}.{f_ext}"
+        b_path = UPLOADS_DIR / f"don_back_{uuid.uuid4().hex[:10]}.{b_ext}"
+        f_path.write_bytes(front_photo["bytes"])
+        b_path.write_bytes(back_photo["bytes"])
+
+        med_id = create_medicine(
+            donor_id=user["id"],
+            medicine_name=medicine_name,
+            strength=strength,
+            quantity=int(quantity),
+            expiry_date=expiry_date,
+            city_area=city_area,
+            front_photo=str(f_path),
+            back_photo=str(b_path),
+        )
+        for slot in ("page_don_front", "page_don_back"):
+            st.session_state.pop(f"{slot}_cached", None)
+            st.session_state[f"{slot}_rev"] = st.session_state.get(f"{slot}_rev", 0) + 1
+        st.success(
+            f"Submitted #{med_id}: **{medicine_name} {strength}** is now **Pending review**. "
+            "Track its approval status in My Orders."
+        )
+
 render_disclaimer()

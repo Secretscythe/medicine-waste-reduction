@@ -551,7 +551,7 @@
           <div class="scroll-cue" id="scrollCue">Scroll to continue</div>
 
           <div class="cta-wrap" id="ctaWrap">
-            <button class="donate-pill-btn" id="donateCtaBtn" type="button">Donate a medicine</button>
+            <a class="donate-pill-btn" id="donateCtaBtn" href="/Donate" target="_top">Donate a medicine</a>
           </div>
         </div>
       </div>
@@ -579,7 +579,6 @@
   const segBar = document.getElementById("segBar");
   const scrollCue = document.getElementById("scrollCue");
   const ctaWrap = document.getElementById("ctaWrap");
-  const donateCtaBtn = document.getElementById("donateCtaBtn");
 
   // Updated v2 steps (Steps 4–6 aligned with Admin photo review, Buying & Driver pickup check, Delivery!)
   const steps = [
@@ -638,20 +637,6 @@
     segBar.appendChild(b);
     segButtons.push(b);
   }
-
-  // Click Donate CTA -> scroll parent window or navigate to Donate page
-  donateCtaBtn.addEventListener("click", () => {
-    try {
-      const links = window.parent.document.querySelectorAll('a[data-testid="stPageLink-NavLink"]');
-      for (const a of links) {
-        if (a.textContent.trim().toLowerCase() === "donate") {
-          a.click();
-          return;
-        }
-      }
-    } catch (e) {}
-    window.parent.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-  });
 
   function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
   function lerp(a, b, t) { return a + (b - a) * t; }
