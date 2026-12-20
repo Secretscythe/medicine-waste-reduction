@@ -54,49 +54,123 @@ def apply_v2_theme() -> None:
             padding-left: 2rem;
             padding-right: 2rem;
         }
-        /* Solid Dark Green Top Bar (#14532D) matching all 5 mockups */
+        /* Refined Dark Green Top Bar (#14532D) */
         div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) {
-            background-color: #14532D !important;
-            padding: 0.72rem 2.2rem !important;
+            background: linear-gradient(90deg, #114726 0%, #14532D 55%, #165B32 100%) !important;
+            padding: 0.62rem 2.4rem !important;
             align-items: center !important;
             position: sticky;
             top: 0;
             z-index: 999;
             margin: 0 !important;
             max-width: 100% !important;
+            box-shadow: 0 3px 14px rgba(15, 31, 23, 0.14);
+            border-bottom: 1px solid rgba(191, 227, 245, 0.18);
         }
         .mwr-topbar-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
             color: #FFFFFF !important;
-            font-size: 1.05rem;
+            font-size: 1.04rem;
             font-weight: 700;
-            letter-spacing: -0.01em;
+            letter-spacing: -0.02em;
             white-space: nowrap;
         }
-        .mwr-role-label {
-            color: #E2F3EA !important;
-            font-size: 0.9rem;
-            font-weight: 500;
-            text-align: right;
+        .mwr-logo-mark {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            background: rgba(191, 227, 245, 0.16);
+            border: 1.5px solid rgba(191, 227, 245, 0.45);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .mwr-brand-sub {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #14532D;
+            background: #B7A6E8;
+            padding: 2px 8px;
+            border-radius: 999px;
+            letter-spacing: 0.02em;
+        }
+        .mwr-role-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(191, 227, 245, 0.14);
+            border: 1px solid rgba(191, 227, 245, 0.3);
+            color: #EAF6FC !important;
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 999px;
             white-space: nowrap;
         }
-        div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) a[data-testid="stPageLink-NavLink"],
-        div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) a[data-testid="stPageLink-NavLink"] p,
-        div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) a[data-testid="stPageLink-NavLink"] span {
-            color: #FFFFFF !important;
+        .mwr-role-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #B7A6E8;
+        }
+        div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) a[data-testid="stPageLink-NavLink"] {
             background: transparent !important;
             border: none !important;
-            font-size: 0.92rem !important;
-            font-weight: 500 !important;
+            border-radius: 999px !important;
+            padding: 0.38rem 0.78rem !important;
+            justify-content: center !important;
+            transition: background 0.18s ease, color 0.18s ease !important;
+        }
+        div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) a[data-testid="stPageLink-NavLink"] p,
+        div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) a[data-testid="stPageLink-NavLink"] span {
+            color: rgba(255, 255, 255, 0.88) !important;
+            font-size: 0.88rem !important;
+            font-weight: 600 !important;
             white-space: nowrap !important;
-            padding: 0.25rem 0.35rem !important;
+        }
+        div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) a[data-testid="stPageLink-NavLink"]:hover {
+            background: rgba(191, 227, 245, 0.14) !important;
         }
         div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) a[data-testid="stPageLink-NavLink"]:hover p {
-            color: #BFE3F5 !important;
+            color: #FFFFFF !important;
+        }
+        div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) a[data-testid="stPageLink-NavLink"][aria-current="page"] {
+            background: rgba(183, 166, 232, 0.24) !important;
+            box-shadow: inset 0 0 0 1px rgba(183, 166, 232, 0.55);
         }
         div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) a[data-testid="stPageLink-NavLink"][aria-current="page"] p {
+            color: #FFFFFF !important;
             font-weight: 700 !important;
-            text-decoration: underline !important;
-            text-underline-offset: 5px !important;
+        }
+        /* Highlight the final Log in link as a crisp light-blue pill CTA */
+        div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) a[data-testid="stPageLink-NavLink"][href*="Login"] {
+            background: #BFE3F5 !important;
+            padding: 0.38rem 1rem !important;
+        }
+        div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) a[data-testid="stPageLink-NavLink"][href*="Login"] p {
+            color: #0F1F17 !important;
+            font-weight: 700 !important;
+        }
+        div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) a[data-testid="stPageLink-NavLink"][href*="Login"]:hover {
+            background: #FFFFFF !important;
+        }
+        /* Compact Log out button inside topbar */
+        div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) .stButton > button {
+            min-height: 34px !important;
+            height: 34px !important;
+            padding: 0 0.9rem !important;
+            border-radius: 999px !important;
+            background: rgba(255, 255, 255, 0.12) !important;
+            color: #FFFFFF !important;
+            border: 1px solid rgba(255, 255, 255, 0.28) !important;
+            font-size: 0.82rem !important;
+            font-weight: 600 !important;
+        }
+        div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) .stButton > button:hover {
+            background: rgba(255, 255, 255, 0.22) !important;
         }
         /* Typography */
         h1, h2, h3 {
@@ -237,14 +311,29 @@ def apply_v2_theme() -> None:
     )
 
 
+def _brand_html() -> str:
+    return (
+        '<div class="mwr-topbar-brand">'
+        '<span class="mwr-logo-mark">'
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">'
+        '<rect x="9.5" y="3" width="5" height="18" rx="2.5" fill="#BFE3F5"/>'
+        '<rect x="3" y="9.5" width="18" height="5" rx="2.5" fill="#B7A6E8"/>'
+        '</svg>'
+        '</span>'
+        '<span>Medicine Waste Reduction</span>'
+        '<span class="mwr-brand-sub">MedLoop</span>'
+        '</div>'
+    )
+
+
 def render_topbar(right_status: str | None = None) -> None:
-    """Render the solid dark-green (#14532D) Medicine Waste Reduction top bar."""
+    """Render the polished dark-green (#14532D) Medicine Waste Reduction top bar."""
     user = get_current_user()
 
     if user is None:
-        cols = st.columns([2.6, 0.95, 0.75, 0.7, 0.9, 0.75], gap="small")
+        cols = st.columns([3.8, 0.92, 0.68, 0.56, 0.85, 0.72], gap="small")
         with cols[0]:
-            st.html('<div class="mwr-topbar-brand">Medicine Waste Reduction</div>')
+            st.html(_brand_html())
         with cols[1]:
             st.page_link("app.py", label="How it works")
         with cols[2]:
@@ -258,9 +347,9 @@ def render_topbar(right_status: str | None = None) -> None:
     else:
         role = user["role"]
         if role == "admin":
-            cols = st.columns([2.4, 0.95, 1.0, 0.9, 1.35, 0.7], gap="small")
+            cols = st.columns([3.2, 0.9, 1.0, 0.85, 1.3, 0.68], gap="small")
             with cols[0]:
-                st.html('<div class="mwr-topbar-brand">Medicine Waste Reduction</div>')
+                st.html(_brand_html())
             with cols[1]:
                 st.page_link("app.py", label="How it works")
             with cols[2]:
@@ -268,15 +357,18 @@ def render_topbar(right_status: str | None = None) -> None:
             with cols[3]:
                 st.page_link("pages/4_Dashboard.py", label="Dashboard")
             with cols[4]:
-                st.html(f'<div class="mwr-role-label">{right_status or "Admin: review queue"}</div>')
+                st.html(
+                    f'<div style="display:flex; justify-content:flex-end;">'
+                    f'<span class="mwr-role-pill"><span class="mwr-role-dot"></span>{right_status or "Admin: review queue"}</span></div>'
+                )
             with cols[5]:
                 if st.button("Log out", key="nav_logout_admin"):
                     logout_user()
                     st.switch_page("pages/0_Login.py")
         elif role == "driver":
-            cols = st.columns([2.1, 0.9, 0.7, 0.6, 0.95, 0.95, 1.15, 0.7], gap="small")
+            cols = st.columns([2.6, 0.88, 0.66, 0.55, 0.88, 0.92, 1.15, 0.68], gap="small")
             with cols[0]:
-                st.html('<div class="mwr-topbar-brand">Medicine Waste Reduction</div>')
+                st.html(_brand_html())
             with cols[1]:
                 st.page_link("app.py", label="How it works")
             with cols[2]:
@@ -288,15 +380,18 @@ def render_topbar(right_status: str | None = None) -> None:
             with cols[5]:
                 st.page_link("pages/6_Driver.py", label="Pickup check")
             with cols[6]:
-                st.html(f'<div class="mwr-role-label">{right_status or "Signed in as Driver"}</div>')
+                st.html(
+                    f'<div style="display:flex; justify-content:flex-end;">'
+                    f'<span class="mwr-role-pill"><span class="mwr-role-dot"></span>{right_status or "Signed in as Driver"}</span></div>'
+                )
             with cols[7]:
                 if st.button("Log out", key="nav_logout_driver"):
                     logout_user()
                     st.switch_page("pages/0_Login.py")
         else:
-            cols = st.columns([2.2, 0.95, 0.75, 0.65, 0.95, 0.9, 1.15, 0.7], gap="small")
+            cols = st.columns([2.8, 0.9, 0.68, 0.56, 0.88, 0.84, 1.15, 0.68], gap="small")
             with cols[0]:
-                st.html('<div class="mwr-topbar-brand">Medicine Waste Reduction</div>')
+                st.html(_brand_html())
             with cols[1]:
                 st.page_link("app.py", label="How it works")
             with cols[2]:
@@ -308,7 +403,10 @@ def render_topbar(right_status: str | None = None) -> None:
             with cols[5]:
                 st.page_link("pages/4_Dashboard.py", label="Dashboard")
             with cols[6]:
-                st.html(f'<div class="mwr-role-label">{right_status or "Signed in as User"}</div>')
+                st.html(
+                    f'<div style="display:flex; justify-content:flex-end;">'
+                    f'<span class="mwr-role-pill"><span class="mwr-role-dot"></span>{right_status or "Signed in as User"}</span></div>'
+                )
             with cols[7]:
                 if st.button("Log out", key="nav_logout_user"):
                     logout_user()
