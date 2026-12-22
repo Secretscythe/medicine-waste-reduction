@@ -7,7 +7,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from utils.auth import require_role
+from utils.auth import get_current_user, render_signed_out_gate, require_role
 from utils.db import (
     UPLOADS_DIR,
     get_driver_orders_df,
@@ -21,6 +21,24 @@ st.set_page_config(page_title="Driver Pickup Check | Medicine Waste Reduction", 
 init_db()
 apply_v2_theme()
 render_topbar(right_status="Signed in as Driver")
+
+if get_current_user() is None:
+    render_signed_out_gate(
+        page_title="Driver pickup check",
+        subtitle="Upload pickup photos for admin verification before delivering an order.",
+        steps_heading="How pickup checks work",
+        steps=[
+            ("Select your assigned order", "Open the order details at pickup before leaving."),
+            ("Upload front and back photos", "An admin compares them with the original approved listing."),
+            ("Deliver after approval", "Mark the order delivered once the admin approves the pickup check."),
+        ],
+        cta_heading="Sign in as a driver",
+        cta_body="Use your driver account to view assigned pickups and submit verification photos.",
+        cta_note=None,
+        show_disclaimer=True,
+        stop=True,
+        key_prefix="driver",
+    )
 
 driver = require_role(("driver",), "Driver Pickup Check")
 

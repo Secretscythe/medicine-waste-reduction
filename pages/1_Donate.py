@@ -6,7 +6,7 @@ import uuid
 
 import streamlit as st
 
-from utils.auth import require_role
+from utils.auth import get_current_user, render_signed_out_gate, require_role
 from utils.db import UPLOADS_DIR, create_medicine, init_db
 from utils.style import (
     ICON_CAMERA_SVG,
@@ -16,10 +16,41 @@ from utils.style import (
     render_topbar,
 )
 
-st.set_page_config(page_title="Donate a Medicine | Medicine Waste Reduction", page_icon="📦", layout="wide")
+st.set_page_config(
+    page_title="Donate a Medicine | Medicine Waste Reduction",
+    page_icon="📦",
+    layout="wide",
+    initial_sidebar_state="collapsed",
+)
 init_db()
 apply_v2_theme()
 render_topbar(right_status="Signed in as User")
+
+if get_current_user() is None:
+    render_signed_out_gate(
+        page_title="Donate a medicine",
+        subtitle="Give sealed, in-date medicine a second use. An admin checks every pack before it is listed.",
+        steps_heading="How donating works",
+        steps=[
+            ("Check your pack", "It must be sealed, unopened and in its original packaging."),
+            ("Add the details and two photos", "Name, strength, quantity, expiry date, city, and a front and back photo."),
+            ("An admin reviews it", "Approved packs appear for buyers. You see the status in My Orders."),
+        ],
+        cta_heading="Sign in to donate",
+        cta_body="You need an account to submit a donation and follow its status.",
+        cta_note="Takes about two minutes.",
+        checklist_heading="What you'll need",
+        checklist_items=[
+            "A sealed, unopened medicine in original packaging",
+            "A visible expiry date and batch number on the back",
+            "A clear front photo and back photo",
+        ],
+        accept_text="Unopened, factory-sealed, in-date medicine in original packaging",
+        reject_text="Opened, damaged or expired packs, and controlled or refrigerated medicines",
+        show_disclaimer=True,
+        stop=True,
+        key_prefix="donate",
+    )
 
 user = require_role(("user", "driver"), "Donate a medicine")
 

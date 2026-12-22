@@ -6,7 +6,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from utils.auth import require_role
+from utils.auth import get_current_user, render_admin_signed_out_gate, require_role
 from utils.db import (
     create_user,
     get_all_users_df,
@@ -22,6 +22,9 @@ st.set_page_config(page_title="Admin Review Queue | Medicine Waste Reduction", p
 init_db()
 apply_v2_theme()
 render_topbar(right_status="Admin: review queue")
+
+if get_current_user() is None:
+    render_admin_signed_out_gate()
 
 admin = require_role(("admin",), "Admin Review Queue")
 

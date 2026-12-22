@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-from utils.auth import require_role
+from utils.auth import get_current_user, render_signed_out_gate, require_role
 from utils.db import get_user_donations_df, get_user_orders_df, init_db
 from utils.style import apply_v2_theme, render_disclaimer, render_topbar, status_pill
 
@@ -12,6 +12,23 @@ st.set_page_config(page_title="My Orders & Donations | Medicine Waste Reduction"
 init_db()
 apply_v2_theme()
 render_topbar()
+
+if get_current_user() is None:
+    render_signed_out_gate(
+        page_title="My Orders and Donations",
+        subtitle="Track every medicine you have donated or purchased in one place.",
+        steps_heading="What you can track",
+        steps=[
+            ("Donation status", "See whether your submitted packs are pending review, approved, or rejected."),
+            ("Order progress", "Follow each purchase from pickup verification through delivery."),
+        ],
+        cta_heading="Sign in to view your history",
+        cta_body="Log in to see your donations, active orders, and any admin notes.",
+        cta_note="Takes about two minutes.",
+        show_disclaimer=True,
+        stop=True,
+        key_prefix="orders",
+    )
 
 user = require_role(("user", "driver"), "My Orders and Donations")
 
