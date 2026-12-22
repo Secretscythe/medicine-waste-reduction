@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-from utils.auth import get_current_user, logout_user
+from utils.auth import get_current_user, logout_user, open_login_popup
 
 ICON_CAMERA_SVG = (
     '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
@@ -191,6 +191,23 @@ div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) .stButton > button *
   border: 1px solid var(--color-sky) !important;
   font-size: 13px !important;
   font-weight: 600 !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) .st-key-nav_open_login button,
+div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) .st-key-nav_open_login button * {
+  background: var(--color-blue) !important;
+  border-color: var(--color-blue) !important;
+  color: var(--color-white) !important;
+}
+/* Blur backdrop behind login popup dialog */
+div[data-testid="stDialog"] {
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  background-color: rgba(0, 0, 0, 0.35) !important;
+}
+div[data-testid="stDialog"] [role="dialog"] {
+  background: #FFFFFF !important;
+  border: 1px solid #D5D7DD !important;
+  border-radius: 12px !important;
 }
 /* Typography */
 h1, .formulary-headline {
@@ -625,7 +642,8 @@ def render_topbar(right_status: str | None = None) -> None:
         with cols[4]:
             st.page_link("pages/4_Dashboard.py", label="Dashboard")
         with cols[5]:
-            st.page_link("pages/0_Login.py", label="Log in")
+            if st.button("Log in", key="nav_open_login"):
+                open_login_popup()
     else:
         role = user["role"]
         if role == "admin":

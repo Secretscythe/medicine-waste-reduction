@@ -7,7 +7,7 @@ import uuid
 
 import streamlit as st
 
-from utils.db import get_user_by_email, verify_password
+from utils.db import create_user, get_user_by_email, verify_password
 
 
 def get_current_user() -> dict[str, Any] | None:
@@ -36,6 +36,95 @@ def login_user(email: str, password: str, mode: str = "user") -> tuple[bool, str
 
 def logout_user() -> None:
     st.session_state.pop("auth_user", None)
+
+
+@st.dialog("Sign in or create an account")
+def _render_login_popup() -> None:
+    view = st.session_state.get("login_popup_view", "choice")
+    if "popup_login_mode" not in st.session_state:
+        st.session_state["popup_login_mode"] = "user"
+
+    if view == "choice":
+        c1, c2 = st.columns(2, gap="medium")
+        with c1:
+            st.markdown(
+                '<div style="font-size:16px; font-weight:600; color:#000000; margin-bottom:10px;">'
+                'I have an account</div>',
+                unsafe_allow_html=True,
+            )
+            if st.button("Log in", key="popup_choose_login", type="primary", use_container_width=True):
+                st.session_state["login_popup_view"] = "login"
+                st.rerun(scope="fragment")
+        with c2:
+            st.markdown(
+                '<div style="font-size:16px; font-weight:600; color:#000000; margin-bottom:10px;">'
+                "I'm new here</div>",
+                unsafe_allow_html=True,
+            )
+            if st.button("Sign up", key="popup_choose_signup", type="secondary", use_container_width=True):
+                st.session_state["login_popup_view"] = "signup"
+                st.rerun(scope="fragment")
+
+    elif view == "login":
+        if st.button("← Back", key="popup_login_back", type="secondary"):
+            st.session_state["login_popup_view"] = "choice"
+            st.rerun(scope="fragment")
+
+        t1, t2 = st.columns(2, gap="small")
+        is_user = st.session_state["popup_login_mode"] == "user"
+        with t1:
+            if st.button("User login", key="popup_mode_user", type="primary" if is_user else "secondary", use_container_width=True):
+                st.session_state["popup_login_mode"] = "user"
+                st.rerun(scope="fragment")
+        with t2:
+            if st.button("Admin login", key="popup_mode_admin", type="primary" if not is_user else "secondary", use_container_width=True):
+                st.session_state["popup_login_mode"] = "admin"
+                st.rerun(scope="fragment")
+
+        with st.form("popup_login_form"):
+            email = st.text_input("Email", placeholder="you@example.com", key="popup_login_email")
+            password = st.text_input("Password", type="password", placeholder="Password", key="popup_login_pw")
+            submitted = st.form_submit_button("Sign in", type="primary", use_container_width=True)
+            if submitted:
+                ok, msg = login_user(email, password, mode=st.session_state["popup_login_mode"])
+                if ok:
+                    st.session_state["login_popup_view"] = "choice"
+                    st.rerun()
+                else:
+                    st.error(msg)
+
+    elif view == "signup":
+        if st.button("← Back", key="popup_signup_back", type="secondary"):
+            st.session_state["login_popup_view"] = "choice"
+            st.rerun(scope="fragment")
+
+        with st.form("popup_signup_form"):
+            name = st.text_input("Full name", placeholder="e.g., Jordan Lee", key="popup_signup_name")
+            email = st.text_input("Email", placeholder="you@example.com", key="popup_signup_email")
+            pw = st.text_input("Password", type="password", placeholder="At least 6 characters", key="popup_signup_pw")
+            pw2 = st.text_input("Confirm password", type="password", placeholder="Repeat password", key="popup_signup_pw2")
+            create_btn = st.form_submit_button("Create account", type="primary", use_container_width=True)
+            if create_btn:
+                if not name.strip() or not email.strip():
+                    st.error("Name and email are required.")
+                elif len(pw) < 6:
+                    st.error("Password must be at least 6 characters.")
+                elif pw != pw2:
+                    st.error("Passwords do not match.")
+                else:
+                    try:
+                        create_user(name=name, email=email, password=pw, role="user")
+                        login_user(email, pw, mode="user")
+                        st.session_state["login_popup_view"] = "choice"
+                        st.rerun()
+                    except ValueError as exc:
+                        st.error(str(exc))
+
+
+def open_login_popup() -> None:
+    """Open the login popup, always resetting to the choice screen."""
+    st.session_state["login_popup_view"] = "choice"
+    _render_login_popup()
 
 
 _GATE_CHECK_SVG = (
