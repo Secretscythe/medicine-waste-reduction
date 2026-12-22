@@ -26,9 +26,6 @@ init_db()
 apply_v2_theme()
 render_topbar(right_status="Signed in as User")
 
-play_donate_intro = not st.session_state.get("donate_intro_played", False)
-st.session_state["donate_intro_played"] = True
-
 if get_current_user() is None:
     render_signed_out_gate(
         page_title="Donate a medicine",
@@ -54,7 +51,6 @@ if get_current_user() is None:
         stop=True,
         key_prefix="donate",
         shine_title=True,
-        play_intro=play_donate_intro,
     )
 
 user = require_role(("user", "driver"), "Donate a medicine")
@@ -106,16 +102,13 @@ def _render_photo_slot(slot_id: str, title: str, helper: str) -> dict | None:
     return None
 
 
-# Center-aligned headline & subtitle (first visit plays shine -> pale blue #EAF1F8; subsequent visits stay #EAF1F8)
-if play_donate_intro:
-    _sid = uuid.uuid4().hex[:8]
-    st.markdown(
-        f"""<style>
-html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {{
-    background-color: #EAEAEE !important;
-    animation: donatePagePaleBlue_{_sid} 0.9s ease 1.6s forwards !important;
-}}
-.shine-title-{_sid} {{
+# Center-aligned headline & subtitle with shine animation and pale blue #EAF1F8 background
+st.markdown(
+    """<style>
+html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
+    background: #EAF1F8 !important;
+}
+.shine-title {
     width: fit-content;
     font-size: 42px;
     font-weight: 800;
@@ -129,55 +122,26 @@ html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {{
     color: transparent !important;
     -webkit-text-fill-color: transparent !important;
     margin: 0 auto 14px;
-    animation: wipe_{_sid} 1.8s cubic-bezier(.45, 0, .25, 1) 0.4s forwards,
-               glow_{_sid} 2.4s ease-in-out 1.3s;
-}}
-@keyframes wipe_{_sid} {{
-    to {{ background-position: 0 0; }}
-}}
-@keyframes glow_{_sid} {{
-    0%, 100% {{ filter: drop-shadow(0 0 0 transparent); }}
-    40% {{ filter: drop-shadow(0 0 8px rgba(150, 181, 216, 0.7)); }}
-}}
-@keyframes donatePagePaleBlue_{_sid} {{
-    from {{ background-color: #EAEAEE; }}
-    to {{ background-color: #EAF1F8; }}
-}}
+    animation: wipe 1.8s cubic-bezier(.45, 0, .25, 1) 0.4s forwards,
+               glow 2.4s ease-in-out 1.3s;
+}
+@keyframes wipe {
+    to { background-position: 0 0; }
+}
+@keyframes glow {
+    0%, 100% { filter: drop-shadow(0 0 0 transparent); }
+    40% { filter: drop-shadow(0 0 8px rgba(150, 181, 216, 0.7)); }
+}
 </style>
 <div class="formulary-hero" style="max-width:780px;">
-<div class="shine-title-{_sid}" role="heading" aria-level="1">Donate a medicine</div>
+<div class="shine-title" role="heading" aria-level="1">Donate a medicine</div>
 <p class="formulary-subtitle">
 Thank you for helping medicine reach someone who needs it. Add the details and two photos, and an admin will check them.
 </p>
 <span class="formulary-tag">Status: Pending review</span>
 </div>""",
-        unsafe_allow_html=True,
-    )
-else:
-    st.markdown(
-        """<style>
-html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
-    background: #EAF1F8 !important;
-}
-.shine-title-static {
-    width: fit-content;
-    font-size: 42px;
-    font-weight: 800;
-    line-height: 1.15;
-    letter-spacing: -0.025em;
-    color: #000000 !important;
-    margin: 0 auto 14px;
-}
-</style>
-<div class="formulary-hero" style="max-width:780px;">
-<div class="shine-title-static" role="heading" aria-level="1">Donate a medicine</div>
-<p class="formulary-subtitle">
-Thank you for helping medicine reach someone who needs it. Add the details and two photos, and an admin will check them.
-</p>
-<span class="formulary-tag">Status: Pending review</span>
-</div>""",
-        unsafe_allow_html=True,
-    )
+    unsafe_allow_html=True,
+)
 
 # Symmetrical two equal columns on desktop, stacked on mobile
 left_col, right_col = st.columns(2, gap="large")

@@ -289,15 +289,12 @@ def render_signed_out_gate(
     _inject_gate_css(key_prefix)
 
     if shine_title:
-        if play_intro:
-            sid = uuid.uuid4().hex[:8]
-            st.markdown(
-                f"""<style>
+        st.markdown(
+            f"""<style>
 html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {{
-    background-color: #EAEAEE !important;
-    animation: pageToPaleBlue_{sid} 0.9s ease 1.6s forwards !important;
+    background: #EAF1F8 !important;
 }}
-.shine-title-{sid} {{
+.shine-title {{
     width: fit-content;
     font-size: 42px;
     font-weight: 800;
@@ -311,49 +308,23 @@ html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {{
     color: transparent !important;
     -webkit-text-fill-color: transparent !important;
     margin: 0 0 8px;
-    animation: wipe_{sid} 1.8s cubic-bezier(.45, 0, .25, 1) 0.4s forwards,
-               glow_{sid} 2.4s ease-in-out 1.3s;
+    animation: wipe 1.8s cubic-bezier(.45, 0, .25, 1) 0.4s forwards,
+               glow 2.4s ease-in-out 1.3s;
 }}
-@keyframes wipe_{sid} {{
+@keyframes wipe {{
     to {{ background-position: 0 0; }}
 }}
-@keyframes glow_{sid} {{
+@keyframes glow {{
     0%, 100% {{ filter: drop-shadow(0 0 0 transparent); }}
     40% {{ filter: drop-shadow(0 0 8px rgba(150, 181, 216, 0.7)); }}
 }}
-@keyframes pageToPaleBlue_{sid} {{
-    from {{ background-color: #EAEAEE; }}
-    to {{ background-color: #EAF1F8; }}
-}}
 </style>
 <div class="gate-header">
-<div class="shine-title-{sid}" role="heading" aria-level="1">{page_title}</div>
+<div class="shine-title" role="heading" aria-level="1">{page_title}</div>
 <p class="gate-subtitle">{subtitle}</p>
 </div>""",
-                unsafe_allow_html=True,
-            )
-        else:
-            st.markdown(
-                f"""<style>
-html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {{
-    background: #EAF1F8 !important;
-}}
-.shine-title-static {{
-    width: fit-content;
-    font-size: 42px;
-    font-weight: 800;
-    line-height: 1.15;
-    letter-spacing: -0.025em;
-    color: #000000 !important;
-    margin: 0 0 8px;
-}}
-</style>
-<div class="gate-header">
-<div class="shine-title-static" role="heading" aria-level="1">{page_title}</div>
-<p class="gate-subtitle">{subtitle}</p>
-</div>""",
-                unsafe_allow_html=True,
-            )
+            unsafe_allow_html=True,
+        )
     else:
         st.markdown(
             f'<div class="gate-header">'
