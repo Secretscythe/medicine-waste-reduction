@@ -380,17 +380,13 @@ def render_signed_out_gate(
     if shine_title:
         st.markdown(
             f"""<style>
-.stApp {{
-    background-color: #FFFFFF !important;
-    background-image: linear-gradient(90deg, #EAF1F8 50%, #FFFFFF 50%) !important;
-    background-size: 200% 100% !important;
-    background-position: 100% 0;
-    animation: page-wipe 1.6s ease-in-out 1.3s forwards;
-}}
+.stApp,
+html,
+body,
 [data-testid="stAppViewContainer"],
 [data-testid="stMain"],
 header[data-testid="stHeader"] {{
-    background: transparent !important;
+    background: #EAF1F8 !important;
 }}
 .shine-title {{
     width: fit-content;
@@ -414,7 +410,6 @@ header[data-testid="stHeader"] {{
     0%, 100% {{ filter: drop-shadow(0 0 0 transparent); }}
     40% {{ filter: drop-shadow(0 0 8px rgba(150, 181, 216, 0.7)); }}
 }}
-@keyframes page-wipe {{ to {{ background-position: 0 0; }} }}
 </style>
 <div class="gate-header">
 <div class="shine-title" role="heading" aria-level="1">{page_title}</div>
