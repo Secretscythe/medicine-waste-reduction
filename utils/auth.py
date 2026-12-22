@@ -291,13 +291,17 @@ def render_signed_out_gate(
     if shine_title:
         st.markdown(
             f"""<style>
-.stApp, html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {{
-    background: #FFFFFF !important;
-    animation: donate-page-tint 1.2s ease-out 3.7s forwards !important;
+.stApp {{
+    background-color: #FFFFFF !important;
+    background-image: linear-gradient(90deg, #EAF1F8 50%, #FFFFFF 50%) !important;
+    background-size: 200% 100% !important;
+    background-position: 100% 0;
+    animation: page-wipe 1.6s ease-in-out 1.3s forwards;
 }}
-@keyframes donate-page-tint {{
-    from {{ background-color: #FFFFFF; }}
-    to {{ background-color: #EAF1F8; }}
+[data-testid="stAppViewContainer"],
+[data-testid="stMain"],
+header[data-testid="stHeader"] {{
+    background: transparent !important;
 }}
 .shine-title {{
     width: fit-content;
@@ -316,13 +320,12 @@ def render_signed_out_gate(
     animation: wipe 1.8s cubic-bezier(.45, 0, .25, 1) 0.4s forwards,
                glow 2.4s ease-in-out 1.3s;
 }}
-@keyframes wipe {{
-    to {{ background-position: 0 0; }}
-}}
+@keyframes wipe {{ to {{ background-position: 0 0; }} }}
 @keyframes glow {{
     0%, 100% {{ filter: drop-shadow(0 0 0 transparent); }}
     40% {{ filter: drop-shadow(0 0 8px rgba(150, 181, 216, 0.7)); }}
 }}
+@keyframes page-wipe {{ to {{ background-position: 0 0; }} }}
 </style>
 <div class="gate-header">
 <div class="shine-title" role="heading" aria-level="1">{page_title}</div>
