@@ -27,11 +27,11 @@ ICON_INFO_SVG = (
 
 
 def apply_v2_theme() -> None:
-    """Inject Inter + Optima/Palatino/Georgia typography and the 5-color clinical blue palette."""
+    """Inject Inter typography and the 5-color clinical blue palette."""
     st.markdown(
         '<link rel="preconnect" href="https://fonts.googleapis.com">'
         '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-        '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">',
+        '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">',
         unsafe_allow_html=True,
     )
     css = """<style>
@@ -45,9 +45,22 @@ def apply_v2_theme() -> None:
   --color-border: rgba(0, 0, 0, 0.16);
   --color-border-dashed: rgba(52, 110, 170, 0.55);
 }
-html, body, [class*="css"], p, li, input, textarea, select, button, label {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif !important;
+html, body, .stApp, [class*="css"],
+h1, h2, h3, h4, h5, h6,
+p, li, span, label, div, button, input, select, textarea,
+[data-testid="stMarkdownContainer"],
+[data-baseweb="select"],
+[data-baseweb="select"] *,
+[data-testid="stSelectbox"] *,
+table, th, td,
+[data-testid="stDataFrame"],
+[data-testid="stDataFrame"] * {
+  font-family: Inter, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+  font-style: normal !important;
   box-shadow: none !important;
+}
+strong, b {
+  font-weight: 600 !important;
 }
 html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
   background: var(--color-bg) !important;
@@ -99,21 +112,21 @@ div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) {
   gap: 12px;
   color: var(--color-white) !important;
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
   white-space: nowrap;
   padding-bottom: 6px;
 }
 .mwr-brand-sub {
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--color-black);
   background: var(--color-sky);
   padding: 3px 10px;
   border-radius: 0px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
 }
 .mwr-role-pill {
   display: inline-flex;
@@ -122,8 +135,8 @@ div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) {
   background: transparent;
   border: 1px solid var(--color-sky);
   color: var(--color-white) !important;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   padding: 4px 10px;
   border-radius: 0px;
   white-space: nowrap;
@@ -147,7 +160,7 @@ div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) a[data-testid="stPag
 }
 div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) a[data-testid="stPageLink-NavLink"][aria-current="page"] p {
   color: var(--color-sky) !important;
-  font-weight: 700 !important;
+  font-weight: 600 !important;
   text-decoration: underline !important;
   text-underline-offset: 6px !important;
 }
@@ -157,7 +170,7 @@ div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) a[data-testid="stPag
 }
 div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) a[data-testid="stPageLink-NavLink"][href*="Login"] p {
   color: var(--color-white) !important;
-  font-weight: 700 !important;
+  font-weight: 600 !important;
 }
 div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) .stButton > button,
 div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) .stButton > button * {
@@ -168,27 +181,27 @@ div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) .stButton > button *
   background: transparent !important;
   color: var(--color-white) !important;
   border: 1px solid var(--color-sky) !important;
-  font-size: 12px !important;
-  font-weight: 700 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
 }
 /* Typography */
 h1, .formulary-headline {
-  font-family: Optima, Palatino, 'Palatino Linotype', Georgia, serif !important;
-  font-weight: 400 !important;
+  font-family: Inter, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+  font-weight: 600 !important;
   font-size: 31px !important;
   line-height: 1.33 !important;
   color: var(--color-black) !important;
 }
 h2 {
-  font-family: 'Inter', sans-serif !important;
+  font-family: Inter, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
   font-size: 24px !important;
-  font-weight: 700 !important;
+  font-weight: 600 !important;
   color: var(--color-black) !important;
 }
 h3 {
-  font-family: 'Inter', sans-serif !important;
+  font-family: Inter, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
   font-size: 18px !important;
-  font-weight: 700 !important;
+  font-weight: 600 !important;
   color: var(--color-blue) !important;
 }
 .formulary-hero {
@@ -228,7 +241,7 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
 }
 .stTextInput label p, .stNumberInput label p, .stSelectbox label p, .stDateInput label p, .stTextArea label p {
   font-size: 17px !important;
-  font-weight: 700 !important;
+  font-weight: 600 !important;
   color: var(--color-black) !important;
   line-height: 1.4 !important;
 }
@@ -303,7 +316,7 @@ button[data-testid="baseButton-primary"],
   border: none !important;
   border-radius: 0px !important;
   font-size: 14px !important;
-  font-weight: 700 !important;
+  font-weight: 600 !important;
 }
 button[data-testid="stBaseButton-primary"] *,
 button[data-testid="baseButton-primary"] *,
@@ -311,7 +324,7 @@ button[data-testid="baseButton-primary"] *,
 .stFormSubmitButton > button * {
   color: var(--color-white) !important;
   font-size: 14px !important;
-  font-weight: 700 !important;
+  font-weight: 600 !important;
 }
 button[data-testid="stBaseButton-primary"]:hover,
 button[data-testid="baseButton-primary"]:hover,
@@ -330,14 +343,14 @@ button[data-testid="baseButton-secondary"],
   padding: 8px 16px !important;
   min-height: 40px !important;
   font-size: 14px !important;
-  font-weight: 700 !important;
+  font-weight: 600 !important;
 }
 button[data-testid="stBaseButton-secondary"] *,
 button[data-testid="baseButton-secondary"] *,
 .stButton > button[kind="secondary"] * {
   color: var(--color-blue) !important;
   font-size: 14px !important;
-  font-weight: 700 !important;
+  font-weight: 600 !important;
 }
 button[data-testid="stBaseButton-secondary"]:hover,
 button[data-testid="baseButton-secondary"]:hover,
@@ -390,7 +403,7 @@ button[data-testid="baseButton-secondary"]:hover *,
   border: 1.5px solid var(--color-blue) !important;
   border-radius: 0px !important;
   font-size: 14px !important;
-  font-weight: 700 !important;
+  font-weight: 600 !important;
   padding: 8px 20px !important;
   min-height: 38px !important;
 }
@@ -411,13 +424,13 @@ button[data-testid="baseButton-secondary"]:hover *,
 }
 .upload-slot-title {
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-black);
   line-height: 1.4;
 }
 .upload-slot-req {
   color: var(--color-blue);
-  font-weight: 700;
+  font-weight: 600;
   margin-left: 3px;
 }
 .upload-slot-helper {
@@ -430,15 +443,15 @@ button[data-testid="baseButton-secondary"]:hover *,
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--color-white);
   background: var(--color-blue);
   padding: 3px 10px;
   border-radius: 0px;
   margin-bottom: 8px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: none;
+  letter-spacing: 0;
 }
 /* Progress Steps */
 .step-flow {
@@ -460,7 +473,7 @@ button[data-testid="baseButton-secondary"]:hover *,
   color: var(--color-muted);
 }
 .step-flow-item.step-current {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-black);
 }
 .step-sq {
@@ -471,8 +484,8 @@ button[data-testid="baseButton-secondary"]:hover *,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   background: var(--color-white);
   color: var(--color-blue);
   flex-shrink: 0;
@@ -494,13 +507,13 @@ button[data-testid="baseButton-secondary"]:hover *,
   gap: 4px;
   padding: 5px 13px;
   border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   background: rgba(150, 181, 216, 0.25);
   border: 1px solid var(--color-sky);
   color: var(--color-black);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   white-space: nowrap;
 }
 .pill-green {
@@ -559,7 +572,7 @@ button[data-testid="baseButton-secondary"]:hover *,
 }
 .disclaimer-bar strong {
   color: var(--color-black);
-  font-weight: 700;
+  font-weight: 600;
 }
 @media (max-width: 780px) {
   .block-container,

@@ -41,14 +41,32 @@ def _format_expiry(raw: str) -> str:
     return text
 
 
+FONT_STACK = 'Inter, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'
+
 st.markdown(
     """<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+
+html, body, .stApp, [class*="css"],
+h1, h2, h3, h4, h5, h6,
+p, li, span, label, div, button, input, select, textarea,
+[data-testid="stMarkdownContainer"],
+[data-baseweb="select"],
+[data-baseweb="select"] *,
+[data-testid="stSelectbox"] *,
+table, th, td,
+[data-testid="stDataFrame"],
+[data-testid="stDataFrame"] *,
+.js-plotly-plot text,
+.js-plotly-plot tspan {
+  font-family: Inter, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+  font-style: normal !important;
+  letter-spacing: 0 !important;
+}
 
 html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
   background: #EAEAEE !important;
   color: #000000 !important;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif !important;
 }
 
 .block-container,
@@ -68,19 +86,18 @@ html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
   margin: 32px 0 24px;
 }
 .dash-title {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
   font-size: 28px !important;
   font-weight: 600 !important;
-  line-height: 1.25 !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.01em !important;
   color: #000000 !important;
   margin: 0 0 8px !important;
-  letter-spacing: normal !important;
 }
 .dash-subtitle {
-  font-size: 14px !important;
+  font-size: 15px !important;
   font-weight: 400 !important;
   line-height: 1.5 !important;
-  color: #5B6770 !important;
+  color: #4A5560 !important;
   margin: 0 !important;
 }
 
@@ -107,23 +124,23 @@ html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
   border-right: none;
 }
 .dash-kpi-label {
-  font-size: 14px;
-  font-weight: 400;
-  color: #5B6770;
-  line-height: 1.4;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  color: #4A5560 !important;
+  line-height: 1.4 !important;
 }
 .dash-kpi-value {
-  font-size: 32px;
-  font-weight: 600;
-  color: #000000;
-  line-height: 1.15;
-  font-variant-numeric: tabular-nums;
+  font-size: 32px !important;
+  font-weight: 600 !important;
+  color: #000000 !important;
+  line-height: 1.15 !important;
+  font-variant-numeric: tabular-nums !important;
 }
 .dash-kpi-desc {
-  font-size: 12px;
-  font-weight: 400;
-  color: #5B6770;
-  line-height: 1.4;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  color: #5B6770 !important;
+  line-height: 1.4 !important;
 }
 
 /* Filter toolbar */
@@ -142,19 +159,23 @@ html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
   margin-bottom: 8px !important;
 }
 .st-key-dash_filter_card .stSelectbox label p {
-  font-size: 13px !important;
-  font-weight: 600 !important;
-  color: #5B6770 !important;
-  line-height: 1.3 !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  color: #2B333B !important;
+  line-height: 1.35 !important;
   text-transform: none !important;
-  letter-spacing: normal !important;
 }
 .st-key-dash_filter_card .stSelectbox [data-baseweb="select"] > div {
   background: #FFFFFF !important;
   border: 1px solid #D5D7DD !important;
   border-radius: 8px !important;
   min-height: 40px !important;
-  font-size: 14px !important;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  color: #000000 !important;
+}
+.st-key-dash_filter_card .stSelectbox [data-baseweb="select"] * {
+  font-size: 15px !important;
   font-weight: 400 !important;
   color: #000000 !important;
 }
@@ -174,13 +195,12 @@ html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
   box-shadow: none !important;
 }
 .dash-panel-heading {
-  font-size: 16px;
-  font-weight: 600;
-  color: #000000;
-  line-height: 1.4;
-  margin: 0 0 16px;
-  letter-spacing: normal;
-  text-transform: none;
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  color: #000000 !important;
+  line-height: 1.35 !important;
+  margin: 0 0 16px !important;
+  text-transform: none !important;
 }
 
 /* Table */
@@ -196,9 +216,10 @@ html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
 .dash-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 400;
-  color: #000000;
+  line-height: 1.5;
+  color: #2B333B;
   text-align: left;
 }
 .dash-table thead th {
@@ -206,11 +227,10 @@ html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
   top: 0;
   z-index: 2;
   background: #F3F4F7;
-  color: #000000;
-  font-size: 14px;
-  font-weight: 600;
-  text-transform: none;
-  letter-spacing: normal;
+  color: #2B333B !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
   height: 44px;
   padding: 0 16px;
   border: none !important;
@@ -226,29 +246,34 @@ html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
   padding: 0 16px;
   border: none !important;
   border-bottom: 1px solid #E3E5EA !important;
-  color: #000000;
-  font-size: 14px;
-  font-weight: 400;
+  color: #2B333B !important;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
   vertical-align: middle;
   white-space: nowrap;
+}
+.dash-table tbody td.dash-med-cell {
+  color: #000000 !important;
 }
 .dash-table tbody tr:last-child td {
   border-bottom: none !important;
 }
 .dash-num {
   text-align: right !important;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums !important;
 }
-.dash-secondary {
-  color: #5B6770 !important;
+.dash-tabular {
+  font-variant-numeric: tabular-nums !important;
 }
 .dash-status {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
-  font-weight: 400;
-  color: #000000;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+  color: #2B333B !important;
 }
 .dash-status-dot {
   width: 8px;
@@ -258,6 +283,12 @@ html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
   flex-shrink: 0;
 }
 
+/* Tabular numbers on Plotly chart labels */
+.js-plotly-plot text,
+.js-plotly-plot tspan {
+  font-variant-numeric: tabular-nums !important;
+}
+
 /* Empty state */
 .dash-empty {
   background: #FFFFFF;
@@ -265,9 +296,9 @@ html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
   border-radius: 8px;
   padding: 20px;
   margin-bottom: 24px;
-  font-size: 14px;
-  font-weight: 400;
-  color: #5B6770;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  color: #4A5560 !important;
 }
 
 /* Responsive mobile layout */
@@ -393,10 +424,10 @@ else:
             status = html.escape(str(r["status"]))
             rows_html.append(
                 f"<tr>"
-                f"<td>{med}</td>"
-                f"<td class='dash-secondary'>{strength}</td>"
+                f"<td class='dash-med-cell'>{med}</td>"
+                f"<td>{strength}</td>"
                 f"<td class='dash-num'>{qty}</td>"
-                f"<td style='font-variant-numeric:tabular-nums;'>{expiry}</td>"
+                f"<td class='dash-tabular'>{expiry}</td>"
                 f"<td>{city}</td>"
                 f"<td><span class='dash-status'><span class='dash-status-dot'></span>{status}</span></td>"
                 f"</tr>"
@@ -437,14 +468,14 @@ else:
                 marker_color="#346EAA",
                 marker_line_width=0,
                 textposition="outside",
-                textfont=dict(color="#000000", size=12, family="Inter, sans-serif"),
+                textfont=dict(color="#4A5560", size=13, family=FONT_STACK),
                 hovertemplate="%{y}: %{x} pack(s)<extra></extra>",
             )
             fig_name.update_layout(
                 title=None,
                 plot_bgcolor="#FFFFFF",
                 paper_bgcolor="#FFFFFF",
-                font=dict(color="#5B6770", family="Inter, sans-serif", size=12),
+                font=dict(color="#4A5560", family=FONT_STACK, size=13),
                 margin=dict(l=0, r=32, t=8, b=8),
                 height=296,
                 bargap=0.36,
@@ -455,12 +486,12 @@ else:
                     title="",
                     dtick=1,
                     range=[0, max_name * 1.2],
-                    tickfont=dict(color="#5B6770", size=12),
+                    tickfont=dict(color="#4A5560", size=13, family=FONT_STACK),
                 ),
                 yaxis=dict(
                     showgrid=False,
                     title="",
-                    tickfont=dict(color="#5B6770", size=12),
+                    tickfont=dict(color="#4A5560", size=13, family=FONT_STACK),
                 ),
                 showlegend=False,
             )
@@ -481,7 +512,7 @@ else:
             fig_city.update_traces(
                 texttemplate="%{value}",
                 textposition="outside",
-                textfont=dict(size=12, family="Inter, sans-serif", color="#000000"),
+                textfont=dict(size=13, family=FONT_STACK, color="#4A5560"),
                 marker=dict(line=dict(color="#FFFFFF", width=2)),
                 hovertemplate="%{label}: %{value} pack(s) (%{percent})<extra></extra>",
             )
@@ -489,7 +520,7 @@ else:
                 title=None,
                 plot_bgcolor="#FFFFFF",
                 paper_bgcolor="#FFFFFF",
-                font=dict(color="#5B6770", family="Inter, sans-serif", size=12),
+                font=dict(color="#4A5560", family=FONT_STACK, size=13),
                 margin=dict(l=16, r=16, t=16, b=40),
                 height=296,
                 legend=dict(
@@ -498,14 +529,14 @@ else:
                     y=-0.08,
                     xanchor="center",
                     x=0.5,
-                    font=dict(size=12, color="#5B6770"),
+                    font=dict(size=13, color="#4A5560", family=FONT_STACK),
                 ),
                 annotations=[
                     dict(
-                        text=f"<span style='font-size:24px;font-weight:600;color:#000000'>{total_filtered_packs}</span><br><span style='font-size:12px;color:#5B6770'>packs</span>",
+                        text=f"<span style='font-size:24px;font-weight:600;color:#000000'>{total_filtered_packs}</span><br><span style='font-size:13px;color:#4A5560'>packs</span>",
                         x=0.5,
                         y=0.5,
-                        font=dict(family="Inter, sans-serif"),
+                        font=dict(family=FONT_STACK),
                         showarrow=False,
                     )
                 ],
