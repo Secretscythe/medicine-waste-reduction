@@ -12,20 +12,57 @@ st.set_page_config(page_title="Log in | Medicine Waste Reduction", page_icon="ðŸ
 init_db()
 apply_v2_theme()
 
-# Split-screen light-blue left panel styling matching Mockup 2
+# Split-screen left panel with Impact endlessly scrolling marquee
 st.markdown(
-    '<style>'
-    '.login-left-panel { position: relative; overflow: hidden; background: #FFFFFF; '
-    'border: 1px solid rgba(0,0,0,0.12); border-radius: 20px; '
-    'box-shadow: 0 4px 18px rgba(0,0,0,0.04) !important; '
-    'padding: 3.2rem 2.6rem; min-height: 480px; display: flex; flex-direction: column; justify-content: center; }'
-    '.login-left-panel::before { content: ""; position: absolute; top: 0; left: 0; right: 0; '
-    'height: 4px; background: #346EAA; }'
-    '.login-kicker { color: #346EAA; font-size: 0.9rem; font-weight: 700; margin-bottom: 0.85rem; }'
-    '.login-hero-title { color: #000000; font-size: 2.25rem; line-height: 1.15; font-weight: 700; '
-    'letter-spacing: -0.025em; margin-bottom: 1rem; }'
-    '.login-hero-sub { color: #4A4A52; font-size: 0.98rem; line-height: 1.6; margin-bottom: 1.5rem; max-width: 340px; }'
-    '</style>',
+    """<style>
+@import url('https://fonts.googleapis.com/css2?family=Anton&display=swap');
+.login-left-panel {
+  position: relative;
+  overflow: hidden;
+  background: #FFFFFF;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 20px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04) !important;
+  height: 480px;
+  padding: 0 2.2rem;
+  box-sizing: border-box;
+}
+.login-left-panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: #346EAA;
+  z-index: 3;
+}
+.login-marquee-viewport {
+  height: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+}
+.login-marquee-track {
+  display: flex;
+  flex-direction: column;
+  animation: loginMarqueeUp 18s linear infinite;
+}
+.login-left-panel .login-marquee-item {
+  font-family: Impact, "Haettenschweiler", "Arial Narrow Bold", "Anton", sans-serif !important;
+  font-size: 2.85rem !important;
+  font-weight: 400 !important;
+  line-height: 1.08 !important;
+  letter-spacing: 0.01em !important;
+  color: #000000 !important;
+  padding: 1.35rem 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+@keyframes loginMarqueeUp {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-50%); }
+}
+</style>""",
     unsafe_allow_html=True,
 )
 
@@ -58,18 +95,17 @@ st.markdown("<div style='height:1.2rem;'></div>", unsafe_allow_html=True)
 left_col, right_col = st.columns([1.0, 1.15], gap="large")
 
 with left_col:
+    marquee_items = "".join(
+        '<div class="login-marquee-item">Don\'t let unused medicine go to waste.</div>'
+        for _ in range(8)
+    )
     st.html(
-        """
+        f"""
         <div class="login-left-panel">
-            <div class="login-kicker">Medicine Waste Reduction</div>
-            <div class="login-hero-title">Don't let unused medicine go to waste.</div>
-            <div class="login-hero-sub">
-                Donate sealed medicine or buy it. Every pack is checked by an admin first.
-            </div>
-            <div>
-                <span class="v2-pill pill-lavender">Donate</span>
-                <span class="v2-pill pill-lavender">Buy</span>
-                <span class="v2-pill pill-lavender">Admin verified</span>
+            <div class="login-marquee-viewport">
+                <div class="login-marquee-track">
+                    {marquee_items}
+                </div>
             </div>
         </div>
         """
