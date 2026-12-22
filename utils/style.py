@@ -47,7 +47,7 @@ def apply_v2_theme() -> None:
 }
 html, body, .stApp, [class*="css"],
 h1, h2, h3, h4, h5, h6,
-p, li, span:not([data-testid="stIconMaterial"]):not([class*="material"]), label, div, button, input, select, textarea,
+p, li, span:not([data-testid="stIconMaterial"]):not([class*="material"]):not([translate="no"]), label, div, button, input, select, textarea,
 [data-testid="stMarkdownContainer"],
 [data-baseweb="select"],
 [data-baseweb="select"] *,
@@ -59,8 +59,13 @@ table, th, td,
   font-style: normal !important;
   box-shadow: none !important;
 }
-[data-testid="stIconMaterial"] {
-  font-family: "Material Symbols Rounded" !important;
+[data-testid="stIconMaterial"],
+.material-symbols-rounded,
+.material-symbols-outlined,
+.material-icons,
+[data-baseweb="input"] button span,
+span[translate="no"] {
+  font-family: "Material Symbols Rounded", "Material Symbols Outlined", "Material Icons" !important;
 }
 strong, b {
   font-weight: 600 !important;
