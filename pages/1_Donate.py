@@ -102,11 +102,16 @@ def _render_photo_slot(slot_id: str, title: str, helper: str) -> dict | None:
     return None
 
 
-# Center-aligned headline & subtitle with shine animation and pale blue #EAF1F8 background
+# Center-aligned headline & subtitle with shine animation and white -> #EAF1F8 fade after glow ends
 st.markdown(
     """<style>
-html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
-    background: #EAF1F8 !important;
+.stApp, html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
+    background: #FFFFFF !important;
+    animation: donate-page-tint 1.2s ease-out 3.7s forwards !important;
+}
+@keyframes donate-page-tint {
+    from { background-color: #FFFFFF; }
+    to { background-color: #EAF1F8; }
 }
 .shine-title {
     width: fit-content;

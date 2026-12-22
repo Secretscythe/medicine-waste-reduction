@@ -291,8 +291,13 @@ def render_signed_out_gate(
     if shine_title:
         st.markdown(
             f"""<style>
-html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {{
-    background: #EAF1F8 !important;
+.stApp, html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {{
+    background: #FFFFFF !important;
+    animation: donate-page-tint 1.2s ease-out 3.7s forwards !important;
+}}
+@keyframes donate-page-tint {{
+    from {{ background-color: #FFFFFF; }}
+    to {{ background-color: #EAF1F8; }}
 }}
 .shine-title {{
     width: fit-content;
