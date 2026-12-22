@@ -8,59 +8,102 @@ from utils.auth import get_current_user, login_user, logout_user
 from utils.db import create_user, init_db
 from utils.style import apply_v2_theme, render_topbar
 
-st.set_page_config(page_title="Log in | Medicine Waste Reduction", page_icon="🔐", layout="wide")
+st.set_page_config(
+    page_title="Log in | Medicine Waste Reduction",
+    page_icon="🔐",
+    layout="wide",
+    initial_sidebar_state="collapsed",
+)
 init_db()
 apply_v2_theme()
 
-# Split-screen left panel with Impact endlessly scrolling marquee
+# Full-bleed split-screen left panel with endless Impact marquee
 st.markdown(
     """<style>
 @import url('https://fonts.googleapis.com/css2?family=Anton&display=swap');
+.block-container,
+[data-testid="stMainBlockContainer"] {
+  max-width: 100% !important;
+  width: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+[data-testid="stMain"] [data-testid="stVerticalBlock"] {
+  gap: 0 !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.login-left-panel) {
+  gap: 0 !important;
+  align-items: stretch !important;
+  min-height: calc(100vh - 76px) !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.login-left-panel) > div[data-testid="stColumn"]:first-child {
+  padding: 0 !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.login-left-panel) > div[data-testid="stColumn"]:last-child {
+  padding: 3.5rem 4.5rem !important;
+  justify-content: center !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.login-left-panel) > div[data-testid="stColumn"]:last-child > [data-testid="stVerticalBlock"] {
+  max-width: 480px;
+  width: 100%;
+  margin: 0 auto;
+  gap: 0.75rem !important;
+}
 .login-left-panel {
   position: relative;
   overflow: hidden;
   background: #FFFFFF;
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  border-radius: 20px;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04) !important;
-  height: 480px;
-  padding: 0 2.2rem;
+  border: none;
+  border-right: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 0;
+  box-shadow: none !important;
+  height: calc(100vh - 76px);
+  min-height: 620px;
+  padding: 0 3.5rem;
   box-sizing: border-box;
-}
-.login-left-panel::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: #346EAA;
-  z-index: 3;
 }
 .login-marquee-viewport {
   height: 100%;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%);
 }
 .login-marquee-track {
   display: flex;
   flex-direction: column;
-  animation: loginMarqueeUp 18s linear infinite;
+  animation: loginMarqueeUp 22s linear infinite;
 }
 .login-left-panel .login-marquee-item {
   font-family: Impact, "Haettenschweiler", "Arial Narrow Bold", "Anton", sans-serif !important;
-  font-size: 2.85rem !important;
+  font-size: clamp(2.8rem, 4.2vw, 4.2rem) !important;
   font-weight: 400 !important;
   line-height: 1.08 !important;
   letter-spacing: 0.01em !important;
   color: #000000 !important;
-  padding: 1.35rem 0;
+  padding: 1.75rem 0;
   border-bottom: 1px solid rgba(0, 0, 0, 0.08);
 }
 @keyframes loginMarqueeUp {
   0% { transform: translateY(0); }
   100% { transform: translateY(-50%); }
+}
+@media (max-width: 780px) {
+  .login-left-panel {
+    height: 320px;
+    min-height: 320px;
+    padding: 0 1.5rem;
+    border-right: none;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+  }
+  div[data-testid="stHorizontalBlock"]:has(.login-left-panel) > div[data-testid="stColumn"]:last-child {
+    padding: 2rem 1.25rem !important;
+  }
 }
 </style>""",
     unsafe_allow_html=True,
@@ -91,12 +134,11 @@ elif st.query_params.get("signup") == "1":
     st.session_state["show_signup"] = True
     st.query_params.clear()
 
-st.markdown("<div style='height:1.2rem;'></div>", unsafe_allow_html=True)
-left_col, right_col = st.columns([1.0, 1.15], gap="large")
+left_col, right_col = st.columns([1.0, 1.0], gap="small")
 
 with left_col:
     marquee_items = "".join(
-        '<div class="login-marquee-item">Don\'t let unused medicine go to waste.</div>'
+        '<div class="login-marquee-item">&ldquo;Don\'t let unused medicine go to waste.&rdquo;</div>'
         for _ in range(8)
     )
     st.html(
@@ -112,7 +154,6 @@ with left_col:
     )
 
 with right_col:
-    st.markdown("<div style='height:1.5rem;'></div>", unsafe_allow_html=True)
 
     if not st.session_state["show_signup"]:
         # Segmented User login / Admin login toggle matching Mockup 2
