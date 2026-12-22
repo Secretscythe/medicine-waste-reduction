@@ -6,7 +6,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from utils.auth import get_current_user, render_signed_out_gate
+from utils.auth import get_current_user
 from utils.db import create_order, get_approved_medicines_df, init_db
 from utils.style import apply_v2_theme, render_disclaimer, render_topbar, status_pill
 
@@ -76,35 +76,16 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-if user is None:
-    render_signed_out_gate(
-        page_title="Buy approved medicine",
-        subtitle="Every listing below has been checked and approved by an admin before it is shown.",
-        steps_heading="How buying works",
-        steps=[
-            ("Browse approved packs", "Search by medicine name or filter by city below."),
-            ("Sign in and place an order", "Reserve a sealed pack with your account."),
-            ("Pickup check before delivery", "A driver photographs the pack for a second admin check before delivery."),
-        ],
-        cta_heading="Sign in to buy",
-        cta_body="Create an account or log in to purchase approved medicine and track delivery.",
-        cta_note="Takes about two minutes.",
-        show_disclaimer=False,
-        stop=False,
-        key_prefix="buy",
-    )
-    st.markdown("<div style='height:1.2rem;'></div>", unsafe_allow_html=True)
-else:
-    st.markdown("<div style='height:1.1rem;'></div>", unsafe_allow_html=True)
-    st.markdown(
-        '<div style="font-family:Inter,sans-serif; font-size:42px; font-weight:800; color:#000000; '
-        'letter-spacing:-0.025em; line-height:1.15; margin:0 0 0.6rem;">Buy approved medicine</div>',
-        unsafe_allow_html=True,
-    )
-    st.markdown(
-        "Every listing below has been **checked and approved by an admin**. "
-        "After you buy, a driver photographs the pack at pickup for a second admin check before delivery."
-    )
+st.markdown("<div style='height:1.1rem;'></div>", unsafe_allow_html=True)
+st.markdown(
+    '<div style="font-family:Inter,sans-serif; font-size:42px; font-weight:800; color:#000000; '
+    'letter-spacing:-0.025em; line-height:1.15; margin:0 0 0.6rem;">Buy approved medicine</div>',
+    unsafe_allow_html=True,
+)
+st.markdown(
+    "Every listing below has been **checked and approved by an admin**. "
+    "After you buy, a driver photographs the pack at pickup for a second admin check before delivery."
+)
 
 df = get_approved_medicines_df()
 
