@@ -655,7 +655,8 @@ def render_topbar(right_status: str | None = None) -> None:
             st.page_link("pages/4_Dashboard.py", label="Dashboard")
         with cols[5]:
             if st.button("Log in", key="nav_open_login"):
-                open_login_popup()
+                st.session_state["show_signup"] = True
+                st.switch_page("pages/0_Login.py")
     else:
         role = user["role"]
         if role == "admin":
