@@ -642,7 +642,7 @@ def render_topbar(right_status: str | None = None) -> None:
     user = get_current_user()
 
     if user is None:
-        cols = st.columns([3.8, 0.92, 0.68, 0.56, 0.85, 0.72], gap="small")
+        cols = st.columns([4.65, 0.92, 0.68, 0.56, 0.72], gap="small")
         with cols[0]:
             st.markdown(_brand_html(), unsafe_allow_html=True)
         with cols[1]:
@@ -652,8 +652,6 @@ def render_topbar(right_status: str | None = None) -> None:
         with cols[3]:
             st.page_link("pages/2_Buy.py", label="Buy")
         with cols[4]:
-            st.page_link("pages/4_Dashboard.py", label="Dashboard")
-        with cols[5]:
             if st.button("Log in", key="nav_open_login"):
                 st.session_state["show_signup"] = True
                 st.switch_page("pages/0_Login.py")
@@ -704,7 +702,7 @@ def render_topbar(right_status: str | None = None) -> None:
                     logout_user()
                     st.switch_page("pages/0_Login.py")
         else:
-            cols = st.columns([2.8, 0.9, 0.68, 0.56, 0.88, 0.84, 1.15, 0.68], gap="small")
+            cols = st.columns([3.64, 0.9, 0.68, 0.56, 0.88, 1.15, 0.68], gap="small")
             with cols[0]:
                 st.markdown(_brand_html(), unsafe_allow_html=True)
             with cols[1]:
@@ -716,14 +714,12 @@ def render_topbar(right_status: str | None = None) -> None:
             with cols[4]:
                 st.page_link("pages/3_My_Orders.py", label="My Orders")
             with cols[5]:
-                st.page_link("pages/4_Dashboard.py", label="Dashboard")
-            with cols[6]:
                 st.markdown(
                     f'<div style="display:flex; justify-content:flex-end;">'
                     f'<span class="mwr-role-pill">{right_status or "Signed in as User"}</span></div>',
                     unsafe_allow_html=True,
                 )
-            with cols[7]:
+            with cols[6]:
                 if st.button("Log out", key="nav_logout_user"):
                     logout_user()
                     st.switch_page("pages/0_Login.py")

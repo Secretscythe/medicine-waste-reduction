@@ -9,6 +9,7 @@ import re
 import plotly.express as px
 import streamlit as st
 
+from utils.auth import get_current_user, render_admin_signed_out_gate, require_role
 from utils.db import get_approved_medicines_df, get_dashboard_metrics, init_db
 from utils.style import apply_v2_theme, render_disclaimer, render_topbar
 
@@ -20,7 +21,12 @@ st.set_page_config(
 )
 init_db()
 apply_v2_theme()
-render_topbar()
+render_topbar(right_status="Admin: dashboard")
+
+if get_current_user() is None:
+    render_admin_signed_out_gate()
+
+require_role(("admin",), "Dashboard")
 
 
 def _format_expiry(raw: str) -> str:
