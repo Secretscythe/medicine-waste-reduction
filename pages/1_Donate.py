@@ -50,6 +50,7 @@ if get_current_user() is None:
         show_disclaimer=True,
         stop=True,
         key_prefix="donate",
+        shine_title=True,
     )
 
 user = require_role(("user", "driver"), "Donate a medicine")
@@ -101,21 +102,42 @@ def _render_photo_slot(slot_id: str, title: str, helper: str) -> dict | None:
     return None
 
 
-# Center-aligned huge headline & subtitle
+# Center-aligned headline & subtitle with shine animation
 st.markdown(
-    '<style>'
-    '.donate-huge-title { font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif !important; '
-    'font-size: clamp(2.8rem, 6vw, 4.2rem) !important; font-weight: 800 !important; '
-    'line-height: 1.08 !important; letter-spacing: -0.03em !important; color: #000000 !important; '
-    'margin: 0 0 14px !important; }'
-    '</style>'
-    '<div class="formulary-hero" style="max-width:780px;">'
-    '<div class="donate-huge-title">Donate a medicine</div>'
-    '<p class="formulary-subtitle">'
-    'Thank you for helping medicine reach someone who needs it. Add the details and two photos, and an admin will check them.'
-    '</p>'
-    '<span class="formulary-tag">Status: Pending review</span>'
-    '</div>',
+    """<style>
+.shine-title {
+    width: fit-content;
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    background: linear-gradient(110deg,
+        #000 43%, #444 47%, #fff 50%, #444 53%, #000 57%)
+        100% 0 / 250% 100% no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin: 0 auto 14px;
+    animation: wipe 1.8s cubic-bezier(.45, 0, .25, 1) 0.4s forwards,
+               glow 2.4s ease-in-out 1.3s;
+}
+
+@keyframes wipe {
+    to { background-position: 0 0; }
+}
+
+@keyframes glow {
+    0%, 100% { filter: drop-shadow(0 0 0 transparent); }
+    40% { filter: drop-shadow(0 0 8px rgba(150, 181, 216, 0.7)); }
+}
+</style>
+<div class="formulary-hero" style="max-width:780px;">
+<div class="shine-title" role="heading" aria-level="1">Donate a medicine</div>
+<p class="formulary-subtitle">
+Thank you for helping medicine reach someone who needs it. Add the details and two photos, and an admin will check them.
+</p>
+<span class="formulary-tag">Status: Pending review</span>
+</div>""",
     unsafe_allow_html=True,
 )
 

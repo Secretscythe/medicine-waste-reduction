@@ -281,17 +281,54 @@ def render_signed_out_gate(
     show_disclaimer: bool = True,
     stop: bool = True,
     key_prefix: str = "gate",
+    shine_title: bool = False,
 ) -> None:
     """Render a calm, helpful signed-out page with steps and Login/Create Account CTAs."""
     _inject_gate_css(key_prefix)
 
-    st.markdown(
-        f'<div class="gate-header">'
-        f'<div class="gate-title">{page_title}</div>'
-        f'<p class="gate-subtitle">{subtitle}</p>'
-        f'</div>',
-        unsafe_allow_html=True,
-    )
+    if shine_title:
+        st.markdown(
+            f"""<style>
+.shine-title {{
+    width: fit-content;
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    background: linear-gradient(110deg,
+        #000 43%, #444 47%, #fff 50%, #444 53%, #000 57%)
+        100% 0 / 250% 100% no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin: 0 0 8px;
+    animation: wipe 1.8s cubic-bezier(.45, 0, .25, 1) 0.4s forwards,
+               glow 2.4s ease-in-out 1.3s;
+}}
+
+@keyframes wipe {{
+    to {{ background-position: 0 0; }}
+}}
+
+@keyframes glow {{
+    0%, 100% {{ filter: drop-shadow(0 0 0 transparent); }}
+    40% {{ filter: drop-shadow(0 0 8px rgba(150, 181, 216, 0.7)); }}
+}}
+</style>
+<div class="gate-header">
+<div class="shine-title" role="heading" aria-level="1">{page_title}</div>
+<p class="gate-subtitle">{subtitle}</p>
+</div>""",
+            unsafe_allow_html=True,
+        )
+    else:
+        st.markdown(
+            f'<div class="gate-header">'
+            f'<div class="gate-title">{page_title}</div>'
+            f'<p class="gate-subtitle">{subtitle}</p>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
 
     steps_html = "".join(
         f'<div class="gate-step">'
