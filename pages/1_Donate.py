@@ -102,10 +102,11 @@ def _render_photo_slot(slot_id: str, title: str, helper: str) -> dict | None:
     return None
 
 
-# Center-aligned headline & subtitle with shine animation
+# Center-aligned headline & subtitle with shine animation (fresh keyframe id per visit)
+_sid = uuid.uuid4().hex[:8]
 st.markdown(
-    """<style>
-.shine-title {
+    f"""<style>
+.shine-title-{_sid} {{
     width: fit-content;
     font-size: 42px;
     font-weight: 800;
@@ -116,23 +117,24 @@ st.markdown(
         100% 0 / 250% 100% no-repeat;
     -webkit-background-clip: text;
     background-clip: text;
-    color: transparent;
+    color: transparent !important;
+    -webkit-text-fill-color: transparent !important;
     margin: 0 auto 14px;
-    animation: wipe 1.8s cubic-bezier(.45, 0, .25, 1) 0.4s forwards,
-               glow 2.4s ease-in-out 1.3s;
-}
+    animation: wipe_{_sid} 1.8s cubic-bezier(.45, 0, .25, 1) 0.4s forwards,
+               glow_{_sid} 2.4s ease-in-out 1.3s;
+}}
 
-@keyframes wipe {
-    to { background-position: 0 0; }
-}
+@keyframes wipe_{_sid} {{
+    to {{ background-position: 0 0; }}
+}}
 
-@keyframes glow {
-    0%, 100% { filter: drop-shadow(0 0 0 transparent); }
-    40% { filter: drop-shadow(0 0 8px rgba(150, 181, 216, 0.7)); }
-}
+@keyframes glow_{_sid} {{
+    0%, 100% {{ filter: drop-shadow(0 0 0 transparent); }}
+    40% {{ filter: drop-shadow(0 0 8px rgba(150, 181, 216, 0.7)); }}
+}}
 </style>
 <div class="formulary-hero" style="max-width:780px;">
-<div class="shine-title" role="heading" aria-level="1">Donate a medicine</div>
+<div class="shine-title-{_sid}" role="heading" aria-level="1">Donate a medicine</div>
 <p class="formulary-subtitle">
 Thank you for helping medicine reach someone who needs it. Add the details and two photos, and an admin will check them.
 </p>

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from typing import Any
+import uuid
 
 import streamlit as st
 
@@ -287,9 +288,10 @@ def render_signed_out_gate(
     _inject_gate_css(key_prefix)
 
     if shine_title:
+        sid = uuid.uuid4().hex[:8]
         st.markdown(
             f"""<style>
-.shine-title {{
+.shine-title-{sid} {{
     width: fit-content;
     font-size: 42px;
     font-weight: 800;
@@ -300,23 +302,24 @@ def render_signed_out_gate(
         100% 0 / 250% 100% no-repeat;
     -webkit-background-clip: text;
     background-clip: text;
-    color: transparent;
+    color: transparent !important;
+    -webkit-text-fill-color: transparent !important;
     margin: 0 0 8px;
-    animation: wipe 1.8s cubic-bezier(.45, 0, .25, 1) 0.4s forwards,
-               glow 2.4s ease-in-out 1.3s;
+    animation: wipe_{sid} 1.8s cubic-bezier(.45, 0, .25, 1) 0.4s forwards,
+               glow_{sid} 2.4s ease-in-out 1.3s;
 }}
 
-@keyframes wipe {{
+@keyframes wipe_{sid} {{
     to {{ background-position: 0 0; }}
 }}
 
-@keyframes glow {{
+@keyframes glow_{sid} {{
     0%, 100% {{ filter: drop-shadow(0 0 0 transparent); }}
     40% {{ filter: drop-shadow(0 0 8px rgba(150, 181, 216, 0.7)); }}
 }}
 </style>
 <div class="gate-header">
-<div class="shine-title" role="heading" aria-level="1">{page_title}</div>
+<div class="shine-title-{sid}" role="heading" aria-level="1">{page_title}</div>
 <p class="gate-subtitle">{subtitle}</p>
 </div>""",
             unsafe_allow_html=True,
