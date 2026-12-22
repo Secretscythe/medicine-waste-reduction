@@ -106,14 +106,14 @@ def _render_photo_slot(slot_id: str, title: str, helper: str) -> dict | None:
     return None
 
 
-# Center-aligned headline & subtitle (first visit plays shine -> full-page blue; subsequent visits stay blue)
+# Center-aligned headline & subtitle (first visit plays shine -> pale blue #EAF1F8; subsequent visits stay #EAF1F8)
 if play_donate_intro:
     _sid = uuid.uuid4().hex[:8]
     st.markdown(
         f"""<style>
 html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {{
     background-color: #EAEAEE !important;
-    animation: donatePageBlue_{_sid} 0.9s ease 1.6s forwards !important;
+    animation: donatePagePaleBlue_{_sid} 0.9s ease 1.6s forwards !important;
 }}
 .shine-title-{_sid} {{
     width: fit-content;
@@ -130,60 +130,18 @@ html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {{
     -webkit-text-fill-color: transparent !important;
     margin: 0 auto 14px;
     animation: wipe_{_sid} 1.8s cubic-bezier(.45, 0, .25, 1) 0.4s forwards,
-               glow_{_sid} 2.4s ease-in-out 1.3s,
-               donateTitleWhite_{_sid} 0.6s ease 1.85s forwards;
-}}
-.formulary-subtitle {{
-    animation: donateSubLight_{_sid} 0.9s ease 1.6s forwards !important;
-}}
-.formulary-tag {{
-    animation: donateTagLight_{_sid} 0.9s ease 1.6s forwards !important;
-}}
-.disclaimer-bar {{
-    animation: donateDiscLight_{_sid} 0.9s ease 1.6s forwards !important;
-}}
-.disclaimer-bar strong {{
-    animation: donateStrongLight_{_sid} 0.9s ease 1.6s forwards !important;
-}}
-.st-key-donate_form_card,
-.st-key-donate_photos_card {{
-    border-radius: 8px !important;
-    animation: donateCardBorder_{_sid} 0.9s ease 1.6s forwards !important;
+               glow_{_sid} 2.4s ease-in-out 1.3s;
 }}
 @keyframes wipe_{_sid} {{
     to {{ background-position: 0 0; }}
 }}
 @keyframes glow_{_sid} {{
     0%, 100% {{ filter: drop-shadow(0 0 0 transparent); }}
-    40% {{ filter: drop-shadow(0 0 10px rgba(150, 181, 216, 0.85)); }}
+    40% {{ filter: drop-shadow(0 0 8px rgba(150, 181, 216, 0.7)); }}
 }}
-@keyframes donatePageBlue_{_sid} {{
+@keyframes donatePagePaleBlue_{_sid} {{
     from {{ background-color: #EAEAEE; }}
-    to {{ background-color: #346EAA; }}
-}}
-@keyframes donateTitleWhite_{_sid} {{
-    from {{ color: transparent; -webkit-text-fill-color: transparent; }}
-    to {{ color: #FFFFFF; -webkit-text-fill-color: #FFFFFF; }}
-}}
-@keyframes donateSubLight_{_sid} {{
-    from {{ color: #4A4A52; }}
-    to {{ color: rgba(255, 255, 255, 0.88); }}
-}}
-@keyframes donateTagLight_{_sid} {{
-    from {{ background: rgba(150, 181, 216, 0.25); border-color: #96B5D8; color: #000000; }}
-    to {{ background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.45); color: #FFFFFF; }}
-}}
-@keyframes donateDiscLight_{_sid} {{
-    from {{ color: #4A4A52; border-top-color: rgba(0, 0, 0, 0.16); }}
-    to {{ color: rgba(255, 255, 255, 0.82); border-top-color: rgba(255, 255, 255, 0.28); }}
-}}
-@keyframes donateStrongLight_{_sid} {{
-    from {{ color: #000000; }}
-    to {{ color: #FFFFFF; }}
-}}
-@keyframes donateCardBorder_{_sid} {{
-    from {{ border-color: rgba(0, 0, 0, 0.16); }}
-    to {{ border-color: rgba(255, 255, 255, 0.35); }}
+    to {{ background-color: #EAF1F8; }}
 }}
 </style>
 <div class="formulary-hero" style="max-width:780px;">
@@ -199,7 +157,7 @@ else:
     st.markdown(
         """<style>
 html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
-    background: #346EAA !important;
+    background: #EAF1F8 !important;
 }
 .shine-title-static {
     width: fit-content;
@@ -207,28 +165,8 @@ html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
     font-weight: 800;
     line-height: 1.15;
     letter-spacing: -0.025em;
-    color: #FFFFFF !important;
+    color: #000000 !important;
     margin: 0 auto 14px;
-}
-.formulary-subtitle {
-    color: rgba(255, 255, 255, 0.88) !important;
-}
-.formulary-tag {
-    background: rgba(255, 255, 255, 0.16) !important;
-    border-color: rgba(255, 255, 255, 0.45) !important;
-    color: #FFFFFF !important;
-}
-.disclaimer-bar {
-    color: rgba(255, 255, 255, 0.82) !important;
-    border-top-color: rgba(255, 255, 255, 0.28) !important;
-}
-.disclaimer-bar strong {
-    color: #FFFFFF !important;
-}
-.st-key-donate_form_card,
-.st-key-donate_photos_card {
-    border-radius: 8px !important;
-    border-color: rgba(255, 255, 255, 0.35) !important;
 }
 </style>
 <div class="formulary-hero" style="max-width:780px;">

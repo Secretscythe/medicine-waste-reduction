@@ -295,7 +295,7 @@ def render_signed_out_gate(
                 f"""<style>
 html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {{
     background-color: #EAEAEE !important;
-    animation: pageToBlue_{sid} 0.9s ease 1.6s forwards !important;
+    animation: pageToPaleBlue_{sid} 0.9s ease 1.6s forwards !important;
 }}
 .shine-title-{sid} {{
     width: fit-content;
@@ -312,45 +312,18 @@ html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {{
     -webkit-text-fill-color: transparent !important;
     margin: 0 0 8px;
     animation: wipe_{sid} 1.8s cubic-bezier(.45, 0, .25, 1) 0.4s forwards,
-               glow_{sid} 2.4s ease-in-out 1.3s,
-               titleToWhite_{sid} 0.6s ease 1.85s forwards;
-}}
-.gate-subtitle {{
-    animation: subToLight_{sid} 0.9s ease 1.6s forwards !important;
-}}
-.gate-disclaimer {{
-    animation: discToLight_{sid} 0.9s ease 1.6s forwards !important;
-}}
-.gate-panel,
-.st-key-{key_prefix}_cta_panel {{
-    animation: panelBorder_{sid} 0.9s ease 1.6s forwards !important;
+               glow_{sid} 2.4s ease-in-out 1.3s;
 }}
 @keyframes wipe_{sid} {{
     to {{ background-position: 0 0; }}
 }}
 @keyframes glow_{sid} {{
     0%, 100% {{ filter: drop-shadow(0 0 0 transparent); }}
-    40% {{ filter: drop-shadow(0 0 10px rgba(150, 181, 216, 0.85)); }}
+    40% {{ filter: drop-shadow(0 0 8px rgba(150, 181, 216, 0.7)); }}
 }}
-@keyframes pageToBlue_{sid} {{
+@keyframes pageToPaleBlue_{sid} {{
     from {{ background-color: #EAEAEE; }}
-    to {{ background-color: #346EAA; }}
-}}
-@keyframes titleToWhite_{sid} {{
-    from {{ color: transparent; -webkit-text-fill-color: transparent; }}
-    to {{ color: #FFFFFF; -webkit-text-fill-color: #FFFFFF; }}
-}}
-@keyframes subToLight_{sid} {{
-    from {{ color: #4A5560; }}
-    to {{ color: rgba(255, 255, 255, 0.88); }}
-}}
-@keyframes discToLight_{sid} {{
-    from {{ color: #5B6770; border-top-color: #D5D7DD; }}
-    to {{ color: rgba(255, 255, 255, 0.82); border-top-color: rgba(255, 255, 255, 0.28); }}
-}}
-@keyframes panelBorder_{sid} {{
-    from {{ border-color: #D5D7DD; }}
-    to {{ border-color: rgba(255, 255, 255, 0.35); }}
+    to {{ background-color: #EAF1F8; }}
 }}
 </style>
 <div class="gate-header">
@@ -363,7 +336,7 @@ html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {{
             st.markdown(
                 f"""<style>
 html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {{
-    background: #346EAA !important;
+    background: #EAF1F8 !important;
 }}
 .shine-title-static {{
     width: fit-content;
@@ -371,19 +344,8 @@ html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {{
     font-weight: 800;
     line-height: 1.15;
     letter-spacing: -0.025em;
-    color: #FFFFFF !important;
+    color: #000000 !important;
     margin: 0 0 8px;
-}}
-.gate-subtitle {{
-    color: rgba(255, 255, 255, 0.88) !important;
-}}
-.gate-disclaimer {{
-    color: rgba(255, 255, 255, 0.82) !important;
-    border-top-color: rgba(255, 255, 255, 0.28) !important;
-}}
-.gate-panel,
-.st-key-{key_prefix}_cta_panel {{
-    border-color: rgba(255, 255, 255, 0.35) !important;
 }}
 </style>
 <div class="gate-header">
