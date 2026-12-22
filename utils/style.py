@@ -180,20 +180,32 @@ div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) a[data-testid="stPag
   color: var(--color-white) !important;
   font-weight: 600 !important;
 }
-div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) .stButton > button,
-div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) .stButton > button * {
+div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) .stButton > button {
   min-height: 32px !important;
   height: 32px !important;
-  padding: 0 12px !important;
+  padding: 0 14px !important;
   border-radius: 0px !important;
   background: transparent !important;
   color: var(--color-white) !important;
   border: 1px solid var(--color-sky) !important;
   font-size: 13px !important;
   font-weight: 600 !important;
+  white-space: nowrap !important;
 }
-div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) .st-key-nav_open_login button,
-div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) .st-key-nav_open_login button * {
+div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) .stButton > button * {
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  min-height: 0 !important;
+  height: auto !important;
+  line-height: 1 !important;
+  color: var(--color-white) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) .st-key-nav_open_login button {
   background: var(--color-blue) !important;
   border-color: var(--color-blue) !important;
   color: var(--color-white) !important;
