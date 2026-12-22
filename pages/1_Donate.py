@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 import uuid
 
 import streamlit as st
@@ -40,16 +39,17 @@ if get_current_user() is None:
         cta_heading="Sign in to donate",
         cta_body="You need an account to submit a donation and follow its status.",
         cta_note="Takes about two minutes.",
-        accept_text="Unopened, factory-sealed, in-date medicine in original packaging with a visible expiry date.",
-        reject_text="Opened, damaged or expired packs, and controlled or refrigerated medicines.",
+        checklist_heading="What you'll need",
+        checklist_items=[
+            "A sealed, unopened medicine in original packaging",
+            "A visible expiry date and batch number on the back",
+            "A clear front photo and back photo",
+        ],
+        accept_text="Unopened, factory-sealed, in-date medicine in original packaging",
+        reject_text="Opened, damaged or expired packs, and controlled or refrigerated medicines",
         show_disclaimer=True,
         stop=True,
         key_prefix="donate",
-        steps_style="timeline",
-        cta_image_path=str(Path(__file__).resolve().parent.parent / "assets" / "donate_pack.png"),
-        show_illustration=True,
-        open_layout=True,
-        return_page="pages/1_Donate.py",
     )
 
 user = require_role(("user", "driver"), "Donate a medicine")

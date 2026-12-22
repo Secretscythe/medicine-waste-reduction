@@ -78,10 +78,6 @@ with left_col:
 with right_col:
     st.markdown("<div style='height:1.5rem;'></div>", unsafe_allow_html=True)
 
-    login_notice = st.session_state.get("login_notice")
-    if login_notice:
-        st.info(login_notice)
-
     if not st.session_state["show_signup"]:
         # Segmented User login / Admin login toggle matching Mockup 2
         t1, t2 = st.columns(2, gap="small")
@@ -104,15 +100,11 @@ with right_col:
                 ok, msg = login_user(email, password, mode=st.session_state["login_mode"])
                 if ok:
                     st.success(msg)
-                    st.session_state.pop("login_notice", None)
-                    return_page = st.session_state.pop("post_login_page", None)
                     signed = get_current_user()
                     if signed and signed["role"] == "admin":
                         st.switch_page("pages/5_Admin.py")
                     elif signed and signed["role"] == "driver":
                         st.switch_page("pages/6_Driver.py")
-                    elif return_page:
-                        st.switch_page(return_page)
                     else:
                         st.switch_page("pages/1_Donate.py")
                 else:
@@ -150,9 +142,7 @@ with right_col:
                         create_user(name=name, email=email, password=pw, role="user")
                         login_user(email, pw, mode="user")
                         st.session_state["show_signup"] = False
-                        st.session_state.pop("login_notice", None)
-                        return_page = st.session_state.pop("post_login_page", None)
-                        st.switch_page(return_page or "pages/1_Donate.py")
+                        st.switch_page("pages/1_Donate.py")
                     except ValueError as exc:
                         st.error(str(exc))
 
