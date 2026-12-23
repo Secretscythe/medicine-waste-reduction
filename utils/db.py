@@ -9,11 +9,16 @@ from typing import Any
 
 import bcrypt
 import pandas as pd
+import streamlit as st
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = PROJECT_ROOT / "data"
 UPLOADS_DIR = DATA_DIR / "uploads"
 DB_PATH = DATA_DIR / "medloop_v2.db"
+
+MASTER_ADMIN_EMAIL = "arwin.racha@gmail.com"
+ADMIN_ROLES = ("admin", "master_admin")
+ALL_ROLES = ("user", "driver", "admin", "master_admin")
 
 
 def get_connection() -> sqlite3.Connection:
@@ -36,8 +41,72 @@ def verify_password(plain: str, hashed: str) -> bool:
         return False
 
 
+def _migrate_users_table_for_master_admin(conn: sqlite3.Connection) -> None:
+    """Upgrade existing users table CHECK constraint to allow master_admin."""
+    row = conn.execute(
+        "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'users'"
+    ).fetchone()
+    if not row or not row["sql"] or "master_admin" in row["sql"]:
+        return
+
+    conn.execute("PRAGMA foreign_keys = OFF;")
+    try:
+        with conn:
+            conn.execute(
+                """
+                CREATE TABLE users_new (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    name TEXT NOT NULL,
+                    email TEXT NOT NULL UNIQUE,
+                    password_hash TEXT NOT NULL,
+                    role TEXT NOT NULL CHECK (role IN ('user', 'driver', 'admin', 'master_admin'))
+                );
+                """
+            )
+            conn.execute(
+                "INSERT INTO users_new (id, name, email, password_hash, role) "
+                "SELECT id, name, email, password_hash, role FROM users"
+            )
+            conn.execute("DROP TABLE users")
+            conn.execute("ALTER TABLE users_new RENAME TO users")
+    finally:
+        conn.execute("PRAGMA foreign_keys = ON;")
+
+
+def _ensure_master_admin(conn: sqlite3.Connection) -> None:
+    """Create or sync the master_admin account using st.secrets['MASTER_ADMIN_PASSWORD']."""
+    try:
+        master_pw = st.secrets.get("MASTER_ADMIN_PASSWORD")
+    except Exception:
+        master_pw = None
+
+    if not master_pw or not str(master_pw).strip():
+        return
+
+    master_pw_str = str(master_pw)
+    existing = conn.execute(
+        "SELECT id, password_hash, role FROM users WHERE lower(email) = lower(?)",
+        (MASTER_ADMIN_EMAIL,),
+    ).fetchone()
+
+    with conn:
+        if existing is None:
+            conn.execute(
+                "INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, 'master_admin')",
+                ("Master Admin", MASTER_ADMIN_EMAIL, hash_password(master_pw_str)),
+            )
+        else:
+            if existing["role"] != "master_admin":
+                conn.execute("UPDATE users SET role = 'master_admin' WHERE id = ?", (existing["id"],))
+            if not verify_password(master_pw_str, existing["password_hash"]):
+                conn.execute(
+                    "UPDATE users SET password_hash = ? WHERE id = ?",
+                    (hash_password(master_pw_str), existing["id"]),
+                )
+
+
 def init_db() -> None:
-    """Initialize v2 schema (users, medicines, orders, reviews) and seed starter data."""
+    """Initialize v2 schema (users, medicines, orders, reviews, admin_requests) and seed starter data."""
     conn = get_connection()
     with conn:
         conn.executescript(
@@ -47,7 +116,7 @@ def init_db() -> None:
                 name TEXT NOT NULL,
                 email TEXT NOT NULL UNIQUE,
                 password_hash TEXT NOT NULL,
-                role TEXT NOT NULL CHECK (role IN ('user', 'driver', 'admin'))
+                role TEXT NOT NULL CHECK (role IN ('user', 'driver', 'admin', 'master_admin'))
             );
 
             CREATE TABLE IF NOT EXISTS medicines (
@@ -89,10 +158,27 @@ def init_db() -> None:
                 created_at TEXT NOT NULL,
                 FOREIGN KEY (reviewer_id) REFERENCES users(id) ON DELETE CASCADE
             );
+
+            CREATE TABLE IF NOT EXISTS admin_requests (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                applicant_name TEXT NOT NULL,
+                applicant_type TEXT NOT NULL CHECK (applicant_type IN ('Individual', 'Organization')),
+                contact_email TEXT NOT NULL,
+                reason TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'Pending' CHECK (status IN ('Pending', 'Approved', 'Denied')),
+                reviewed_by INTEGER,
+                created_at TEXT NOT NULL,
+                reviewed_at TEXT,
+                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+                FOREIGN KEY (reviewed_by) REFERENCES users(id) ON DELETE SET NULL
+            );
             """
         )
 
+    _migrate_users_table_for_master_admin(conn)
     _seed_if_empty(conn)
+    _ensure_master_admin(conn)
     conn.close()
 
 
@@ -177,11 +263,21 @@ def get_all_users_df() -> pd.DataFrame:
     return df
 
 
-def create_user(name: str, email: str, password: str, role: str = "user") -> int:
+def _require_actor_role(conn: sqlite3.Connection, actor_id: int, allowed_roles: tuple[str, ...]) -> None:
+    row = conn.execute("SELECT role FROM users WHERE id = ?", (actor_id,)).fetchone()
+    if row is None or row["role"] not in allowed_roles:
+        raise PermissionError("You do not have permission to perform this action.")
+
+
+def create_user(name: str, email: str, password: str, role: str = "user", actor_id: int | None = None) -> int:
     if role not in ("user", "driver", "admin"):
         raise ValueError("Invalid role.")
     conn = get_connection()
     try:
+        if role == "admin":
+            if actor_id is None:
+                raise PermissionError("Only master_admin can create admin accounts.")
+            _require_actor_role(conn, actor_id, ("master_admin",))
         with conn:
             cur = conn.execute(
                 "INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)",
@@ -194,13 +290,170 @@ def create_user(name: str, email: str, password: str, role: str = "user") -> int
         conn.close()
 
 
-def set_user_role(user_id: int, new_role: str) -> None:
+def set_user_role(user_id: int, new_role: str, actor_id: int) -> None:
     if new_role not in ("user", "driver", "admin"):
         raise ValueError("Invalid role.")
     conn = get_connection()
-    with conn:
-        conn.execute("UPDATE users SET role = ? WHERE id = ?", (new_role, user_id))
+    try:
+        if new_role == "admin":
+            _require_actor_role(conn, actor_id, ("master_admin",))
+        else:
+            _require_actor_role(conn, actor_id, ADMIN_ROLES)
+
+        target = conn.execute("SELECT role FROM users WHERE id = ?", (user_id,)).fetchone()
+        if target is None:
+            raise ValueError("User not found.")
+        if target["role"] == "master_admin":
+            raise PermissionError("Cannot modify the master_admin account role.")
+        if target["role"] == "admin":
+            _require_actor_role(conn, actor_id, ("master_admin",))
+
+        with conn:
+            conn.execute("UPDATE users SET role = ? WHERE id = ?", (new_role, user_id))
+    finally:
+        conn.close()
+
+
+# --- Admin Request Queries ---
+
+def create_admin_request(
+    user_id: int,
+    applicant_name: str,
+    applicant_type: str,
+    contact_email: str,
+    reason: str,
+) -> int:
+    if applicant_type not in ("Individual", "Organization"):
+        raise ValueError("Applicant type must be Individual or Organization.")
+    if not applicant_name.strip():
+        raise ValueError("Full name or organization name is required.")
+    if not contact_email.strip():
+        raise ValueError("Contact email is required.")
+    if not reason.strip():
+        raise ValueError("Reason for applying is required.")
+
+    now_str = datetime.now().isoformat(timespec="seconds")
+    conn = get_connection()
+    try:
+        user_row = conn.execute("SELECT role FROM users WHERE id = ?", (user_id,)).fetchone()
+        if user_row is None:
+            raise ValueError("Applicant account not found.")
+        if user_row["role"] in ADMIN_ROLES:
+            raise ValueError("This account already has admin access.")
+
+        pending = conn.execute(
+            "SELECT id FROM admin_requests WHERE user_id = ? AND status = 'Pending' LIMIT 1",
+            (user_id,),
+        ).fetchone()
+        if pending is not None:
+            raise ValueError("You already have a pending admin request.")
+
+        with conn:
+            cur = conn.execute(
+                """
+                INSERT INTO admin_requests
+                (user_id, applicant_name, applicant_type, contact_email, reason, status, created_at)
+                VALUES (?, ?, ?, ?, ?, 'Pending', ?)
+                """,
+                (
+                    user_id,
+                    applicant_name.strip(),
+                    applicant_type,
+                    contact_email.strip().lower(),
+                    reason.strip(),
+                    now_str,
+                ),
+            )
+            return int(cur.lastrowid)
+    finally:
+        conn.close()
+
+
+def get_latest_admin_request(user_id: int) -> dict[str, Any] | None:
+    conn = get_connection()
+    row = conn.execute(
+        "SELECT * FROM admin_requests WHERE user_id = ? ORDER BY id DESC LIMIT 1",
+        (user_id,),
+    ).fetchone()
     conn.close()
+    return dict(row) if row else None
+
+
+def get_admin_requests_df(status: str | None = None) -> pd.DataFrame:
+    conn = get_connection()
+    if status:
+        df = pd.read_sql_query(
+            """
+            SELECT ar.*, u.name AS account_name, u.email AS account_email, u.role AS current_role
+            FROM admin_requests ar
+            JOIN users u ON ar.user_id = u.id
+            WHERE ar.status = ?
+            ORDER BY ar.id ASC
+            """,
+            conn,
+            params=(status,),
+        )
+    else:
+        df = pd.read_sql_query(
+            """
+            SELECT ar.*, u.name AS account_name, u.email AS account_email, u.role AS current_role
+            FROM admin_requests ar
+            JOIN users u ON ar.user_id = u.id
+            ORDER BY ar.id DESC
+            """,
+            conn,
+        )
+    conn.close()
+    return df
+
+
+def review_admin_request(request_id: int, decision: str, actor_id: int) -> None:
+    if decision not in ("Approved", "Denied"):
+        raise ValueError("Decision must be Approved or Denied.")
+
+    now_str = datetime.now().isoformat(timespec="seconds")
+    conn = get_connection()
+    try:
+        _require_actor_role(conn, actor_id, ("master_admin",))
+        req = conn.execute("SELECT * FROM admin_requests WHERE id = ?", (request_id,)).fetchone()
+        if req is None:
+            raise ValueError("Admin request not found.")
+        if req["status"] != "Pending":
+            raise ValueError("This admin request has already been reviewed.")
+
+        with conn:
+            conn.execute(
+                "UPDATE admin_requests SET status = ?, reviewed_by = ?, reviewed_at = ? WHERE id = ?",
+                (decision, actor_id, now_str, request_id),
+            )
+            if decision == "Approved":
+                target = conn.execute("SELECT role FROM users WHERE id = ?", (req["user_id"],)).fetchone()
+                if target and target["role"] != "master_admin":
+                    conn.execute("UPDATE users SET role = 'admin' WHERE id = ?", (req["user_id"],))
+    finally:
+        conn.close()
+
+
+def appoint_admin_by_email(email: str, actor_id: int) -> dict[str, Any]:
+    conn = get_connection()
+    try:
+        _require_actor_role(conn, actor_id, ("master_admin",))
+        target = conn.execute(
+            "SELECT id, name, email, role FROM users WHERE lower(email) = lower(?)",
+            (email.strip(),),
+        ).fetchone()
+        if target is None:
+            raise ValueError(f"No user found with email '{email.strip()}'.")
+        if target["role"] == "master_admin":
+            raise ValueError("This account is already master_admin.")
+        if target["role"] == "admin":
+            raise ValueError("This user is already an admin.")
+
+        with conn:
+            conn.execute("UPDATE users SET role = 'admin' WHERE id = ?", (target["id"],))
+        return dict(target)
+    finally:
+        conn.close()
 
 
 def get_default_driver_id() -> int | None:
@@ -429,21 +682,24 @@ def record_review(
 
     now_str = datetime.now().isoformat(timespec="seconds")
     conn = get_connection()
-    with conn:
-        conn.execute(
-            """
-            INSERT INTO reviews (target_type, target_id, reviewer_id, decision, reason, created_at)
-            VALUES (?, ?, ?, ?, ?, ?)
-            """,
-            (target_type, target_id, reviewer_id, decision, reason.strip(), now_str),
-        )
-        if target_type == "Medicine":
-            new_status = "Approved" if decision == "Approved" else "Rejected"
-            conn.execute("UPDATE medicines SET status = ? WHERE id = ?", (new_status, target_id))
-        elif target_type == "Order":
-            new_status = "Admin approved" if decision == "Approved" else "Held"
-            conn.execute("UPDATE orders SET status = ? WHERE id = ?", (new_status, target_id))
-    conn.close()
+    try:
+        _require_actor_role(conn, reviewer_id, ADMIN_ROLES)
+        with conn:
+            conn.execute(
+                """
+                INSERT INTO reviews (target_type, target_id, reviewer_id, decision, reason, created_at)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (target_type, target_id, reviewer_id, decision, reason.strip(), now_str),
+            )
+            if target_type == "Medicine":
+                new_status = "Approved" if decision == "Approved" else "Rejected"
+                conn.execute("UPDATE medicines SET status = ? WHERE id = ?", (new_status, target_id))
+            elif target_type == "Order":
+                new_status = "Admin approved" if decision == "Approved" else "Held"
+                conn.execute("UPDATE orders SET status = ? WHERE id = ?", (new_status, target_id))
+    finally:
+        conn.close()
 
 
 # --- Dashboard Summary ---

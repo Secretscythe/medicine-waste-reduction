@@ -26,7 +26,7 @@ render_topbar(right_status="Admin: dashboard")
 if get_current_user() is None:
     render_admin_signed_out_gate()
 
-require_role(("admin",), "Dashboard")
+require_role(("admin", "master_admin"), "Dashboard")
 
 
 def _format_expiry(raw: str) -> str:

@@ -125,7 +125,7 @@ else:
                         unsafe_allow_html=True,
                     )
                 with head_right:
-                    if user is not None and user["role"] != "admin":
+                    if user is not None and user["role"] not in ("admin", "master_admin"):
                         buy_clicked = st.button("Buy medicine", key=f"buy_{med_id}", type="primary")
 
                 st.markdown(

@@ -6,14 +6,17 @@ from pathlib import Path
 
 import streamlit as st
 
-from utils.auth import get_current_user, render_admin_signed_out_gate, require_role
+from utils.auth import get_current_user, is_master_admin, render_admin_signed_out_gate, require_role
 from utils.db import (
+    appoint_admin_by_email,
     create_user,
+    get_admin_requests_df,
     get_all_users_df,
     get_pending_medicines_df,
     get_pending_order_reviews_df,
     init_db,
     record_review,
+    review_admin_request,
     set_user_role,
 )
 from utils.style import ICON_CAMERA_SVG, apply_v2_theme, render_disclaimer, render_topbar
@@ -26,7 +29,7 @@ render_topbar(right_status="Admin: review queue")
 if get_current_user() is None:
     render_admin_signed_out_gate()
 
-admin = require_role(("admin",), "Admin Review Queue")
+admin = require_role(("admin", "master_admin"), "Admin Review Queue")
 
 # Light-blue left queue panel styling matching Mockup 4
 st.markdown(
@@ -186,7 +189,79 @@ with right_col:
                     st.success(f"Approved {selected['title']}!")
                     st.rerun()
 
-# Staff & Driver role management (Section 4 & 5: Admin accounts created by staff; Admin marks Drivers)
+# Master Admin only: Admin Requests & Appoint Admin by Email
+if is_master_admin(admin):
+    st.markdown("---")
+    pending_reqs = get_admin_requests_df(status="Pending")
+    all_reqs = get_admin_requests_df()
+    st.subheader(f"Admin Access Requests ({len(pending_reqs)} pending)")
+
+    if pending_reqs.empty:
+        st.info("No pending admin access requests.")
+    else:
+        for _, req in pending_reqs.iterrows():
+            req_id = int(req["id"])
+            with st.container(border=True):
+                st.markdown(
+                    f"**{req['applicant_name']}** ({req['applicant_type']}) — "
+                    f"Contact: `{req['contact_email']}` · Account: `{req['account_email']}` · "
+                    f"Submitted: {str(req['created_at'])[:10]}"
+                )
+                st.markdown(f"Reason: {req['reason']}")
+                rb1, rb2, _ = st.columns([0.9, 0.9, 3.0], gap="small")
+                with rb1:
+                    if st.button("Approve", key=f"approve_req_{req_id}", type="primary", use_container_width=True):
+                        actor = get_current_user()
+                        if not is_master_admin(actor):
+                            st.error("Only master_admin can approve admin requests.")
+                        else:
+                            try:
+                                review_admin_request(req_id, "Approved", actor_id=actor["id"])
+                                st.success(f"Approved {req['applicant_name']} as admin.")
+                                st.rerun()
+                            except (ValueError, PermissionError) as exc:
+                                st.error(str(exc))
+                with rb2:
+                    if st.button("Deny", key=f"deny_req_{req_id}", type="secondary", use_container_width=True):
+                        actor = get_current_user()
+                        if not is_master_admin(actor):
+                            st.error("Only master_admin can deny admin requests.")
+                        else:
+                            try:
+                                review_admin_request(req_id, "Denied", actor_id=actor["id"])
+                                st.warning(f"Denied admin request for {req['applicant_name']}.")
+                                st.rerun()
+                            except (ValueError, PermissionError) as exc:
+                                st.error(str(exc))
+
+    with st.expander(f"All admin requests ({len(all_reqs)})"):
+        if all_reqs.empty:
+            st.caption("No admin requests yet.")
+        else:
+            st.dataframe(
+                all_reqs[["id", "applicant_name", "applicant_type", "contact_email", "status", "created_at"]],
+                use_container_width=True,
+                hide_index=True,
+            )
+
+    st.markdown("**Appoint Existing User as Admin**")
+    with st.form("appoint_admin_form", clear_on_submit=True):
+        appoint_email = st.text_input("Existing user's email", placeholder="user@example.com")
+        if st.form_submit_button("Appoint as Admin", type="primary"):
+            actor = get_current_user()
+            if not is_master_admin(actor):
+                st.error("Only master_admin can appoint admins.")
+            elif not appoint_email.strip():
+                st.error("Please enter an email address.")
+            else:
+                try:
+                    appointed = appoint_admin_by_email(appoint_email, actor_id=actor["id"])
+                    st.success(f"{appointed['name']} ({appointed['email']}) is now an admin.")
+                    st.rerun()
+                except (ValueError, PermissionError) as exc:
+                    st.error(str(exc))
+
+# Staff & Driver role management (Section 4 & 5: Admin accounts created by master_admin; Admin marks Drivers)
 st.markdown("---")
 with st.expander("Manage users, drivers & staff accounts"):
     users_df = get_all_users_df()
@@ -195,31 +270,42 @@ with st.expander("Manage users, drivers & staff accounts"):
     u1, u2 = st.columns(2, gap="large")
     with u1:
         st.markdown("**Assign User / Driver Role**")
-        non_admins = users_df[users_df["role"] != "admin"]
+        non_admins = users_df[~users_df["role"].isin(["admin", "master_admin"])]
         if not non_admins.empty:
             user_map = {f"{r['name']} ({r['email']}) — {r['role']}": int(r["id"]) for _, r in non_admins.iterrows()}
             chosen = st.selectbox("Select account", list(user_map.keys()))
             new_role = st.selectbox("New role", ["user", "driver"])
             if st.button("Update role", type="primary"):
-                set_user_role(user_map[chosen], new_role)
-                st.success("Role updated.")
-                st.rerun()
-
-    with u2:
-        st.markdown("**Create New Admin Account (Staff Only)**")
-        with st.form("create_admin_form", clear_on_submit=True):
-            a_name = st.text_input("Staff name")
-            a_email = st.text_input("Staff email")
-            a_pw = st.text_input("Initial password", type="password")
-            if st.form_submit_button("Create Admin Account", type="primary"):
-                if not a_name.strip() or not a_email.strip() or len(a_pw) < 6:
-                    st.error("Name, email, and a password of at least 6 characters are required.")
+                actor = get_current_user()
+                if actor is None or actor["role"] not in ("admin", "master_admin"):
+                    st.error("Admin access required.")
                 else:
                     try:
-                        create_user(a_name, a_email, a_pw, role="admin")
-                        st.success(f"Admin account created for {a_email}.")
+                        set_user_role(user_map[chosen], new_role, actor_id=actor["id"])
+                        st.success("Role updated.")
                         st.rerun()
-                    except ValueError as exc:
+                    except (ValueError, PermissionError) as exc:
                         st.error(str(exc))
+
+    with u2:
+        if is_master_admin(admin):
+            st.markdown("**Create New Admin Account (Master Admin Only)**")
+            with st.form("create_admin_form", clear_on_submit=True):
+                a_name = st.text_input("Staff name")
+                a_email = st.text_input("Staff email")
+                a_pw = st.text_input("Initial password", type="password")
+                if st.form_submit_button("Create Admin Account", type="primary"):
+                    actor = get_current_user()
+                    if not is_master_admin(actor):
+                        st.error("Only master_admin can create admin accounts.")
+                    elif not a_name.strip() or not a_email.strip() or len(a_pw) < 6:
+                        st.error("Name, email, and a password of at least 6 characters are required.")
+                    else:
+                        try:
+                            create_user(a_name, a_email, a_pw, role="admin", actor_id=actor["id"])
+                            st.success(f"Admin account created for {a_email}.")
+                            st.rerun()
+                        except (ValueError, PermissionError) as exc:
+                            st.error(str(exc))
 
 render_disclaimer()

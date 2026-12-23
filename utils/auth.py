@@ -7,11 +7,35 @@ import uuid
 
 import streamlit as st
 
-from utils.db import create_user, get_user_by_email, verify_password
+from utils.db import ADMIN_ROLES, create_user, get_user_by_email, verify_password
 
 
 def get_current_user() -> dict[str, Any] | None:
-    return st.session_state.get("auth_user")
+    user = st.session_state.get("auth_user")
+    if not user:
+        return None
+    # Refresh role from DB so newly approved/revoked roles take effect immediately
+    fresh = get_user_by_email(user["email"])
+    if fresh is None:
+        st.session_state.pop("auth_user", None)
+        return None
+    if fresh["role"] != user["role"] or fresh["name"] != user["name"]:
+        user = {
+            "id": fresh["id"],
+            "name": fresh["name"],
+            "email": fresh["email"],
+            "role": fresh["role"],
+        }
+        st.session_state["auth_user"] = user
+    return user
+
+
+def is_admin(user: dict[str, Any] | None) -> bool:
+    return user is not None and user.get("role") in ADMIN_ROLES
+
+
+def is_master_admin(user: dict[str, Any] | None) -> bool:
+    return user is not None and user.get("role") == "master_admin"
 
 
 def login_user(email: str, password: str, mode: str = "user") -> tuple[bool, str]:
@@ -20,9 +44,9 @@ def login_user(email: str, password: str, mode: str = "user") -> tuple[bool, str
     if not user or not verify_password(password, user["password_hash"]):
         return False, "Invalid email or password."
 
-    if mode == "admin" and user["role"] != "admin":
+    if mode == "admin" and user["role"] not in ADMIN_ROLES:
         return False, "This account does not have Admin access. Switch to User login."
-    if mode == "user" and user["role"] == "admin":
+    if mode == "user" and user["role"] in ADMIN_ROLES:
         return False, "Admin accounts must sign in using the Admin login toggle."
 
     st.session_state["auth_user"] = {

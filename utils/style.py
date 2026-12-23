@@ -657,8 +657,8 @@ def render_topbar(right_status: str | None = None) -> None:
                 st.switch_page("pages/0_Login.py")
     else:
         role = user["role"]
-        if role == "admin":
-            cols = st.columns([3.2, 0.9, 1.0, 0.85, 1.3, 0.68], gap="small")
+        if role in ("admin", "master_admin"):
+            cols = st.columns([3.1, 0.9, 1.0, 0.95, 1.3, 0.68], gap="small")
             with cols[0]:
                 st.markdown(_brand_html(), unsafe_allow_html=True)
             with cols[1]:
@@ -666,11 +666,12 @@ def render_topbar(right_status: str | None = None) -> None:
             with cols[2]:
                 st.page_link("pages/5_Admin.py", label="Review queue")
             with cols[3]:
-                st.page_link("pages/4_Dashboard.py", label="Dashboard")
+                st.page_link("pages/4_Dashboard.py", label="Dashboard", icon=":material/dashboard:")
             with cols[4]:
+                default_badge = "Master Admin" if role == "master_admin" else "Admin: review queue"
                 st.markdown(
                     f'<div style="display:flex; justify-content:flex-end;">'
-                    f'<span class="mwr-role-pill">{right_status or "Admin: review queue"}</span></div>',
+                    f'<span class="mwr-role-pill">{right_status or default_badge}</span></div>',
                     unsafe_allow_html=True,
                 )
             with cols[5]:

@@ -218,7 +218,7 @@ user = get_current_user()
 if user is not None:
     st.markdown(f"### You are signed in as **{user['name']}** (`{user['role']}`)")
     c1, c2, c3 = st.columns([1.2, 1.2, 3])
-    if user["role"] == "admin":
+    if user["role"] in ("admin", "master_admin"):
         c1.page_link("pages/5_Admin.py", label="Open Admin Review Queue →")
     elif user["role"] == "driver":
         c1.page_link("pages/6_Driver.py", label="Open Driver Pickup Check →")
@@ -275,7 +275,7 @@ with right_col:
                     if ok:
                         st.success(msg)
                         signed = get_current_user()
-                        if signed and signed["role"] == "admin":
+                        if signed and signed["role"] in ("admin", "master_admin"):
                             st.switch_page("pages/5_Admin.py")
                         elif signed and signed["role"] == "driver":
                             st.switch_page("pages/6_Driver.py")

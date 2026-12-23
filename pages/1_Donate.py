@@ -6,8 +6,14 @@ import uuid
 
 import streamlit as st
 
-from utils.auth import get_current_user, render_signed_out_gate, require_role
-from utils.db import UPLOADS_DIR, create_medicine, init_db
+from utils.auth import get_current_user, is_admin, open_login_popup, render_signed_out_gate, require_role
+from utils.db import (
+    UPLOADS_DIR,
+    create_admin_request,
+    create_medicine,
+    get_latest_admin_request,
+    init_db,
+)
 from utils.style import (
     ICON_CAMERA_SVG,
     ICON_CHECK_SVG,
@@ -25,6 +31,126 @@ st.set_page_config(
 init_db()
 apply_v2_theme()
 render_topbar(right_status="Signed in as User")
+
+def _render_admin_request_section() -> None:
+    """Render the 'Want to become an [Admin]' trigger and request form at the bottom of Donate."""
+    st.markdown(
+        """<style>
+.admin-req-divider {
+  margin: 32px 0 20px;
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+}
+div[data-testid="stHorizontalBlock"]:has(.admin-req-heading-text) {
+  align-items: center !important;
+  gap: 8px !important;
+  width: fit-content !important;
+}
+.admin-req-heading-text {
+  font-size: 20px !important;
+  font-weight: 600 !important;
+  color: #000000 !important;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+.st-key-admin_req_trigger button {
+  background: #346EAA !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 6px !important;
+  min-height: 34px !important;
+  height: 34px !important;
+  width: auto !important;
+  padding: 0 14px !important;
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
+.st-key-admin_req_trigger button * {
+  color: #FFFFFF !important;
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  margin: 0 !important;
+}
+.st-key-admin_req_trigger button:hover {
+  background: #000000 !important;
+}
+.st-key-admin_req_card {
+  background: #FFFFFF !important;
+  border: 1px solid #D5D7DD !important;
+  border-radius: 8px !important;
+  padding: 24px !important;
+  margin-top: 12px !important;
+}
+</style>
+<div class="admin-req-divider"></div>""",
+        unsafe_allow_html=True,
+    )
+
+    h_text, h_btn = st.columns([2.2, 0.8], gap="small")
+    with h_text:
+        st.markdown('<span class="admin-req-heading-text">Want to become an</span>', unsafe_allow_html=True)
+    with h_btn:
+        clicked_admin_box = st.button("Admin", key="admin_req_trigger", type="primary")
+
+    current_user = get_current_user()
+    if clicked_admin_box:
+        if current_user is None:
+            open_login_popup()
+        else:
+            st.session_state["show_admin_request_form"] = not st.session_state.get("show_admin_request_form", False)
+
+    if current_user is not None:
+        latest_req = get_latest_admin_request(current_user["id"])
+        if latest_req is not None:
+            st.markdown(
+                f'<p style="margin:8px 0 0; font-size:14px; color:#4A5560;">'
+                f'Admin request status: <strong style="color:#000000;">{latest_req["status"]}</strong></p>',
+                unsafe_allow_html=True,
+            )
+
+        if st.session_state.get("show_admin_request_form", False):
+            with st.container(key="admin_req_card"):
+                if is_admin(current_user):
+                    st.info("You already have admin access.")
+                elif latest_req is not None and latest_req["status"] == "Pending":
+                    st.info("Status: Pending — You already have a pending admin request.")
+                else:
+                    with st.form("admin_request_form", clear_on_submit=True):
+                        applicant_name = st.text_input(
+                            "Full name or organization name",
+                            value=current_user["name"],
+                            placeholder="e.g., Jordan Lee or Community Care Clinic",
+                        )
+                        applicant_type = st.selectbox("Applicant type", ["Individual", "Organization"])
+                        contact_email = st.text_input(
+                            "Contact email",
+                            value=current_user["email"],
+                            placeholder="you@example.com",
+                        )
+                        reason = st.text_area(
+                            "Reason for applying",
+                            placeholder="Share your background and why you want to review donated medicine packs.",
+                        )
+                        if st.form_submit_button("Submit admin request", type="primary", use_container_width=True):
+                            fresh_user = get_current_user()
+                            if fresh_user is None:
+                                open_login_popup()
+                            else:
+                                try:
+                                    create_admin_request(
+                                        user_id=fresh_user["id"],
+                                        applicant_name=applicant_name,
+                                        applicant_type=applicant_type,
+                                        contact_email=contact_email,
+                                        reason=reason,
+                                    )
+                                    st.success("Admin request submitted. Status: Pending.")
+                                    st.rerun()
+                                except ValueError as exc:
+                                    st.error(str(exc))
+
 
 if get_current_user() is None:
     render_signed_out_gate(
@@ -47,11 +173,20 @@ if get_current_user() is None:
         ],
         accept_text="Unopened, factory-sealed, in-date medicine in original packaging",
         reject_text="Opened, damaged or expired packs, and controlled or refrigerated medicines",
-        show_disclaimer=True,
-        stop=True,
+        show_disclaimer=False,
+        stop=False,
         key_prefix="donate",
         shine_title=True,
     )
+    _render_admin_request_section()
+    st.markdown(
+        '<div class="gate-disclaimer">'
+        'Medicine Waste Reduction does not provide medical advice or guarantee that a medicine '
+        'suits any person. Every pack is reviewed by an admin before listing and again at pickup.'
+        '</div>',
+        unsafe_allow_html=True,
+    )
+    st.stop()
 
 user = require_role(("user", "driver"), "Donate a medicine")
 
@@ -263,4 +398,5 @@ if submit_clicked:
             "Track its approval status in My Orders."
         )
 
+_render_admin_request_section()
 render_disclaimer()
