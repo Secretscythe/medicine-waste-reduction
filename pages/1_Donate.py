@@ -41,9 +41,18 @@ def _render_admin_request_section() -> None:
   border-top: 1px solid rgba(0, 0, 0, 0.12);
 }
 div[data-testid="stHorizontalBlock"]:has(.admin-req-heading-text) {
+  display: flex !important;
   align-items: center !important;
+  justify-content: flex-start !important;
   gap: 8px !important;
-  width: fit-content !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.admin-req-heading-text) > div[data-testid="stColumn"] {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: auto !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.admin-req-heading-text) [data-testid="stMarkdownContainer"] {
+  margin: 0 !important;
 }
 .admin-req-heading-text {
   font-size: 20px !important;
@@ -52,14 +61,18 @@ div[data-testid="stHorizontalBlock"]:has(.admin-req-heading-text) {
   white-space: nowrap;
   line-height: 1.3;
 }
-.st-key-admin_req_trigger button {
+.st-key-admin_req_trigger button,
+.st-key-admin_req_trigger button[data-testid="stBaseButton-primary"],
+.st-key-admin_req_trigger button[data-testid="baseButton-primary"],
+.st-key-admin_req_trigger .stButton > button[kind="primary"] {
   background: #346EAA !important;
   color: #FFFFFF !important;
   border: none !important;
-  border-radius: 6px !important;
+  border-radius: 10px !important;
   min-height: 34px !important;
   height: 34px !important;
   width: auto !important;
+  min-width: max-content !important;
   padding: 0 14px !important;
   font-size: 18px !important;
   font-weight: 600 !important;
@@ -72,6 +85,8 @@ div[data-testid="stHorizontalBlock"]:has(.admin-req-heading-text) {
   font-weight: 600 !important;
   line-height: 1 !important;
   margin: 0 !important;
+  padding: 0 !important;
+  white-space: nowrap !important;
 }
 .st-key-admin_req_trigger button:hover {
   background: #000000 !important;
