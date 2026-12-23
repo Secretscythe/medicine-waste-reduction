@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import streamlit as st
@@ -54,6 +55,7 @@ for _, m in pending_meds.iterrows():
             "meta": f"Donor: {m['donor_name']} · Qty: {m['quantity']} · Expiry: {m['expiry_date']} · City: {m['city_area']}",
             "front_photo": m["front_photo"],
             "back_photo": m["back_photo"],
+            "extra_photos": json.loads(m["extra_photos"]) if "extra_photos" in m.index and m["extra_photos"] else [],
             "listing_front": None,
             "listing_back": None,
         }
@@ -137,6 +139,15 @@ with right_col:
                     f'<span>Back photo</span></div>',
                     unsafe_allow_html=True,
                 )
+
+        if selected.get("extra_photos"):
+            valid_extra = [p for p in selected["extra_photos"] if Path(str(p)).exists()]
+            if valid_extra:
+                st.markdown("**Extra photos**")
+                ecols = st.columns(min(len(valid_extra), 3), gap="small")
+                for idx_ex, ex_p in enumerate(valid_extra):
+                    with ecols[idx_ex % len(ecols)]:
+                        st.image(str(ex_p), caption=f"Extra photo {idx_ex + 1}", use_container_width=True)
 
         if selected["target_type"] == "Order" and (selected["listing_front"] or selected["listing_back"]):
             with st.expander("Compare with original approved listing photos"):

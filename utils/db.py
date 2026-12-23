@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sqlite3
 from datetime import datetime
+import json
 from pathlib import Path
 from typing import Any
 
@@ -177,9 +178,17 @@ def init_db() -> None:
         )
 
     _migrate_users_table_for_master_admin(conn)
+    _migrate_medicines_extra_photos(conn)
     _seed_if_empty(conn)
     _ensure_master_admin(conn)
     conn.close()
+
+
+def _migrate_medicines_extra_photos(conn: sqlite3.Connection) -> None:
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(medicines)").fetchall()}
+    if "extra_photos" not in cols:
+        with conn:
+            conn.execute("ALTER TABLE medicines ADD COLUMN extra_photos TEXT")
 
 
 def _seed_if_empty(conn: sqlite3.Connection) -> None:
@@ -474,16 +483,18 @@ def create_medicine(
     city_area: str,
     front_photo: str,
     back_photo: str,
+    extra_photos: list[str] | None = None,
 ) -> int:
     now_str = datetime.now().isoformat(timespec="seconds")
+    extra_json = json.dumps(extra_photos) if extra_photos else None
     conn = get_connection()
     with conn:
         cur = conn.execute(
             """
             INSERT INTO medicines
             (donor_id, medicine_name, strength, quantity, expiry_date, city_area,
-             front_photo, back_photo, status, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Pending review', ?)
+             front_photo, back_photo, extra_photos, status, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending review', ?)
             """,
             (
                 donor_id,
@@ -494,6 +505,7 @@ def create_medicine(
                 city_area.strip(),
                 front_photo,
                 back_photo,
+                extra_json,
                 now_str,
             ),
         )

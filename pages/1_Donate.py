@@ -382,6 +382,59 @@ with right_col:
             helper="Show the expiry date and batch number",
         )
 
+        st.markdown('<div style="height:16px;"></div>', unsafe_allow_html=True)
+        if "page_don_extra_rev" not in st.session_state:
+            st.session_state["page_don_extra_rev"] = 0
+        if "page_don_show_extra" not in st.session_state:
+            st.session_state["page_don_show_extra"] = False
+
+        extra_cached: list[dict] = st.session_state.get("page_don_extra_cached", [])
+        btn_label = (
+            f"Hide extra photos ({len(extra_cached)} attached)"
+            if st.session_state["page_don_show_extra"]
+            else (f"+ Add extra photos ({len(extra_cached)} attached)" if extra_cached else "+ Add extra photos")
+        )
+        if st.button(btn_label, key="page_don_toggle_extra", type="secondary", use_container_width=True):
+            st.session_state["page_don_show_extra"] = not st.session_state["page_don_show_extra"]
+            st.rerun()
+
+        if st.session_state["page_don_show_extra"]:
+            st.markdown(
+                f'<div class="upload-slot-header" style="margin-top:12px;">'
+                f'<span class="upload-slot-icon">{ICON_CAMERA_SVG}</span>'
+                f'<div><div class="upload-slot-title">Extra photos (optional)</div>'
+                f'<div class="upload-slot-helper">Side seal, batch label, or close-ups · PNG, JPG, WEBP</div></div>'
+                f'</div>',
+                unsafe_allow_html=True,
+            )
+            extra_uploads = st.file_uploader(
+                "Extra photos",
+                type=["png", "jpg", "jpeg", "webp"],
+                accept_multiple_files=True,
+                key=f"page_don_extra_files_{st.session_state['page_don_extra_rev']}",
+                label_visibility="collapsed",
+            )
+            if extra_uploads:
+                st.session_state["page_don_extra_cached"] = [
+                    {"name": f.name, "bytes": f.getvalue()} for f in extra_uploads
+                ]
+                extra_cached = st.session_state["page_don_extra_cached"]
+
+            if extra_cached:
+                st.markdown(
+                    f'<div class="upload-preview-badge">{ICON_CHECK_SVG}'
+                    f'<span>{len(extra_cached)} extra photo(s) attached</span></div>',
+                    unsafe_allow_html=True,
+                )
+                prev_cols = st.columns(min(len(extra_cached), 3), gap="small")
+                for i, item in enumerate(extra_cached):
+                    with prev_cols[i % len(prev_cols)]:
+                        st.image(item["bytes"], caption=item["name"], use_container_width=True)
+                if st.button("Clear extra photos", key="page_don_clear_extra", type="secondary"):
+                    st.session_state.pop("page_don_extra_cached", None)
+                    st.session_state["page_don_extra_rev"] += 1
+                    st.rerun()
+
 if submit_clicked:
     errors = []
     if not medicine_name.strip():
@@ -409,6 +462,13 @@ if submit_clicked:
         f_path.write_bytes(front_photo["bytes"])
         b_path.write_bytes(back_photo["bytes"])
 
+        extra_paths: list[str] = []
+        for ex in st.session_state.get("page_don_extra_cached", []):
+            ex_ext = ex["name"].split(".")[-1].lower()
+            ex_path = UPLOADS_DIR / f"don_extra_{uuid.uuid4().hex[:10]}.{ex_ext}"
+            ex_path.write_bytes(ex["bytes"])
+            extra_paths.append(str(ex_path))
+
         med_id = create_medicine(
             donor_id=user["id"],
             medicine_name=medicine_name,
@@ -418,10 +478,14 @@ if submit_clicked:
             city_area=city_area,
             front_photo=str(f_path),
             back_photo=str(b_path),
+            extra_photos=extra_paths or None,
         )
         for slot in ("page_don_front", "page_don_back"):
             st.session_state.pop(f"{slot}_cached", None)
             st.session_state[f"{slot}_rev"] = st.session_state.get(f"{slot}_rev", 0) + 1
+        st.session_state.pop("page_don_extra_cached", None)
+        st.session_state["page_don_extra_rev"] = st.session_state.get("page_don_extra_rev", 0) + 1
+        st.session_state["page_don_show_extra"] = False
         st.success(
             f"Submitted #{med_id}: **{medicine_name} {strength}** is now **Pending review**. "
             "Track its approval status in My Orders."
