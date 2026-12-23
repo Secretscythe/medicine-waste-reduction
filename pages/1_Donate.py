@@ -50,16 +50,30 @@ div[data-testid="stHorizontalBlock"]:has(.admin-req-heading-text) > div[data-tes
   flex: 0 0 auto !important;
   width: auto !important;
   min-width: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-self: center !important;
 }
+div[data-testid="stHorizontalBlock"]:has(.admin-req-heading-text) [data-testid="stVerticalBlock"],
+div[data-testid="stHorizontalBlock"]:has(.admin-req-heading-text) [data-testid="stElementContainer"],
+div[data-testid="stHorizontalBlock"]:has(.admin-req-heading-text) [data-testid="stMarkdown"],
 div[data-testid="stHorizontalBlock"]:has(.admin-req-heading-text) [data-testid="stMarkdownContainer"] {
   margin: 0 !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  display: flex !important;
+  align-items: center !important;
 }
 .admin-req-heading-text {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
   font-size: 20px !important;
   font-weight: 600 !important;
   color: #000000 !important;
   white-space: nowrap;
-  line-height: 1.3;
+  line-height: 1;
 }
 .st-key-admin_req_trigger button,
 .st-key-admin_req_trigger button[data-testid="stBaseButton-primary"],
@@ -103,7 +117,7 @@ div[data-testid="stHorizontalBlock"]:has(.admin-req-heading-text) [data-testid="
         unsafe_allow_html=True,
     )
 
-    h_text, h_btn = st.columns([2.2, 0.8], gap="small")
+    h_text, h_btn = st.columns([2.2, 0.8], gap="small", vertical_alignment="center")
     with h_text:
         st.markdown('<span class="admin-req-heading-text">Want to become an</span>', unsafe_allow_html=True)
     with h_btn:
