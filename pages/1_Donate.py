@@ -5,6 +5,7 @@ from __future__ import annotations
 import uuid
 
 import streamlit as st
+import streamlit.components.v1 as components
 
 from utils.auth import get_current_user, is_admin, open_login_popup, render_signed_out_gate, require_role
 from utils.db import (
@@ -181,6 +182,148 @@ div[data-testid="stHorizontalBlock"]:has(.admin-req-heading-text) [data-testid="
                                     st.error(str(exc))
 
 
+def _attach_steps_scroll_resistance() -> None:
+    """Apply smooth wheel-only scroll resistance while 'How donating works' is near viewport center."""
+    components.html(
+        """
+        <script>
+        (function () {
+          // Adjustable resistance settings:
+          const RESISTANCE_STRENGTH = 0.6; // 0 = normal speed, 0.6 = 40% speed at center
+          const RESISTANCE_DISTANCE = 200; // px from viewport vertical center
+
+          let parentWin, parentDoc;
+          try {
+            parentWin = window.parent;
+            parentDoc = parentWin.document;
+          } catch (e) {
+            return;
+          }
+
+          if (typeof parentWin.__donateScrollResistanceCleanup === "function") {
+            parentWin.__donateScrollResistanceCleanup();
+            parentWin.__donateScrollResistanceCleanup = null;
+          }
+
+          if (
+            parentWin.matchMedia &&
+            parentWin.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ) {
+            return;
+          }
+
+          function findStepsSection() {
+            const steps = parentDoc.querySelector(".gate-steps");
+            return steps ? steps.closest(".gate-panel") || steps : null;
+          }
+
+          function findScrollContainer() {
+            const candidates = [
+              parentDoc.querySelector('[data-testid="stMain"]'),
+              parentDoc.querySelector('[data-testid="stAppViewContainer"]'),
+              parentDoc.scrollingElement,
+              parentDoc.documentElement,
+              parentDoc.body,
+            ];
+            for (const el of candidates) {
+              if (!el) continue;
+              const cs = parentWin.getComputedStyle(el);
+              const overflowY = cs.overflowY;
+              const scrollable =
+                el.scrollHeight > el.clientHeight + 2 &&
+                (overflowY === "auto" ||
+                  overflowY === "scroll" ||
+                  el === parentDoc.scrollingElement ||
+                  el === parentDoc.documentElement);
+              if (scrollable) return el;
+            }
+            return parentDoc.scrollingElement || parentDoc.documentElement;
+          }
+
+          let active = true;
+
+          function cleanup() {
+            if (!active) return;
+            active = false;
+            parentWin.removeEventListener("wheel", onWheel, { capture: true });
+            parentWin.__donateScrollResistanceCleanup = null;
+            parentWin.__donateScrollResistanceActive = false;
+          }
+
+          function onWheel(e) {
+            if (!active || e.ctrlKey) return;
+
+            const section = findStepsSection();
+            if (!section || !parentDoc.contains(section)) {
+              cleanup();
+              return;
+            }
+
+            if (Math.abs(e.deltaY) < 0.01) return;
+
+            const scroller = findScrollContainer();
+            if (!scroller) return;
+
+            const isRoot =
+              scroller === parentDoc.scrollingElement ||
+              scroller === parentDoc.documentElement ||
+              scroller === parentDoc.body;
+
+            const scrollerRect = isRoot
+              ? { top: 0, height: parentWin.innerHeight }
+              : scroller.getBoundingClientRect();
+
+            const viewportCenter = scrollerRect.top + scrollerRect.height / 2;
+            const secRect = section.getBoundingClientRect();
+            const secCenter = secRect.top + secRect.height / 2;
+            const dist = Math.abs(secCenter - viewportCenter);
+
+            if (dist >= RESISTANCE_DISTANCE) {
+              return; // Outside resistance zone: scroll completely normally
+            }
+
+            // Convert deltaY to pixels across mouse wheel (lines/pages) and trackpad (pixels)
+            let deltaPx = e.deltaY;
+            if (e.deltaMode === 1) {
+              deltaPx *= 16;
+            } else if (e.deltaMode === 2) {
+              deltaPx *= scrollerRect.height;
+            }
+
+            // Never trap user at scroll boundaries
+            const maxScroll = scroller.scrollHeight - scroller.clientHeight;
+            const curScroll = isRoot ? parentWin.scrollY : scroller.scrollTop;
+            if ((deltaPx < 0 && curScroll <= 0) || (deltaPx > 0 && curScroll >= maxScroll - 1)) {
+              return;
+            }
+
+            // Smoothstep easing: 1.0 at edge of zone -> (1 - RESISTANCE_STRENGTH) at center
+            const u = 1 - dist / RESISTANCE_DISTANCE;
+            const ease = u * u * (3 - 2 * u);
+            const speed = 1 - RESISTANCE_STRENGTH * ease;
+
+            e.preventDefault();
+            if (isRoot) {
+              parentWin.scrollBy({ top: deltaPx * speed, left: e.deltaX, behavior: "auto" });
+            } else {
+              scroller.scrollTop += deltaPx * speed;
+              if (e.deltaX) scroller.scrollLeft += e.deltaX;
+            }
+          }
+
+          parentWin.addEventListener("wheel", onWheel, { passive: false, capture: true });
+          parentWin.__donateScrollResistanceCleanup = cleanup;
+          parentWin.__donateScrollResistanceActive = true;
+          window.addEventListener("unload", cleanup);
+          window.addEventListener("pagehide", cleanup);
+        })();
+        </script>
+        """,
+        height=0,
+        scrolling=False,
+    )
+
+
 if get_current_user() is None:
     render_signed_out_gate(
         page_title="Donate a medicine",
@@ -208,6 +351,7 @@ if get_current_user() is None:
         shine_title=True,
     )
     _render_admin_request_section()
+    _attach_steps_scroll_resistance()
     st.markdown(
         '<div class="gate-disclaimer">'
         'Medicine Waste Reduction does not provide medical advice or guarantee that a medicine '
