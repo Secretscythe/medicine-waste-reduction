@@ -105,54 +105,17 @@ p, li {
   margin-right: auto !important;
   box-sizing: border-box !important;
 }
-/* Site logo header bar at top left of every page */
-[data-testid="stElementContainer"]:has(.mwr-site-header),
-[data-testid="stMarkdown"]:has(.mwr-site-header),
-[data-testid="stMarkdownContainer"]:has(.mwr-site-header) {
-  margin: 0 !important;
-  padding: 0 !important;
-}
-.mwr-site-header {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  background: var(--color-white) !important;
-  padding: 14px 64px !important;
-  width: 100vw !important;
-  max-width: 100vw !important;
-  margin-left: calc(50% - 50vw) !important;
-  margin-right: calc(50% - 50vw) !important;
-  box-sizing: border-box !important;
-  position: relative;
-  z-index: 1000;
-}
-.mwr-site-header-logo {
-  height: 56px !important;
-  width: 56px !important;
+/* Pure Black (#000000) full-bleed top navigation bar */
+.mwr-topbar-logo {
+  height: 34px;
+  width: 34px;
+  background: #FFFFFF;
+  border-radius: 999px;
+  padding: 3px;
+  box-sizing: border-box;
   flex-shrink: 0;
   display: block;
 }
-.mwr-site-header-text {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-width: 0;
-}
-.mwr-site-header-title {
-  font-size: 20px !important;
-  font-weight: 700 !important;
-  color: #000000 !important;
-  line-height: 1.2 !important;
-  margin: 0 !important;
-}
-.mwr-site-header-sub {
-  font-size: 14px !important;
-  font-weight: 500 !important;
-  color: #346EAA !important;
-  line-height: 1.3 !important;
-  margin: 2px 0 0 !important;
-}
-/* Pure Black (#000000) full-bleed top navigation bar */
 div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) {
   background: var(--color-black) !important;
   padding: 18px 64px 24px !important;
@@ -672,10 +635,6 @@ button[data-testid="baseButton-secondary"]:hover *,
   div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) {
     padding: 14px 20px 18px !important;
   }
-  .mwr-site-header {
-    padding: 12px 16px !important;
-    gap: 12px;
-  }
   .formulary-hero { margin: 36px auto 36px; }
   .step-flow { flex-direction: column; align-items: flex-start; gap: 10px; }
   .step-sep { display: none; }
@@ -690,23 +649,10 @@ def _logo_data_uri() -> str:
     return f"data:image/svg+xml;base64,{b64}"
 
 
-def render_site_header() -> None:
-    """Render the shared top-left site logo and title header on every page."""
-    st.markdown(
-        f'<div class="mwr-site-header">'
-        f'<img class="mwr-site-header-logo" src="{_logo_data_uri()}" alt="Medicine Waste Reduction logo" />'
-        f'<div class="mwr-site-header-text">'
-        f'<div class="mwr-site-header-title">Medicine Waste Reduction</div>'
-        f'<div class="mwr-site-header-sub">&amp; Donation Platform</div>'
-        f'</div>'
-        f'</div>',
-        unsafe_allow_html=True,
-    )
-
-
 def _brand_html() -> str:
     return (
         '<div class="mwr-topbar-brand">'
+        f'<img class="mwr-topbar-logo" src="{_logo_data_uri()}" alt="Medicine Waste Reduction logo" />'
         '<span>Medicine Waste Reduction</span>'
         '<span class="mwr-brand-sub">MedLoop</span>'
         '</div>'
@@ -714,8 +660,7 @@ def _brand_html() -> str:
 
 
 def render_topbar(right_status: str | None = None) -> None:
-    """Render the shared site header and the Pure Black (#000000) top navigation bar."""
-    render_site_header()
+    """Render the Pure Black (#000000) top navigation bar with #346EAA & #96B5D8 accents."""
     user = get_current_user()
 
     if user is None:
