@@ -24,7 +24,7 @@ from utils.style import (
 
 st.set_page_config(
     page_title="Donate a Medicine | Medicine Waste Reduction",
-    page_icon="📦",
+    page_icon="assets/logo_mark.png",
     layout="wide",
     initial_sidebar_state="collapsed",
 )

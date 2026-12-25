@@ -2,14 +2,9 @@
 
 from __future__ import annotations
 
-import base64
-from pathlib import Path
-
 import streamlit as st
 
 from utils.auth import get_current_user, logout_user, open_login_popup
-
-_LOGO_SVG_PATH = Path(__file__).resolve().parent.parent / "assets" / "logo_mark.svg"
 
 ICON_CAMERA_SVG = (
     '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
@@ -106,16 +101,6 @@ p, li {
   box-sizing: border-box !important;
 }
 /* Pure Black (#000000) full-bleed top navigation bar */
-.mwr-topbar-logo {
-  height: 34px;
-  width: 34px;
-  background: #FFFFFF;
-  border-radius: 999px;
-  padding: 3px;
-  box-sizing: border-box;
-  flex-shrink: 0;
-  display: block;
-}
 div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) {
   background: var(--color-black) !important;
   padding: 18px 64px 24px !important;
@@ -643,16 +628,9 @@ button[data-testid="baseButton-secondary"]:hover *,
     st.markdown(css, unsafe_allow_html=True)
 
 
-def _logo_data_uri() -> str:
-    svg_bytes = _LOGO_SVG_PATH.read_bytes()
-    b64 = base64.b64encode(svg_bytes).decode("ascii")
-    return f"data:image/svg+xml;base64,{b64}"
-
-
 def _brand_html() -> str:
     return (
         '<div class="mwr-topbar-brand">'
-        f'<img class="mwr-topbar-logo" src="{_logo_data_uri()}" alt="Medicine Waste Reduction logo" />'
         '<span>Medicine Waste Reduction</span>'
         '<span class="mwr-brand-sub">MedLoop</span>'
         '</div>'

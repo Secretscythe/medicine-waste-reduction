@@ -10,7 +10,7 @@ from utils.style import apply_v2_theme, render_topbar
 
 st.set_page_config(
     page_title="Log in | Medicine Waste Reduction",
-    page_icon="🔐",
+    page_icon="assets/logo_mark.png",
     layout="wide",
     initial_sidebar_state="collapsed",
 )

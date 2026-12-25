@@ -17,7 +17,7 @@ from utils.db import (
 )
 from utils.style import ICON_CAMERA_SVG, ICON_INFO_SVG, apply_v2_theme, render_disclaimer, render_topbar
 
-st.set_page_config(page_title="Driver Pickup Check | Medicine Waste Reduction", page_icon="🚚", layout="wide")
+st.set_page_config(page_title="Driver Pickup Check | Medicine Waste Reduction", page_icon="assets/logo_mark.png", layout="wide")
 init_db()
 apply_v2_theme()
 render_topbar(right_status="Signed in as Driver")

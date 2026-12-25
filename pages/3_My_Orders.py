@@ -8,7 +8,7 @@ from utils.auth import get_current_user, render_signed_out_gate, require_role
 from utils.db import get_user_donations_df, get_user_orders_df, init_db
 from utils.style import apply_v2_theme, render_disclaimer, render_topbar, status_pill
 
-st.set_page_config(page_title="My Orders & Donations | Medicine Waste Reduction", page_icon="📋", layout="wide")
+st.set_page_config(page_title="My Orders & Donations | Medicine Waste Reduction", page_icon="assets/logo_mark.png", layout="wide")
 init_db()
 apply_v2_theme()
 render_topbar()
