@@ -409,12 +409,26 @@ div[data-testid="stHorizontalBlock"]:has(.donate-out-title) > div[data-testid="s
   width: fit-content !important;
 }
 .donate-out-title {
-  font-size: 28px !important;
-  font-weight: 600 !important;
-  line-height: 1.2 !important;
-  letter-spacing: -0.01em !important;
-  color: #000000 !important;
+  width: fit-content;
+  font-size: 42px !important;
+  font-weight: 800 !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.025em !important;
+  background: linear-gradient(110deg,
+    #000 43%, #444 47%, #fff 50%, #444 53%, #000 57%)
+    100% 0 / 250% 100% no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
   margin: 0 0 8px !important;
+  animation: donate-wipe 1.8s cubic-bezier(.45, 0, .25, 1) 0.4s forwards,
+             donate-glow 2.4s ease-in-out 1.3s;
+}
+@keyframes donate-wipe { to { background-position: 0 0; } }
+@keyframes donate-glow {
+  0%, 100% { filter: drop-shadow(0 0 0 transparent); }
+  40% { filter: drop-shadow(0 0 8px rgba(150, 181, 216, 0.7)); }
 }
 .donate-out-subtitle {
   font-size: 15px !important;
@@ -612,7 +626,7 @@ div[data-testid="stHorizontalBlock"]:has(.donate-out-title) > div[data-testid="s
     h_left, h_right = st.columns([2.2, 1.0], gap="medium", vertical_alignment="center")
     with h_left:
         st.markdown(
-            '<div class="donate-out-title">Donate a medicine</div>'
+            '<div class="donate-out-title" role="heading" aria-level="1">Donate a medicine</div>'
             '<p class="donate-out-subtitle">'
             'Give sealed, in-date medicine a second use. An admin checks every pack before it is listed.'
             '</p>',
