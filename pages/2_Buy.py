@@ -57,7 +57,7 @@ st.markdown(
     '[class*="st-key-buy_card_"] .stButton > button[kind="primary"] * { '
     'font-size:13px !important; font-weight:600 !important; line-height:1 !important; margin:0 !important; white-space:nowrap !important; }'
     '.buy-med-title-wrap { display:flex; align-items:center; gap:8px; min-width:0; }'
-    '.buy-med-name { font-size:1.22rem; font-weight:700; color:#000000; letter-spacing:-0.02em; '
+    '.buy-med-name { font-size:calc(1.22rem + 2px); font-weight:700; color:#000000; letter-spacing:-0.02em; '
     'line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }'
     '.buy-med-strength { font-size:0.8rem; font-weight:600; color:#4A4A52; background:#F2F4F8; '
     'border:1px solid rgba(0,0,0,0.08); padding:2px 8px; border-radius:6px; white-space:nowrap; flex-shrink:0; }'
