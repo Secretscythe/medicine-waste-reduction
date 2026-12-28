@@ -90,7 +90,7 @@ def _render_login_popup() -> None:
                 st.rerun(scope="fragment")
 
     elif view == "login":
-        if st.button("← Back", key="popup_login_back", type="secondary"):
+        if st.button("Back", key="popup_login_back", type="secondary"):
             st.session_state["login_popup_view"] = "choice"
             st.rerun(scope="fragment")
 
@@ -118,7 +118,7 @@ def _render_login_popup() -> None:
                     st.error(msg)
 
     elif view == "signup":
-        if st.button("← Back", key="popup_signup_back", type="secondary"):
+        if st.button("Back", key="popup_signup_back", type="secondary"):
             st.session_state["login_popup_view"] = "choice"
             st.rerun(scope="fragment")
 
@@ -556,15 +556,15 @@ def require_role(allowed_roles: tuple[str, ...], page_label: str) -> dict[str, A
     """Block page access unless the signed-in user holds one of allowed_roles."""
     user = get_current_user()
     if user is None:
-        st.warning(f"Please sign in to access **{page_label}**.")
-        st.page_link("pages/0_Login.py", label="Go to Login →")
+        st.warning(f"Sign in to access {page_label}.")
+        st.page_link("pages/0_Login.py", label="Go to login")
         st.stop()
     if user["role"] not in allowed_roles:
         st.error(
-            f"Access restricted: **{page_label}** is only available to "
+            f"Access restricted: {page_label} is only available to "
             f"{' or '.join(r.capitalize() for r in allowed_roles)} accounts. "
-            f"You are currently signed in as **{user['role'].capitalize()}**."
+            f"You are signed in as {user['role'].capitalize()}."
         )
-        st.page_link("pages/0_Login.py", label="Switch account on Login page →")
+        st.page_link("pages/0_Login.py", label="Switch account on login page")
         st.stop()
     return user

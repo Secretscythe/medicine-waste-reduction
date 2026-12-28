@@ -22,7 +22,7 @@ from utils.db import (
 )
 from utils.style import ICON_CAMERA_SVG, apply_v2_theme, render_disclaimer, render_topbar
 
-st.set_page_config(page_title="Admin Review Queue | Medicine Waste Reduction", page_icon="assets/logo_mark.png", layout="wide")
+st.set_page_config(page_title="Admin review queue | Medicine Waste Reduction", page_icon="assets/logo_mark.png", layout="wide")
 init_db()
 apply_v2_theme()
 render_topbar(right_status="Admin: review queue")
@@ -91,7 +91,7 @@ with left_col:
         f'Waiting for review ({len(queue)})</div>'
     )
     if not queue:
-        st.info("All caught up! No items waiting for review.")
+        st.info("No items waiting for review.")
     else:
         for item in queue:
             is_sel = item["key"] == st.session_state["admin_selected_key"]
@@ -153,9 +153,9 @@ with right_col:
             with st.expander("Compare with original approved listing photos"):
                 oc1, oc2 = st.columns(2)
                 if selected["listing_front"] and Path(str(selected["listing_front"])).exists():
-                    oc1.image(str(selected["listing_front"]), caption="Approved listing — Front", use_container_width=True)
+                    oc1.image(str(selected["listing_front"]), caption="Approved listing: front", use_container_width=True)
                 if selected["listing_back"] and Path(str(selected["listing_back"])).exists():
-                    oc2.image(str(selected["listing_back"]), caption="Approved listing — Back", use_container_width=True)
+                    oc2.image(str(selected["listing_back"]), caption="Approved listing: back", use_container_width=True)
 
         # 3 Admin verification checkboxes matching Mockup 4
         st.markdown("<div style='height:0.4rem;'></div>", unsafe_allow_html=True)
@@ -188,7 +188,7 @@ with right_col:
         with b2:
             if st.button("Approve", key=f"app_{selected['key']}", type="primary", use_container_width=True):
                 if not (chk1 and chk2 and chk3):
-                    st.error("Please tick all three verification checkboxes before approving.")
+                    st.error("Check all three verification boxes before approving.")
                 else:
                     record_review(
                         target_type=selected["target_type"],
@@ -197,7 +197,7 @@ with right_col:
                         decision="Approved",
                         reason=reason,
                     )
-                    st.success(f"Approved {selected['title']}!")
+                    st.success(f"Approved {selected['title']}.")
                     st.rerun()
 
 # Master Admin only: Admin Requests & Appoint Admin by Email
@@ -205,7 +205,7 @@ if is_master_admin(admin):
     st.markdown("---")
     pending_reqs = get_admin_requests_df(status="Pending")
     all_reqs = get_admin_requests_df()
-    st.subheader(f"Admin Access Requests ({len(pending_reqs)} pending)")
+    st.subheader(f"Admin access requests ({len(pending_reqs)} pending)")
 
     if pending_reqs.empty:
         st.info("No pending admin access requests.")
@@ -214,8 +214,8 @@ if is_master_admin(admin):
             req_id = int(req["id"])
             with st.container(border=True):
                 st.markdown(
-                    f"**{req['applicant_name']}** ({req['applicant_type']}) — "
-                    f"Contact: `{req['contact_email']}` · Account: `{req['account_email']}` · "
+                    f"**{req['applicant_name']}** ({req['applicant_type']}) | "
+                    f"Contact: `{req['contact_email']}` | Account: `{req['account_email']}` | "
                     f"Submitted: {str(req['created_at'])[:10]}"
                 )
                 st.markdown(f"Reason: {req['reason']}")
@@ -255,15 +255,15 @@ if is_master_admin(admin):
                 hide_index=True,
             )
 
-    st.markdown("**Appoint Existing User as Admin**")
+    st.markdown("**Appoint an existing user as admin**")
     with st.form("appoint_admin_form", clear_on_submit=True):
         appoint_email = st.text_input("Existing user's email", placeholder="user@example.com")
-        if st.form_submit_button("Appoint as Admin", type="primary"):
+        if st.form_submit_button("Appoint as admin", type="primary"):
             actor = get_current_user()
             if not is_master_admin(actor):
                 st.error("Only master_admin can appoint admins.")
             elif not appoint_email.strip():
-                st.error("Please enter an email address.")
+                st.error("Enter an email address.")
             else:
                 try:
                     appointed = appoint_admin_by_email(appoint_email, actor_id=actor["id"])
@@ -280,10 +280,10 @@ with st.expander("Manage users, drivers & staff accounts"):
 
     u1, u2 = st.columns(2, gap="large")
     with u1:
-        st.markdown("**Assign User / Driver Role**")
+        st.markdown("**Assign user or driver role**")
         non_admins = users_df[~users_df["role"].isin(["admin", "master_admin"])]
         if not non_admins.empty:
-            user_map = {f"{r['name']} ({r['email']}) — {r['role']}": int(r["id"]) for _, r in non_admins.iterrows()}
+            user_map = {f"{r['name']} ({r['email']}): {r['role']}": int(r["id"]) for _, r in non_admins.iterrows()}
             chosen = st.selectbox("Select account", list(user_map.keys()))
             new_role = st.selectbox("New role", ["user", "driver"])
             if st.button("Update role", type="primary"):
@@ -300,12 +300,12 @@ with st.expander("Manage users, drivers & staff accounts"):
 
     with u2:
         if is_master_admin(admin):
-            st.markdown("**Create New Admin Account (Master Admin Only)**")
+            st.markdown("**Create an admin account (master admin only)**")
             with st.form("create_admin_form", clear_on_submit=True):
                 a_name = st.text_input("Staff name")
                 a_email = st.text_input("Staff email")
                 a_pw = st.text_input("Initial password", type="password")
-                if st.form_submit_button("Create Admin Account", type="primary"):
+                if st.form_submit_button("Create admin account", type="primary"):
                     actor = get_current_user()
                     if not is_master_admin(actor):
                         st.error("Only master_admin can create admin accounts.")

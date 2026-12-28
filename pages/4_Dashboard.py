@@ -33,7 +33,7 @@ def _format_expiry(raw: str) -> str:
     """Format expiry strings consistently as 'Mon YYYY' (e.g. 'Mar 2028')."""
     text = str(raw).strip()
     if not text:
-        return "—"
+        return "-"
     m = re.match(r"^(\d{1,2})\s*/\s*(\d{4})$", text)
     if m:
         month, year = int(m.group(1)), int(m.group(2))

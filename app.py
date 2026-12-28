@@ -11,7 +11,7 @@ from utils.db import init_db
 from utils.style import apply_v2_theme, render_disclaimer, render_topbar
 
 st.set_page_config(
-    page_title="Medicine Waste Reduction — How It Works",
+    page_title="How it works | Medicine Waste Reduction",
     page_icon="assets/logo_mark.png",
     layout="wide",
     initial_sidebar_state="collapsed",

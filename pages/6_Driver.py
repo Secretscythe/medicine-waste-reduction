@@ -17,7 +17,7 @@ from utils.db import (
 )
 from utils.style import ICON_CAMERA_SVG, ICON_INFO_SVG, apply_v2_theme, render_disclaimer, render_topbar
 
-st.set_page_config(page_title="Driver Pickup Check | Medicine Waste Reduction", page_icon="assets/logo_mark.png", layout="wide")
+st.set_page_config(page_title="Driver pickup check | Medicine Waste Reduction", page_icon="assets/logo_mark.png", layout="wide")
 init_db()
 apply_v2_theme()
 render_topbar(right_status="Signed in as Driver")
@@ -52,7 +52,7 @@ if orders_df.empty:
 
 # Order switcher
 order_labels = {
-    f"Order {int(r['id'])} — {r['medicine_name']} {r['strength']} ({r['status']})": int(r["id"])
+    f"Order {int(r['id'])}: {r['medicine_name']} {r['strength']} ({r['status']})": int(r["id"])
     for _, r in orders_df.iterrows()
 }
 selected_label = st.selectbox("Select order", list(order_labels.keys()))
@@ -127,7 +127,7 @@ with a1:
     if status in ("Purchased", "Held"):
         if st.button("Send to admin", type="primary", use_container_width=True):
             if front_upload is None or back_upload is None:
-                st.error("Please upload both the front and back photos of the pack before sending to admin.")
+                st.error("Upload both front and back photos before sending to admin.")
             else:
                 UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
                 f_ext = front_upload.name.split(".")[-1].lower()
@@ -140,11 +140,11 @@ with a1:
                 st.success(f"Pickup photos sent for Order {order_id}. Waiting for admin approval.")
                 st.rerun()
     elif status == "Pickup photos sent":
-        st.info("Photos sent — waiting for admin approval before delivery.")
+        st.info("Photos sent. Waiting for admin approval before delivery.")
     elif status == "Admin approved":
-        if st.button("Mark as Delivered", type="primary", use_container_width=True):
+        if st.button("Mark as delivered", type="primary", use_container_width=True):
             mark_order_delivered(order_id)
-            st.success(f"Order {order_id} marked Delivered!")
+            st.success(f"Order {order_id} marked as delivered.")
             st.rerun()
     elif status == "Delivered":
         st.success("Order delivered.")

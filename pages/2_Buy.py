@@ -10,7 +10,7 @@ from utils.auth import get_current_user
 from utils.db import create_order, get_approved_medicines_df, init_db
 from utils.style import apply_v2_theme, render_disclaimer, render_topbar, status_pill
 
-st.set_page_config(page_title="Buy Medicine | Medicine Waste Reduction", page_icon="assets/logo_mark.png", layout="wide")
+st.set_page_config(page_title="Buy medicine | Medicine Waste Reduction", page_icon="assets/logo_mark.png", layout="wide")
 init_db()
 apply_v2_theme()
 render_topbar()
@@ -83,8 +83,8 @@ st.markdown(
     unsafe_allow_html=True,
 )
 st.markdown(
-    "Every listing below has been **checked and approved by an admin**. "
-    "After you buy, a driver photographs the pack at pickup for a second admin check before delivery."
+    "An admin has checked and approved every listing below. "
+    "After you order, a driver photographs the pack at pickup for a second admin check before delivery."
 )
 
 df = get_approved_medicines_df()
@@ -103,7 +103,7 @@ if not shown.empty:
     if city_filter != "All cities":
         shown = shown[shown["city_area"] == city_filter]
 
-st.caption(f"Showing **{len(shown)}** admin-approved listing(s).")
+st.caption(f"Showing {len(shown)} approved listing(s).")
 
 if shown.empty:
     st.info("No approved medicines match your search right now.")
@@ -149,8 +149,8 @@ else:
                 try:
                     order_id = create_order(medicine_id=med_id, buyer_id=user["id"])
                     st.success(
-                        f"Order #{order_id} created! A driver will now photograph the pack at pickup "
-                        "for admin verification before delivery. Track it in My Orders."
+                        f"Order #{order_id} placed. A driver will photograph the pack at pickup "
+                        "for admin review before delivery. Track it in My Orders."
                     )
                     st.rerun()
                 except ValueError as exc:

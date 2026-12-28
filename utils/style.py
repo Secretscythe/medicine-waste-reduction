@@ -742,8 +742,8 @@ def render_disclaimer() -> None:
     st.markdown(
         '<div class="disclaimer-bar">'
         '<strong>Disclaimer:</strong> Medicine Waste Reduction does not provide medical advice or guarantee '
-        'suitability for any person. Only unopened, factory-sealed, in-date medicines in original packaging are accepted; '
-        'every pack is reviewed by an admin before listing and again at pickup.'
+        'suitability for any person. Only unopened, factory-sealed, in-date medicines in original packaging are accepted. '
+        'An admin reviews every pack before listing and again at pickup.'
         '</div>',
         unsafe_allow_html=True,
     )

@@ -216,14 +216,14 @@ render_topbar()
 
 user = get_current_user()
 if user is not None:
-    st.markdown(f"### You are signed in as **{user['name']}** (`{user['role']}`)")
+    st.markdown(f"### Signed in as {user['name']} ({user['role']})")
     c1, c2, c3 = st.columns([1.2, 1.2, 3])
     if user["role"] in ("admin", "master_admin"):
-        c1.page_link("pages/5_Admin.py", label="Open Admin Review Queue →")
+        c1.page_link("pages/5_Admin.py", label="Open admin review queue")
     elif user["role"] == "driver":
-        c1.page_link("pages/6_Driver.py", label="Open Driver Pickup Check →")
+        c1.page_link("pages/6_Driver.py", label="Open driver pickup check")
     else:
-        c1.page_link("pages/1_Donate.py", label="Go to Donate a Medicine →")
+        c1.page_link("pages/1_Donate.py", label="Go to Donate a medicine")
     if c2.button("Sign out", type="secondary"):
         logout_user()
         st.rerun()
@@ -295,7 +295,7 @@ with right_col:
         else:
             st.markdown(
                 '<div class="auth-card-title">Create a user account</div>'
-                '<p class="auth-card-sub">One User account covers both donating and buying approved medicine.</p>',
+                '<p class="auth-card-sub">One account lets you donate and buy approved medicine.</p>',
                 unsafe_allow_html=True,
             )
             with st.form("signup_form"):
@@ -327,8 +327,8 @@ with right_col:
     with st.expander("Prototype demo accounts"):
         st.markdown(
             """
-            - **User (Donor / Buyer):** `user@medloop.org` / `user123` *(use User login)*
-            - **Driver:** `driver@medloop.org` / `driver123` *(use User login)*
-            - **Admin:** `admin@medloop.org` / `admin123` *(use Admin login)*
+            - User (donor and buyer): `user@medloop.org` / `user123` (User login)
+            - Driver: `driver@medloop.org` / `driver123` (User login)
+            - Admin: `admin@medloop.org` / `admin123` (Admin login)
             """
         )

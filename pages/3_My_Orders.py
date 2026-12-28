@@ -8,19 +8,19 @@ from utils.auth import get_current_user, render_signed_out_gate, require_role
 from utils.db import get_user_donations_df, get_user_orders_df, init_db
 from utils.style import apply_v2_theme, render_disclaimer, render_topbar, status_pill
 
-st.set_page_config(page_title="My Orders & Donations | Medicine Waste Reduction", page_icon="assets/logo_mark.png", layout="wide")
+st.set_page_config(page_title="My Orders | Medicine Waste Reduction", page_icon="assets/logo_mark.png", layout="wide")
 init_db()
 apply_v2_theme()
 render_topbar()
 
 if get_current_user() is None:
     render_signed_out_gate(
-        page_title="My Orders and Donations",
-        subtitle="Track every medicine you have donated or purchased in one place.",
+        page_title="My Orders and donations",
+        subtitle="Track every medicine you have donated or ordered.",
         steps_heading="What you can track",
         steps=[
-            ("Donation status", "See whether your submitted packs are pending review, approved, or rejected."),
-            ("Order progress", "Follow each purchase from pickup verification through delivery."),
+            ("Donation status", "See whether each submitted pack is pending review, approved, or rejected."),
+            ("Order progress", "Follow each order from pickup check through delivery."),
         ],
         cta_heading="Sign in to view your history",
         cta_body="Log in to see your donations, active orders, and any admin notes.",
@@ -30,19 +30,19 @@ if get_current_user() is None:
         key_prefix="orders",
     )
 
-user = require_role(("user", "driver"), "My Orders and Donations")
+user = require_role(("user", "driver"), "My Orders and donations")
 
 st.markdown("<div style='height:1.1rem;'></div>", unsafe_allow_html=True)
-st.title("My Orders and Donations")
-st.markdown(f"Signed in as **{user['name']}** ({user['email']}). Track every medicine you have donated or bought.")
+st.title("My Orders and donations")
+st.markdown(f"Signed in as {user['name']} ({user['email']}).")
 
-tab_don, tab_ord = st.tabs(["My Donations", "My Purchases (Orders)"])
+tab_don, tab_ord = st.tabs(["My donations", "My orders"])
 
 with tab_don:
     don_df = get_user_donations_df(user["id"])
     if don_df.empty:
         st.info("You haven't donated any medicines yet.")
-        st.page_link("pages/1_Donate.py", label="Donate a medicine →")
+        st.page_link("pages/1_Donate.py", label="Donate a medicine")
     else:
         for _, m in don_df.iterrows():
             reason_html = ""
@@ -70,8 +70,8 @@ with tab_don:
 with tab_ord:
     ord_df = get_user_orders_df(user["id"])
     if ord_df.empty:
-        st.info("You haven't purchased any medicines yet.")
-        st.page_link("pages/2_Buy.py", label="Browse approved medicines →")
+        st.info("You haven't ordered any medicines yet.")
+        st.page_link("pages/2_Buy.py", label="Browse approved medicines")
     else:
         for _, o in ord_df.iterrows():
             reason_html = ""

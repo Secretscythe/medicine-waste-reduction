@@ -7,7 +7,7 @@ import uuid
 import streamlit as st
 import streamlit.components.v1 as components
 
-from utils.auth import get_current_user, is_admin, open_login_popup, render_signed_out_gate, require_role
+from utils.auth import get_current_user, is_admin, open_login_popup, require_role
 from utils.db import (
     UPLOADS_DIR,
     create_admin_request,
@@ -24,7 +24,7 @@ from utils.style import (
 )
 
 st.set_page_config(
-    page_title="Donate a Medicine | Medicine Waste Reduction",
+    page_title="Donate a medicine | Medicine Waste Reduction",
     page_icon="assets/logo_mark.png",
     layout="wide",
     initial_sidebar_state="collapsed",
@@ -33,10 +33,61 @@ init_db()
 apply_v2_theme()
 render_topbar(right_status="Signed in as User")
 
-def _render_admin_request_section() -> None:
-    """Render the 'Want to become an [Admin]' trigger and request form at the bottom of Donate."""
-    st.markdown(
-        """<style>
+_ACCEPT_CHECK_SVG = (
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#346EAA" '
+    'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<polyline points="20 6 9 17 4 12"/></svg>'
+)
+
+_REJECT_X_SVG = (
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6770" '
+    'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+)
+
+
+def _render_admin_request_section(quiet: bool = False) -> None:
+    """Render the 'Want to become an Admin' trigger and request form at the bottom of Donate."""
+    if quiet:
+        st.markdown(
+            """<style>
+.st-key-admin_req_quiet_link {
+  margin-top: 16px !important;
+}
+.st-key-admin_req_quiet_link button,
+.st-key-admin_req_quiet_link button[data-testid="stBaseButton-tertiary"],
+.st-key-admin_req_quiet_link button[data-testid="stBaseButton-secondary"],
+.st-key-admin_req_quiet_link button:hover,
+.st-key-admin_req_quiet_link button:focus {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  min-height: auto !important;
+  height: auto !important;
+  width: auto !important;
+  color: #346EAA !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  box-shadow: none !important;
+}
+.st-key-admin_req_quiet_link button * {
+  color: #346EAA !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.st-key-admin_req_quiet_link button:hover * {
+  text-decoration: underline !important;
+  color: #000000 !important;
+}
+</style>""",
+            unsafe_allow_html=True,
+        )
+        clicked_admin_box = st.button("Want to become an Admin?", key="admin_req_quiet_link", type="tertiary")
+    else:
+        st.markdown(
+            """<style>
 .admin-req-divider {
   margin: 32px 0 20px;
   border-top: 1px solid rgba(0, 0, 0, 0.12);
@@ -115,14 +166,14 @@ div[data-testid="stHorizontalBlock"]:has(.admin-req-heading-text) [data-testid="
 }
 </style>
 <div class="admin-req-divider"></div>""",
-        unsafe_allow_html=True,
-    )
+            unsafe_allow_html=True,
+        )
 
-    h_text, h_btn = st.columns([2.2, 0.8], gap="small", vertical_alignment="center")
-    with h_text:
-        st.markdown('<span class="admin-req-heading-text">Want to become an</span>', unsafe_allow_html=True)
-    with h_btn:
-        clicked_admin_box = st.button("Admin", key="admin_req_trigger", type="primary")
+        h_text, h_btn = st.columns([2.2, 0.8], gap="small", vertical_alignment="center")
+        with h_text:
+            st.markdown('<span class="admin-req-heading-text">Want to become an</span>', unsafe_allow_html=True)
+        with h_btn:
+            clicked_admin_box = st.button("Admin", key="admin_req_trigger", type="primary")
 
     current_user = get_current_user()
     if clicked_admin_box:
@@ -145,7 +196,7 @@ div[data-testid="stHorizontalBlock"]:has(.admin-req-heading-text) [data-testid="
                 if is_admin(current_user):
                     st.info("You already have admin access.")
                 elif latest_req is not None and latest_req["status"] == "Pending":
-                    st.info("Status: Pending — You already have a pending admin request.")
+                    st.info("Status: Pending. You already have a pending admin request.")
                 else:
                     with st.form("admin_request_form", clear_on_submit=True):
                         applicant_name = st.text_input(
@@ -213,7 +264,7 @@ def _attach_steps_scroll_resistance() -> None:
           }
 
           function findStepsSection() {
-            const steps = parentDoc.querySelector(".gate-steps");
+            const steps = parentDoc.querySelector(".donate-out-steps") || parentDoc.querySelector(".gate-steps");
             return steps ? steps.closest(".gate-panel") || steps : null;
           }
 
@@ -325,40 +376,301 @@ def _attach_steps_scroll_resistance() -> None:
 
 
 if get_current_user() is None:
-    render_signed_out_gate(
-        page_title="Donate a medicine",
-        subtitle="Give sealed, in-date medicine a second use. An admin checks every pack before it is listed.",
-        steps_heading="How donating works",
-        steps=[
-            ("Check your pack", "It must be sealed, unopened and in its original packaging."),
-            ("Add the details and two photos", "Name, strength, quantity, expiry date, city, and a front and back photo."),
-            ("An admin reviews it", "Approved packs appear for buyers. You see the status in My Orders."),
-        ],
-        cta_heading="Sign in to donate",
-        cta_body="You need an account to submit a donation and follow its status.",
-        cta_note="Takes about two minutes.",
-        checklist_heading="What you'll need",
-        checklist_items=[
-            "A sealed, unopened medicine in original packaging",
-            "A visible expiry date and batch number on the back",
-            "A clear front photo and back photo",
-        ],
-        accept_text="Unopened, factory-sealed, in-date medicine in original packaging",
-        reject_text="Opened, damaged or expired packs, and controlled or refrigerated medicines",
-        show_disclaimer=False,
-        stop=False,
-        key_prefix="donate",
-        shine_title=True,
-    )
-    _render_admin_request_section()
-    _attach_steps_scroll_resistance()
     st.markdown(
-        '<div class="gate-disclaimer">'
+        """<style>
+.block-container,
+[data-testid="stMainBlockContainer"] {
+  max-width: 1000px !important;
+  padding-top: 0 !important;
+  padding-bottom: 56px !important;
+  padding-left: 40px !important;
+  padding-right: 40px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  box-sizing: border-box !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.donate-out-title) {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  gap: 32px !important;
+  margin-top: 48px !important;
+  margin-bottom: 0 !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.donate-out-title) > div[data-testid="stColumn"]:last-child {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-end !important;
+  justify-content: center !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.donate-out-title) > div[data-testid="stColumn"]:last-child [data-testid="stVerticalBlock"] {
+  gap: 8px !important;
+  align-items: center !important;
+  width: fit-content !important;
+}
+.donate-out-title {
+  font-size: 28px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.01em !important;
+  color: #000000 !important;
+  margin: 0 0 8px !important;
+}
+.donate-out-subtitle {
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+  color: #4A5560 !important;
+  margin: 0 !important;
+  max-width: 580px;
+}
+.st-key-donate_out_login_btn button,
+.st-key-donate_out_login_btn button[data-testid="stBaseButton-primary"],
+.st-key-donate_out_login_btn button[data-testid="baseButton-primary"],
+.st-key-donate_out_login_btn .stButton > button[kind="primary"] {
+  background: #346EAA !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 8px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  width: auto !important;
+  min-width: 176px !important;
+  padding: 0 24px !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+}
+.st-key-donate_out_login_btn button:hover {
+  background: #000000 !important;
+}
+.st-key-donate_out_signup_link button,
+.st-key-donate_out_signup_link button[data-testid="stBaseButton-tertiary"],
+.st-key-donate_out_signup_link button[data-testid="stBaseButton-secondary"],
+.st-key-donate_out_signup_link button:hover,
+.st-key-donate_out_signup_link button:focus {
+  background: transparent !important;
+  border: none !important;
+  padding: 4px 0 !important;
+  min-height: auto !important;
+  height: auto !important;
+  width: auto !important;
+  color: #346EAA !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+}
+.st-key-donate_out_signup_link button * {
+  color: #346EAA !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.st-key-donate_out_signup_link button:hover * {
+  text-decoration: underline !important;
+}
+.donate-out-section {
+  margin-top: 64px;
+}
+.donate-out-heading {
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+  color: #000000 !important;
+  margin: 0 0 24px !important;
+}
+.donate-out-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+}
+.donate-out-step {
+  padding: 0 24px;
+  border-right: 1px solid #D5D7DD;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.donate-out-step:first-child {
+  padding-left: 0;
+}
+.donate-out-step:last-child {
+  padding-right: 0;
+  border-right: none;
+}
+.donate-out-step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: #346EAA;
+  color: #FFFFFF !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+.donate-out-step-title {
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+  color: #000000 !important;
+  margin: 0 !important;
+}
+.donate-out-step-desc {
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  line-height: 1.55 !important;
+  color: #4A5560 !important;
+  margin: 0 !important;
+}
+.donate-out-rules {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+}
+.donate-out-rule-col {
+  padding: 0 32px;
+  border-right: 1px solid #D5D7DD;
+}
+.donate-out-rule-col:first-child {
+  padding-left: 0;
+}
+.donate-out-rule-col:last-child {
+  padding-right: 0;
+  border-right: none;
+}
+.donate-out-rule-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+  color: #000000 !important;
+  margin: 0 0 8px !important;
+}
+.donate-out-rule-desc {
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  line-height: 1.55 !important;
+  color: #4A5560 !important;
+  margin: 0 !important;
+}
+.donate-out-footer {
+  margin-top: 64px;
+  padding-top: 32px;
+  border-top: 1px solid #D5D7DD;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  line-height: 1.55 !important;
+  color: #5B6770 !important;
+}
+@media (max-width: 768px) {
+  .block-container,
+  [data-testid="stMainBlockContainer"] {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+  div[data-testid="stHorizontalBlock"]:has(.donate-out-title) {
+    margin-top: 32px !important;
+    gap: 16px !important;
+  }
+  div[data-testid="stHorizontalBlock"]:has(.donate-out-title) > div[data-testid="stColumn"]:last-child {
+    align-items: flex-start !important;
+  }
+  div[data-testid="stHorizontalBlock"]:has(.donate-out-title) > div[data-testid="stColumn"]:last-child [data-testid="stVerticalBlock"] {
+    align-items: flex-start !important;
+  }
+  .donate-out-steps,
+  .donate-out-rules {
+    grid-template-columns: 1fr;
+  }
+  .donate-out-step,
+  .donate-out-rule-col {
+    padding: 20px 0 !important;
+    border-right: none;
+    border-bottom: 1px solid #D5D7DD;
+  }
+  .donate-out-step:first-child,
+  .donate-out-rule-col:first-child {
+    padding-top: 0 !important;
+  }
+  .donate-out-step:last-child,
+  .donate-out-rule-col:last-child {
+    padding-bottom: 0 !important;
+    border-bottom: none;
+  }
+}
+</style>""",
+        unsafe_allow_html=True,
+    )
+
+    h_left, h_right = st.columns([2.2, 1.0], gap="medium", vertical_alignment="center")
+    with h_left:
+        st.markdown(
+            '<div class="donate-out-title">Donate a medicine</div>'
+            '<p class="donate-out-subtitle">'
+            'Give sealed, in-date medicine a second use. An admin checks every pack before it is listed.'
+            '</p>',
+            unsafe_allow_html=True,
+        )
+    with h_right:
+        if st.button("Log in to donate", key="donate_out_login_btn", type="primary"):
+            st.session_state["login_mode"] = "user"
+            st.session_state["show_signup"] = False
+            st.switch_page("pages/0_Login.py")
+        if st.button("Create an account", key="donate_out_signup_link", type="tertiary"):
+            st.session_state["login_mode"] = "user"
+            st.session_state["show_signup"] = True
+            st.switch_page("pages/0_Login.py")
+
+    st.markdown(
+        '<div class="donate-out-section">'
+        '<div class="donate-out-heading">How it works</div>'
+        '<div class="donate-out-steps">'
+        '<div class="donate-out-step">'
+        '<span class="donate-out-step-num">1</span>'
+        '<div class="donate-out-step-title">Check your pack</div>'
+        '<p class="donate-out-step-desc">Sealed, unopened, in original packaging.</p>'
+        '</div>'
+        '<div class="donate-out-step">'
+        '<span class="donate-out-step-num">2</span>'
+        '<div class="donate-out-step-title">Add details and photos</div>'
+        '<p class="donate-out-step-desc">Name, strength, quantity, expiry date, city, and front and back photos.</p>'
+        '</div>'
+        '<div class="donate-out-step">'
+        '<span class="donate-out-step-num">3</span>'
+        '<div class="donate-out-step-title">Admin review</div>'
+        '<p class="donate-out-step-desc">Approved packs appear for buyers. Track the status in My Orders.</p>'
+        '</div>'
+        '</div>'
+        '</div>'
+        '<div class="donate-out-section">'
+        '<div class="donate-out-heading">Before you donate</div>'
+        '<div class="donate-out-rules">'
+        '<div class="donate-out-rule-col">'
+        f'<div class="donate-out-rule-head">{_ACCEPT_CHECK_SVG}<span>We accept</span></div>'
+        '<p class="donate-out-rule-desc">Unopened, factory-sealed, in-date medicine in original packaging.</p>'
+        '</div>'
+        '<div class="donate-out-rule-col">'
+        f'<div class="donate-out-rule-head">{_REJECT_X_SVG}<span>We can\'t accept</span></div>'
+        '<p class="donate-out-rule-desc">Opened, damaged or expired packs, and controlled or refrigerated medicines.</p>'
+        '</div>'
+        '</div>'
+        '</div>'
+        '<div class="donate-out-footer">'
         'Medicine Waste Reduction does not provide medical advice or guarantee that a medicine '
         'suits any person. Every pack is reviewed by an admin before listing and again at pickup.'
         '</div>',
         unsafe_allow_html=True,
     )
+
+    _render_admin_request_section(quiet=True)
+    _attach_steps_scroll_resistance()
     st.stop()
 
 user = require_role(("user", "driver"), "Donate a medicine")
@@ -447,7 +759,7 @@ header[data-testid="stHeader"] {
 <div class="formulary-hero" style="max-width:780px;">
 <div class="shine-title" role="heading" aria-level="1">Donate a medicine</div>
 <p class="formulary-subtitle">
-Thank you for helping medicine reach someone who needs it. Add the details and two photos, and an admin will check them.
+Enter the pack details and upload front and back photos. An admin reviews every submission before listing it.
 </p>
 <span class="formulary-tag">Status: Pending review</span>
 </div>""",
@@ -536,7 +848,7 @@ with right_col:
         btn_label = (
             f"Hide extra photos ({len(extra_cached)} attached)"
             if st.session_state["page_don_show_extra"]
-            else (f"+ Add extra photos ({len(extra_cached)} attached)" if extra_cached else "+ Add extra photos")
+            else (f"Add extra photos ({len(extra_cached)} attached)" if extra_cached else "Add extra photos")
         )
         if st.button(btn_label, key="page_don_toggle_extra", type="secondary", use_container_width=True):
             st.session_state["page_don_show_extra"] = not st.session_state["page_don_show_extra"]
@@ -546,7 +858,7 @@ with right_col:
             st.markdown(
                 f'<div class="upload-slot-header" style="margin-top:12px;">'
                 f'<span class="upload-slot-icon">{ICON_CAMERA_SVG}</span>'
-                f'<div><div class="upload-slot-title">Extra photos (optional)</div>'
+                f'<div><div class="upload-slot-title">Extra photos</div>'
                 f'<div class="upload-slot-helper">Side seal, batch label, or close-ups · PNG, JPG, WEBP</div></div>'
                 f'</div>',
                 unsafe_allow_html=True,
@@ -582,17 +894,17 @@ with right_col:
 if submit_clicked:
     errors = []
     if not medicine_name.strip():
-        errors.append("Please enter the medicine name.")
+        errors.append("Enter the medicine name.")
     if not strength.strip():
-        errors.append("Please enter the strength (e.g., 500 mg).")
+        errors.append("Enter the strength (for example, 500 mg).")
     if not expiry_date.strip():
-        errors.append("Please enter the expiry date (e.g., 08 / 2028).")
+        errors.append("Enter the expiry date (for example, 08 / 2028).")
     if not city_area.strip():
-        errors.append("Please enter your city or area.")
+        errors.append("Enter your city or area.")
     if front_photo is None:
-        errors.append("Front of the pack photo is required.")
+        errors.append("Upload a front photo of the pack.")
     if back_photo is None:
-        errors.append("Back of the pack photo (expiry date and batch number) is required.")
+        errors.append("Upload a back photo showing the expiry date and batch number.")
 
     if errors:
         for e in errors:
@@ -631,8 +943,8 @@ if submit_clicked:
         st.session_state["page_don_extra_rev"] = st.session_state.get("page_don_extra_rev", 0) + 1
         st.session_state["page_don_show_extra"] = False
         st.success(
-            f"Submitted #{med_id}: **{medicine_name} {strength}** is now **Pending review**. "
-            "Track its approval status in My Orders."
+            f"Submitted #{med_id}: {medicine_name} {strength} is now Pending review. "
+            "Track its status in My Orders."
         )
 
 _render_admin_request_section()
