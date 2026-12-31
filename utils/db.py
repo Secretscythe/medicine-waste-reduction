@@ -668,6 +668,23 @@ def get_medicine_by_id(medicine_id: int) -> dict[str, Any] | None:
     return dict(row) if row else None
 
 
+def get_approved_medicines_by_name(medicine_name: str) -> list[dict[str, Any]]:
+    """Return all approved listings for a given medicine name across every donor."""
+    conn = get_connection()
+    rows = conn.execute(
+        """
+        SELECT m.*, u.name AS donor_name, u.email AS donor_email
+        FROM medicines m
+        JOIN users u ON m.donor_id = u.id
+        WHERE m.status = 'Approved' AND lower(trim(m.medicine_name)) = lower(trim(?))
+        ORDER BY m.id DESC
+        """,
+        (medicine_name,),
+    ).fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
+
+
 def create_seller_message(medicine_id: int, sender_id: int, recipient_id: int, message: str) -> int:
     text = message.strip()
     if not text:

@@ -112,46 +112,67 @@ if not shown.empty:
     if city_filter != "All cities":
         shown = shown[shown["city_area"] == city_filter]
 
-st.caption(f"Showing {len(shown)} approved listing(s).")
-
 if shown.empty:
+    st.caption("Showing 0 approved medicine(s).")
     st.info("No approved medicines match your search right now.")
 else:
+    grouped_meds: list[dict] = []
+    for _, grp in shown.groupby(shown["medicine_name"].str.strip().str.lower(), sort=False):
+        display_name = str(grp.iloc[0]["medicine_name"]).strip()
+        strengths = list(dict.fromkeys(str(s).strip() for s in grp["strength"].dropna() if str(s).strip()))
+        cities_list = list(dict.fromkeys(str(c).strip() for c in grp["city_area"].dropna() if str(c).strip()))
+        expiries = list(dict.fromkeys(str(e).strip() for e in grp["expiry_date"].dropna() if str(e).strip()))
+        grouped_meds.append(
+            {
+                "name": display_name,
+                "strength_label": ", ".join(strengths[:2]) + (" +" if len(strengths) > 2 else ""),
+                "total_packs": int(grp["quantity"].sum()),
+                "seller_count": int(len(grp)),
+                "cities_label": ", ".join(cities_list[:3]) + (" +" if len(cities_list) > 3 else ""),
+                "expiry_label": expiries[0] if len(expiries) == 1 else f"{len(expiries)} dates",
+                "first_id": int(grp.iloc[0]["id"]),
+            }
+        )
+
+    st.caption(f"Showing {len(grouped_meds)} approved medicine(s) ({len(shown)} total listing(s)).")
+
     cols = st.columns(2, gap="medium")
-    for idx, (_, row) in enumerate(shown.iterrows()):
+    for idx, item in enumerate(grouped_meds):
         with cols[idx % 2]:
-            med_id = int(row["id"])
+            card_key = f"{item['first_id']}_{idx}"
             open_detail = False
 
-            with st.container(key=f"buy_card_{med_id}"):
+            with st.container(key=f"buy_card_{card_key}"):
                 head_left, head_right = st.columns([1.85, 1.0], gap="small", vertical_alignment="center")
                 with head_left:
                     t_col, s_col = st.columns([1.4, 0.75], gap="small", vertical_alignment="center")
                     with t_col:
                         if st.button(
-                            f"{row['medicine_name']}",
-                            key=f"buy_title_btn_{med_id}",
+                            item["name"],
+                            key=f"buy_title_btn_{card_key}",
                             type="tertiary",
                         ):
                             open_detail = True
                     with s_col:
                         st.markdown(
-                            f'<span class="buy-med-strength">{row["strength"]}</span>',
+                            f'<span class="buy-med-strength">{item["strength_label"]}</span>',
                             unsafe_allow_html=True,
                         )
                 with head_right:
-                    if st.button("View listing", key=f"buy_open_{med_id}", type="primary"):
+                    btn_text = "View sellers" if item["seller_count"] > 1 else "View listing"
+                    if st.button(btn_text, key=f"buy_open_{card_key}", type="primary"):
                         open_detail = True
 
+                seller_word = "listing" if item["seller_count"] == 1 else "listings"
                 st.markdown(
                     f'<div class="buy-med-details">'
                     f'<div>'
                     f'<p style="margin:0 0 4px; font-size:0.94rem; color:#000000;">'
-                    f'<strong>Quantity:</strong> {row["quantity"]} pack(s) &nbsp;·&nbsp; '
-                    f'<strong>Expiry:</strong> {row["expiry_date"]}'
+                    f'<strong>Available:</strong> {item["total_packs"]} pack(s) across {item["seller_count"]} {seller_word} &nbsp;·&nbsp; '
+                    f'<strong>Expiry:</strong> {item["expiry_label"]}'
                     f'</p>'
                     f'<p style="margin:0; font-size:0.9rem; color:#4A4A52;">'
-                    f'<strong>City:</strong> {row["city_area"]} &nbsp;·&nbsp; '
+                    f'<strong>City:</strong> {item["cities_label"]} &nbsp;·&nbsp; '
                     f'<strong>Admin verified</strong>'
                     f'</p>'
                     f'</div>'
@@ -161,8 +182,9 @@ else:
                 )
 
             if open_detail:
-                st.session_state["selected_medicine_id"] = med_id
-                st.query_params["id"] = str(med_id)
+                st.session_state["selected_medicine_name"] = item["name"]
+                st.session_state["selected_medicine_id"] = item["first_id"]
+                st.query_params["name"] = item["name"]
                 st.switch_page("pages/7_Medicine_Detail.py")
 
 render_disclaimer()
