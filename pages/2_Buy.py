@@ -2,20 +2,15 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import streamlit as st
 
-from utils.auth import get_current_user
-from utils.db import create_order, get_approved_medicines_df, init_db
+from utils.db import get_approved_medicines_df, init_db
 from utils.style import apply_v2_theme, render_disclaimer, render_topbar, status_pill
 
 st.set_page_config(page_title="Buy medicine | Medicine Waste Reduction", page_icon="assets/logo_mark.png", layout="wide")
 init_db()
 apply_v2_theme()
 render_topbar()
-
-user = get_current_user()
 
 st.markdown(
     '<style>'
@@ -56,6 +51,20 @@ st.markdown(
     '[class*="st-key-buy_card_"] button[data-testid="baseButton-primary"] *, '
     '[class*="st-key-buy_card_"] .stButton > button[kind="primary"] * { '
     'font-size:13px !important; font-weight:600 !important; line-height:1 !important; margin:0 !important; white-space:nowrap !important; }'
+    '[class*="st-key-buy_title_btn_"] .stButton { justify-content:flex-start !important; }'
+    '[class*="st-key-buy_title_btn_"] button, '
+    '[class*="st-key-buy_title_btn_"] button[data-testid="stBaseButton-tertiary"], '
+    '[class*="st-key-buy_title_btn_"] button[data-testid="stBaseButton-secondary"], '
+    '[class*="st-key-buy_title_btn_"] button:hover, '
+    '[class*="st-key-buy_title_btn_"] button:focus { '
+    'background:transparent !important; border:none !important; padding:0 !important; '
+    'min-height:auto !important; height:auto !important; width:auto !important; '
+    'justify-content:flex-start !important; box-shadow:none !important; text-align:left !important; }'
+    '[class*="st-key-buy_title_btn_"] button * { '
+    'font-size:calc(1.22rem + 2px) !important; font-weight:700 !important; color:#000000 !important; '
+    'letter-spacing:-0.02em !important; line-height:1.2 !important; margin:0 !important; padding:0 !important; '
+    'white-space:nowrap !important; }'
+    '[class*="st-key-buy_title_btn_"] button:hover * { color:#346EAA !important; text-decoration:underline !important; }'
     '.buy-med-title-wrap { display:flex; align-items:center; gap:8px; min-width:0; }'
     '.buy-med-name { font-size:calc(1.22rem + 2px); font-weight:700; color:#000000; letter-spacing:-0.02em; '
     'line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }'
@@ -112,21 +121,27 @@ else:
     for idx, (_, row) in enumerate(shown.iterrows()):
         with cols[idx % 2]:
             med_id = int(row["id"])
-            buy_clicked = False
+            open_detail = False
 
             with st.container(key=f"buy_card_{med_id}"):
                 head_left, head_right = st.columns([1.85, 1.0], gap="small", vertical_alignment="center")
                 with head_left:
-                    st.markdown(
-                        f'<div class="buy-med-title-wrap">'
-                        f'<span class="buy-med-name">{row["medicine_name"]}</span>'
-                        f'<span class="buy-med-strength">{row["strength"]}</span>'
-                        f'</div>',
-                        unsafe_allow_html=True,
-                    )
+                    t_col, s_col = st.columns([1.4, 0.75], gap="small", vertical_alignment="center")
+                    with t_col:
+                        if st.button(
+                            f"{row['medicine_name']}",
+                            key=f"buy_title_btn_{med_id}",
+                            type="tertiary",
+                        ):
+                            open_detail = True
+                    with s_col:
+                        st.markdown(
+                            f'<span class="buy-med-strength">{row["strength"]}</span>',
+                            unsafe_allow_html=True,
+                        )
                 with head_right:
-                    if user is not None and user["role"] not in ("admin", "master_admin"):
-                        buy_clicked = st.button("Buy medicine", key=f"buy_{med_id}", type="primary")
+                    if st.button("View listing", key=f"buy_open_{med_id}", type="primary"):
+                        open_detail = True
 
                 st.markdown(
                     f'<div class="buy-med-details">'
@@ -145,18 +160,9 @@ else:
                     unsafe_allow_html=True,
                 )
 
-            if buy_clicked and user is not None:
-                try:
-                    order_id = create_order(medicine_id=med_id, buyer_id=user["id"])
-                    st.success(
-                        f"Order #{order_id} placed. A driver will photograph the pack at pickup "
-                        "for admin review before delivery. Track it in My Orders."
-                    )
-                    st.rerun()
-                except ValueError as exc:
-                    st.error(str(exc))
-
-            if row["front_photo"] and Path(str(row["front_photo"])).exists():
-                st.image(str(row["front_photo"]), width=220)
+            if open_detail:
+                st.session_state["selected_medicine_id"] = med_id
+                st.query_params["id"] = str(med_id)
+                st.switch_page("pages/7_Medicine_Detail.py")
 
 render_disclaimer()

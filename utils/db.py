@@ -174,11 +174,24 @@ def init_db() -> None:
                 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
                 FOREIGN KEY (reviewed_by) REFERENCES users(id) ON DELETE SET NULL
             );
+
+            CREATE TABLE IF NOT EXISTS seller_messages (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                medicine_id INTEGER NOT NULL,
+                sender_id INTEGER NOT NULL,
+                recipient_id INTEGER NOT NULL,
+                message TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                FOREIGN KEY (medicine_id) REFERENCES medicines(id) ON DELETE CASCADE,
+                FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
+                FOREIGN KEY (recipient_id) REFERENCES users(id) ON DELETE CASCADE
+            );
             """
         )
 
     _migrate_users_table_for_master_admin(conn)
     _migrate_medicines_extra_photos(conn)
+    _migrate_medicines_contact_fields(conn)
     _seed_if_empty(conn)
     _ensure_master_admin(conn)
     conn.close()
@@ -189,6 +202,17 @@ def _migrate_medicines_extra_photos(conn: sqlite3.Connection) -> None:
     if "extra_photos" not in cols:
         with conn:
             conn.execute("ALTER TABLE medicines ADD COLUMN extra_photos TEXT")
+
+
+def _migrate_medicines_contact_fields(conn: sqlite3.Connection) -> None:
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(medicines)").fetchall()}
+    with conn:
+        if "contact_name" not in cols:
+            conn.execute("ALTER TABLE medicines ADD COLUMN contact_name TEXT")
+        if "contact_email" not in cols:
+            conn.execute("ALTER TABLE medicines ADD COLUMN contact_email TEXT")
+        if "contact_phone" not in cols:
+            conn.execute("ALTER TABLE medicines ADD COLUMN contact_phone TEXT")
 
 
 def _seed_if_empty(conn: sqlite3.Connection) -> None:
@@ -484,6 +508,9 @@ def create_medicine(
     front_photo: str,
     back_photo: str,
     extra_photos: list[str] | None = None,
+    contact_name: str | None = None,
+    contact_email: str | None = None,
+    contact_phone: str | None = None,
 ) -> int:
     now_str = datetime.now().isoformat(timespec="seconds")
     extra_json = json.dumps(extra_photos) if extra_photos else None
@@ -493,8 +520,9 @@ def create_medicine(
             """
             INSERT INTO medicines
             (donor_id, medicine_name, strength, quantity, expiry_date, city_area,
-             front_photo, back_photo, extra_photos, status, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending review', ?)
+             front_photo, back_photo, extra_photos, contact_name, contact_email, contact_phone,
+             status, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending review', ?)
             """,
             (
                 donor_id,
@@ -506,6 +534,9 @@ def create_medicine(
                 front_photo,
                 back_photo,
                 extra_json,
+                contact_name.strip() if contact_name and contact_name.strip() else None,
+                contact_email.strip().lower() if contact_email and contact_email.strip() else None,
+                contact_phone.strip() if contact_phone and contact_phone.strip() else None,
                 now_str,
             ),
         )
@@ -520,7 +551,7 @@ def get_approved_medicines_df() -> pd.DataFrame:
         """
         SELECT m.id, m.donor_id, u.name AS donor_name, m.medicine_name, m.strength,
                m.quantity, m.expiry_date, m.city_area, m.front_photo, m.back_photo,
-               m.status, m.created_at
+               m.extra_photos, m.status, m.created_at
         FROM medicines m
         JOIN users u ON m.donor_id = u.id
         WHERE m.status = 'Approved'
@@ -530,6 +561,57 @@ def get_approved_medicines_df() -> pd.DataFrame:
     )
     conn.close()
     return df
+
+
+def get_medicine_by_id(medicine_id: int) -> dict[str, Any] | None:
+    conn = get_connection()
+    row = conn.execute(
+        """
+        SELECT m.*, u.name AS donor_name, u.email AS donor_email
+        FROM medicines m
+        JOIN users u ON m.donor_id = u.id
+        WHERE m.id = ?
+        """,
+        (int(medicine_id),),
+    ).fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+
+def create_seller_message(medicine_id: int, sender_id: int, recipient_id: int, message: str) -> int:
+    text = message.strip()
+    if not text:
+        raise ValueError("Enter a message before sending.")
+    now_str = datetime.now().isoformat(timespec="seconds")
+    conn = get_connection()
+    try:
+        with conn:
+            cur = conn.execute(
+                """
+                INSERT INTO seller_messages (medicine_id, sender_id, recipient_id, message, created_at)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (int(medicine_id), int(sender_id), int(recipient_id), text, now_str),
+            )
+            return int(cur.lastrowid)
+    finally:
+        conn.close()
+
+
+def get_seller_messages_for_listing(medicine_id: int, user_id: int) -> list[dict[str, Any]]:
+    conn = get_connection()
+    rows = conn.execute(
+        """
+        SELECT sm.*, s.name AS sender_name
+        FROM seller_messages sm
+        JOIN users s ON sm.sender_id = s.id
+        WHERE sm.medicine_id = ? AND (sm.sender_id = ? OR sm.recipient_id = ?)
+        ORDER BY sm.id ASC
+        """,
+        (int(medicine_id), int(user_id), int(user_id)),
+    ).fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
 
 
 def get_pending_medicines_df() -> pd.DataFrame:

@@ -804,6 +804,33 @@ with left_col:
 
         city_area = st.text_input("City or area", placeholder="e.g., Austin", key="page_don_city")
 
+        st.markdown(
+            '<h3 style="margin:20px 0 8px;">Your contact information</h3>'
+            '<p style="margin:0 0 12px; font-size:13px; color:#5B6770;">'
+            'Shown to signed-in buyers who want to contact you about this pack.</p>',
+            unsafe_allow_html=True,
+        )
+        c_name_col, c_phone_col = st.columns(2, gap="medium")
+        with c_name_col:
+            contact_name = st.text_input(
+                "Contact name",
+                value=user["name"],
+                placeholder="Your name",
+                key="page_don_contact_name",
+            )
+        with c_phone_col:
+            contact_phone = st.text_input(
+                "Phone number (optional)",
+                placeholder="e.g., (555) 123-4567",
+                key="page_don_contact_phone",
+            )
+        contact_email = st.text_input(
+            "Contact email",
+            value=user["email"],
+            placeholder="you@example.com",
+            key="page_don_contact_email",
+        )
+
         # Square numbered progress steps with thin 1px connecting lines
         st.markdown(
             '<div class="step-flow">'
@@ -915,6 +942,10 @@ if submit_clicked:
         errors.append("Enter the expiry date (for example, 08 / 2028).")
     if not city_area.strip():
         errors.append("Enter your city or area.")
+    if not contact_name.strip():
+        errors.append("Enter your contact name.")
+    if not contact_email.strip():
+        errors.append("Enter your contact email.")
     if front_photo is None:
         errors.append("Upload a front photo of the pack.")
     if back_photo is None:
@@ -949,6 +980,9 @@ if submit_clicked:
             front_photo=str(f_path),
             back_photo=str(b_path),
             extra_photos=extra_paths or None,
+            contact_name=contact_name,
+            contact_email=contact_email,
+            contact_phone=contact_phone,
         )
         for slot in ("page_don_front", "page_don_back"):
             st.session_state.pop(f"{slot}_cached", None)
