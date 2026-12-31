@@ -5,7 +5,8 @@ from __future__ import annotations
 import streamlit as st
 
 from utils.auth import get_current_user, login_user, logout_user
-from utils.db import create_user, init_db
+from utils.db import create_password_reset_code, create_user, init_db, reset_password_with_code
+from utils.email import send_password_reset_email
 from utils.style import apply_v2_theme, render_topbar
 
 st.set_page_config(
@@ -158,8 +159,10 @@ div[data-testid="stHorizontalBlock"]:has(.login-left-panel) > div[data-testid="s
   font-size: 14px !important;
   font-weight: 600 !important;
 }
-/* Text link style for "Already have an account? Sign in" */
-.st-key-auth_card .st-key-go_to_signin_link {
+/* Text link style for "Already have an account? Sign in", "Forgot password?", and "Back to sign in" */
+.st-key-auth_card .st-key-go_to_signin_link,
+.st-key-auth_card .st-key-forgot_pw_link,
+.st-key-auth_card .st-key-reset_back_signin_link {
   display: flex;
   justify-content: center;
   margin-top: 8px !important;
@@ -168,7 +171,17 @@ div[data-testid="stHorizontalBlock"]:has(.login-left-panel) > div[data-testid="s
 .st-key-auth_card .st-key-go_to_signin_link button[data-testid="stBaseButton-tertiary"],
 .st-key-auth_card .st-key-go_to_signin_link button[data-testid="stBaseButton-secondary"],
 .st-key-auth_card .st-key-go_to_signin_link button:hover,
-.st-key-auth_card .st-key-go_to_signin_link button:focus {
+.st-key-auth_card .st-key-go_to_signin_link button:focus,
+.st-key-auth_card .st-key-forgot_pw_link button,
+.st-key-auth_card .st-key-forgot_pw_link button[data-testid="stBaseButton-tertiary"],
+.st-key-auth_card .st-key-forgot_pw_link button[data-testid="stBaseButton-secondary"],
+.st-key-auth_card .st-key-forgot_pw_link button:hover,
+.st-key-auth_card .st-key-forgot_pw_link button:focus,
+.st-key-auth_card .st-key-reset_back_signin_link button,
+.st-key-auth_card .st-key-reset_back_signin_link button[data-testid="stBaseButton-tertiary"],
+.st-key-auth_card .st-key-reset_back_signin_link button[data-testid="stBaseButton-secondary"],
+.st-key-auth_card .st-key-reset_back_signin_link button:hover,
+.st-key-auth_card .st-key-reset_back_signin_link button:focus {
   background: transparent !important;
   border: none !important;
   padding: 4px 0 !important;
@@ -180,12 +193,16 @@ div[data-testid="stHorizontalBlock"]:has(.login-left-panel) > div[data-testid="s
   font-weight: 500 !important;
   box-shadow: none !important;
 }
-.st-key-auth_card .st-key-go_to_signin_link button * {
+.st-key-auth_card .st-key-go_to_signin_link button *,
+.st-key-auth_card .st-key-forgot_pw_link button *,
+.st-key-auth_card .st-key-reset_back_signin_link button * {
   color: #346EAA !important;
   font-size: 14px !important;
   font-weight: 500 !important;
 }
-.st-key-auth_card .st-key-go_to_signin_link button:hover * {
+.st-key-auth_card .st-key-go_to_signin_link button:hover *,
+.st-key-auth_card .st-key-forgot_pw_link button:hover *,
+.st-key-auth_card .st-key-reset_back_signin_link button:hover * {
   text-decoration: underline !important;
   color: #000000 !important;
 }
@@ -251,9 +268,81 @@ with left_col:
         """
     )
 
+if "show_forgot_pw" not in st.session_state:
+    st.session_state["show_forgot_pw"] = False
+if "reset_email_sent" not in st.session_state:
+    st.session_state["reset_email_sent"] = ""
+
 with right_col:
     with st.container(key="auth_card"):
-        if not st.session_state["show_signup"]:
+        if st.session_state["show_forgot_pw"]:
+            st.markdown(
+                '<div class="auth-card-title">Reset your password</div>'
+                '<p class="auth-card-sub">Enter your account email and we will send a 6-digit reset code.</p>',
+                unsafe_allow_html=True,
+            )
+            if not st.session_state["reset_email_sent"]:
+                with st.form("forgot_pw_request_form"):
+                    req_email = st.text_input("Email", placeholder="you@example.com")
+                    send_btn = st.form_submit_button("Send reset code", type="primary", use_container_width=True)
+                    if send_btn:
+                        if not req_email.strip():
+                            st.error("Enter your email address.")
+                        else:
+                            created = create_password_reset_code(req_email)
+                            if created is not None:
+                                target_user, code = created
+                                ok, err_msg = send_password_reset_email(
+                                    to_email=target_user["email"],
+                                    recipient_name=target_user["name"],
+                                    code=code,
+                                )
+                                if not ok:
+                                    st.error(err_msg)
+                                else:
+                                    st.session_state["reset_email_sent"] = req_email.strip().lower()
+                                    st.rerun()
+                            else:
+                                st.session_state["reset_email_sent"] = req_email.strip().lower()
+                                st.rerun()
+            else:
+                st.info(
+                    f"If an account exists for {st.session_state['reset_email_sent']}, "
+                    "a 6-digit code has been sent. It expires in 15 minutes."
+                )
+                with st.form("forgot_pw_confirm_form"):
+                    code_input = st.text_input("6-digit reset code", placeholder="123456")
+                    new_pw = st.text_input("New password", type="password", placeholder="At least 6 characters")
+                    new_pw2 = st.text_input("Confirm new password", type="password", placeholder="Repeat password")
+                    reset_btn = st.form_submit_button("Reset password", type="primary", use_container_width=True)
+                    if reset_btn:
+                        if new_pw != new_pw2:
+                            st.error("Passwords do not match.")
+                        else:
+                            ok, msg = reset_password_with_code(
+                                email=st.session_state["reset_email_sent"],
+                                code=code_input,
+                                new_password=new_pw,
+                            )
+                            if ok:
+                                st.session_state["show_forgot_pw"] = False
+                                st.session_state["reset_email_sent"] = ""
+                                st.session_state["pw_reset_notice"] = msg
+                                st.rerun()
+                            else:
+                                st.error(msg)
+                if st.button("Use a different email", type="secondary", use_container_width=True):
+                    st.session_state["reset_email_sent"] = ""
+                    st.rerun()
+
+            if st.button("Back to sign in", key="reset_back_signin_link", type="tertiary"):
+                st.session_state["show_forgot_pw"] = False
+                st.session_state["reset_email_sent"] = ""
+                st.rerun()
+
+        elif not st.session_state["show_signup"]:
+            if st.session_state.get("pw_reset_notice"):
+                st.success(st.session_state.pop("pw_reset_notice"))
             t1, t2 = st.columns(2, gap="small")
             is_user = st.session_state["login_mode"] == "user"
             with t1:
@@ -283,6 +372,11 @@ with right_col:
                             st.switch_page("pages/1_Donate.py")
                     else:
                         st.error(msg)
+
+            if st.button("Forgot password?", key="forgot_pw_link", type="tertiary"):
+                st.session_state["show_forgot_pw"] = True
+                st.session_state["reset_email_sent"] = ""
+                st.rerun()
 
             if st.button("New here? Create a user account", type="secondary", use_container_width=True):
                 st.session_state["show_signup"] = True

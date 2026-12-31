@@ -7,7 +7,15 @@ import uuid
 
 import streamlit as st
 
-from utils.db import ADMIN_ROLES, create_user, get_user_by_email, verify_password
+from utils.db import (
+    ADMIN_ROLES,
+    create_password_reset_code,
+    create_user,
+    get_user_by_email,
+    reset_password_with_code,
+    verify_password,
+)
+from utils.email import send_password_reset_email
 
 
 def get_current_user() -> dict[str, Any] | None:
@@ -116,6 +124,66 @@ def _render_login_popup() -> None:
                     st.rerun()
                 else:
                     st.error(msg)
+
+        if st.button("Forgot password?", key="popup_forgot_pw", type="tertiary"):
+            st.session_state["login_popup_view"] = "forgot"
+            st.session_state["popup_reset_email"] = ""
+            st.rerun(scope="fragment")
+
+    elif view == "forgot":
+        if st.button("Back", key="popup_forgot_back", type="secondary"):
+            st.session_state["login_popup_view"] = "login"
+            st.session_state["popup_reset_email"] = ""
+            st.rerun(scope="fragment")
+
+        if not st.session_state.get("popup_reset_email"):
+            with st.form("popup_forgot_form"):
+                req_email = st.text_input("Email", placeholder="you@example.com", key="popup_forgot_email")
+                if st.form_submit_button("Send reset code", type="primary", use_container_width=True):
+                    if not req_email.strip():
+                        st.error("Enter your email address.")
+                    else:
+                        created = create_password_reset_code(req_email)
+                        if created is not None:
+                            target_user, code = created
+                            ok, err_msg = send_password_reset_email(
+                                to_email=target_user["email"],
+                                recipient_name=target_user["name"],
+                                code=code,
+                            )
+                            if not ok:
+                                st.error(err_msg)
+                            else:
+                                st.session_state["popup_reset_email"] = req_email.strip().lower()
+                                st.rerun(scope="fragment")
+                        else:
+                            st.session_state["popup_reset_email"] = req_email.strip().lower()
+                            st.rerun(scope="fragment")
+        else:
+            st.info(
+                f"If an account exists for {st.session_state['popup_reset_email']}, "
+                "a 6-digit code has been sent. It expires in 15 minutes."
+            )
+            with st.form("popup_reset_confirm_form"):
+                code_in = st.text_input("6-digit reset code", placeholder="123456", key="popup_reset_code")
+                new_pw = st.text_input("New password", type="password", placeholder="At least 6 characters", key="popup_new_pw")
+                new_pw2 = st.text_input("Confirm new password", type="password", placeholder="Repeat password", key="popup_new_pw2")
+                if st.form_submit_button("Reset password", type="primary", use_container_width=True):
+                    if new_pw != new_pw2:
+                        st.error("Passwords do not match.")
+                    else:
+                        ok, msg = reset_password_with_code(
+                            email=st.session_state["popup_reset_email"],
+                            code=code_in,
+                            new_password=new_pw,
+                        )
+                        if ok:
+                            st.session_state["popup_reset_email"] = ""
+                            st.session_state["login_popup_view"] = "login"
+                            st.success(msg)
+                            st.rerun(scope="fragment")
+                        else:
+                            st.error(msg)
 
     elif view == "signup":
         if st.button("Back", key="popup_signup_back", type="secondary"):

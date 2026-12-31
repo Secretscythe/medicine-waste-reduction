@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timedelta
 import json
 from pathlib import Path
+import secrets
 from typing import Any
 
 import bcrypt
@@ -186,6 +187,16 @@ def init_db() -> None:
                 FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
                 FOREIGN KEY (recipient_id) REFERENCES users(id) ON DELETE CASCADE
             );
+
+            CREATE TABLE IF NOT EXISTS password_resets (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                code_hash TEXT NOT NULL,
+                expires_at TEXT NOT NULL,
+                used INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL,
+                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+            );
             """
         )
 
@@ -287,6 +298,85 @@ def get_user_by_email(email: str) -> dict[str, Any] | None:
     row = conn.execute("SELECT * FROM users WHERE lower(email) = lower(?)", (email.strip(),)).fetchone()
     conn.close()
     return dict(row) if row else None
+
+
+def create_password_reset_code(email: str, ttl_minutes: int = 15) -> tuple[dict[str, Any], str] | None:
+    """Create a 6-digit password reset code (hashed in DB) for an existing account."""
+    user = get_user_by_email(email)
+    if user is None:
+        return None
+
+    code = f"{secrets.randbelow(1_000_000):06d}"
+    now = datetime.now()
+    expires = now + timedelta(minutes=ttl_minutes)
+
+    conn = get_connection()
+    try:
+        with conn:
+            conn.execute(
+                "UPDATE password_resets SET used = 1 WHERE user_id = ? AND used = 0",
+                (user["id"],),
+            )
+            conn.execute(
+                """
+                INSERT INTO password_resets (user_id, code_hash, expires_at, used, created_at)
+                VALUES (?, ?, ?, 0, ?)
+                """,
+                (
+                    user["id"],
+                    hash_password(code),
+                    expires.isoformat(timespec="seconds"),
+                    now.isoformat(timespec="seconds"),
+                ),
+            )
+    finally:
+        conn.close()
+    return user, code
+
+
+def reset_password_with_code(email: str, code: str, new_password: str) -> tuple[bool, str]:
+    """Verify a 6-digit reset code and update the user's password."""
+    clean_email = email.strip()
+    clean_code = code.strip()
+    if not clean_email or not clean_code:
+        return False, "Enter your email and the 6-digit reset code."
+    if len(new_password) < 6:
+        return False, "New password must be at least 6 characters."
+
+    user = get_user_by_email(clean_email)
+    if user is None:
+        return False, "Invalid or expired reset code."
+
+    conn = get_connection()
+    try:
+        row = conn.execute(
+            """
+            SELECT * FROM password_resets
+            WHERE user_id = ? AND used = 0
+            ORDER BY id DESC LIMIT 1
+            """,
+            (user["id"],),
+        ).fetchone()
+        if row is None:
+            return False, "Invalid or expired reset code."
+
+        if datetime.now() > datetime.fromisoformat(row["expires_at"]):
+            with conn:
+                conn.execute("UPDATE password_resets SET used = 1 WHERE id = ?", (row["id"],))
+            return False, "This reset code has expired. Request a new one."
+
+        if not verify_password(clean_code, row["code_hash"]):
+            return False, "Invalid or expired reset code."
+
+        with conn:
+            conn.execute(
+                "UPDATE users SET password_hash = ? WHERE id = ?",
+                (hash_password(new_password), user["id"]),
+            )
+            conn.execute("UPDATE password_resets SET used = 1 WHERE user_id = ?", (user["id"],))
+        return True, "Password updated. You can now sign in with your new password."
+    finally:
+        conn.close()
 
 
 def get_all_users_df() -> pd.DataFrame:
