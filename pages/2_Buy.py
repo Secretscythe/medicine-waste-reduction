@@ -19,16 +19,16 @@ st.markdown(
     'padding:22px 26px; margin-bottom:18px; cursor:pointer; box-sizing:border-box; gap:0 !important; '
     'transition:height 0.24s ease, border-color 0.22s ease, box-shadow 0.22s ease; '
     'box-shadow:0 3px 14px rgba(0,0,0,0.04) !important; }'
-    '[class*="st-key-buy_card_"]:hover, [class*="st-key-buy_card_"]:focus-within { height:174px; border-color:#346EAA; '
+    '[class*="st-key-buy_card_"]:hover, [class*="st-key-buy_card_"]:focus-within { height:186px; border-color:#346EAA; '
     'box-shadow:0 10px 28px rgba(52,110,170,0.13) !important; }'
     '[class*="st-key-buy_card_"] [data-testid="stMarkdownContainer"], '
     '[class*="st-key-buy_card_"] [data-testid="stMarkdown"], '
     '[class*="st-key-buy_card_"] [data-testid="stElementContainer"] { margin:0 !important; padding:0 !important; }'
-    '[class*="st-key-buy_card_"] div[data-testid="stHorizontalBlock"] { '
-    'align-items:center !important; gap:12px !important; min-height:38px; '
-    'transform:translateY(11px); transition:transform 0.22s ease; }'
-    '[class*="st-key-buy_card_"]:hover div[data-testid="stHorizontalBlock"], '
-    '[class*="st-key-buy_card_"]:focus-within div[data-testid="stHorizontalBlock"] { transform:translateY(0); }'
+    '[class*="st-key-buy_card_"] > [data-testid="stVerticalBlock"] > [data-testid="stHorizontalBlock"] { '
+    'align-items:center !important; gap:12px !important; min-height:42px; '
+    'transform:translateY(8px); transition:transform 0.22s ease; }'
+    '[class*="st-key-buy_card_"]:hover > [data-testid="stVerticalBlock"] > [data-testid="stHorizontalBlock"], '
+    '[class*="st-key-buy_card_"]:focus-within > [data-testid="stVerticalBlock"] > [data-testid="stHorizontalBlock"] { transform:translateY(0); }'
     '[class*="st-key-buy_card_"] div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] { '
     'display:flex !important; flex-direction:column !important; justify-content:center !important; align-self:center !important; }'
     '[class*="st-key-buy_card_"] div[data-testid="stHorizontalBlock"] [data-testid="stVerticalBlock"] { gap:0 !important; }'
@@ -145,19 +145,16 @@ else:
             with st.container(key=f"buy_card_{card_key}"):
                 head_left, head_right = st.columns([1.85, 1.0], gap="small", vertical_alignment="center")
                 with head_left:
-                    t_col, s_col = st.columns([1.4, 0.75], gap="small", vertical_alignment="center")
-                    with t_col:
-                        if st.button(
-                            item["name"],
-                            key=f"buy_title_btn_{card_key}",
-                            type="tertiary",
-                        ):
-                            open_detail = True
-                    with s_col:
-                        st.markdown(
-                            f'<span class="buy-med-strength">{item["strength_label"]}</span>',
-                            unsafe_allow_html=True,
-                        )
+                    if st.button(
+                        item["name"],
+                        key=f"buy_title_btn_{card_key}",
+                        type="tertiary",
+                    ):
+                        open_detail = True
+                    st.markdown(
+                        f'<div style="margin-top:4px;"><span class="buy-med-strength">{item["strength_label"]}</span></div>',
+                        unsafe_allow_html=True,
+                    )
                 with head_right:
                     btn_text = "View sellers" if item["seller_count"] > 1 else "View listing"
                     if st.button(btn_text, key=f"buy_open_{card_key}", type="primary"):

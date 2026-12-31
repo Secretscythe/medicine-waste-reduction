@@ -204,6 +204,7 @@ def init_db() -> None:
     _migrate_medicines_extra_photos(conn)
     _migrate_medicines_contact_fields(conn)
     _seed_if_empty(conn)
+    _seed_practice_multi_seller_listings(conn)
     _ensure_master_admin(conn)
     conn.close()
 
@@ -289,6 +290,67 @@ def _seed_if_empty(conn: sqlite3.Connection) -> None:
             """,
             orders,
         )
+
+
+def _seed_practice_multi_seller_listings(conn: sqlite3.Connection) -> None:
+    """Idempotently seed extra practice donor listings so each medicine has multiple sellers to test."""
+    now_str = datetime.now().isoformat(timespec="seconds")
+
+    practice_users = [
+        ("Priya Nair", "priya@medloop.org", "user"),
+        ("David Kim", "david@medloop.org", "user"),
+    ]
+    with conn:
+        for name, email, role in practice_users:
+            exists = conn.execute("SELECT id FROM users WHERE lower(email) = lower(?)", (email,)).fetchone()
+            if exists is None:
+                conn.execute(
+                    "INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)",
+                    (name, email, hash_password("user123"), role),
+                )
+
+    def _uid(email: str) -> int | None:
+        row = conn.execute("SELECT id FROM users WHERE lower(email) = lower(?)", (email,)).fetchone()
+        return int(row["id"]) if row else None
+
+    maya_id = _uid("user@medloop.org")
+    jordan_id = _uid("buyer@medloop.org")
+    priya_id = _uid("priya@medloop.org")
+    david_id = _uid("david@medloop.org")
+
+    practice_listings = [
+        (maya_id, "Vitamin D3", "1000 IU", 2, "07 / 2028", "Austin", "Maya Patel", "user@medloop.org", "(512) 555-0142"),
+        (priya_id, "Vitamin D3", "2000 IU", 3, "11 / 2028", "Denver", "Priya Nair", "priya@medloop.org", "(303) 555-0198"),
+        (david_id, "Cetirizine", "10 mg", 1, "09 / 2028", "Boston", "David Kim", "david@medloop.org", "(617) 555-0164"),
+        (priya_id, "Cetirizine", "10 mg", 3, "04 / 2029", "Seattle", "Priya Nair", "priya@medloop.org", "(206) 555-0115"),
+        (david_id, "Acetaminophen", "500 mg", 2, "10 / 2028", "Austin", "David Kim", "david@medloop.org", "(512) 555-0188"),
+        (jordan_id, "Loratadine", "10 mg", 2, "08 / 2028", "Seattle", "Jordan Lee", "buyer@medloop.org", "(206) 555-0173"),
+        (priya_id, "Omeprazole", "20 mg", 1, "02 / 2029", "Denver", "Priya Nair", "priya@medloop.org", "(303) 555-0198"),
+    ]
+
+    with conn:
+        for donor_id, med_name, strength, qty, exp, city, c_name, c_email, c_phone in practice_listings:
+            if donor_id is None:
+                continue
+            dup = conn.execute(
+                """
+                SELECT id FROM medicines
+                WHERE donor_id = ? AND lower(medicine_name) = lower(?) AND strength = ? AND city_area = ?
+                LIMIT 1
+                """,
+                (donor_id, med_name, strength, city),
+            ).fetchone()
+            if dup is None:
+                conn.execute(
+                    """
+                    INSERT INTO medicines
+                    (donor_id, medicine_name, strength, quantity, expiry_date, city_area,
+                     front_photo, back_photo, contact_name, contact_email, contact_phone,
+                     status, created_at)
+                    VALUES (?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, ?, 'Approved', ?)
+                    """,
+                    (donor_id, med_name, strength, qty, exp, city, c_name, c_email, c_phone, now_str),
+                )
 
 
 # --- User & Auth Queries ---
