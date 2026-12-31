@@ -389,7 +389,7 @@ if get_current_user() is None:
   box-sizing: border-box !important;
 }
 .st-key-hero {
-  background: #0F4C45 !important;
+  background: #346EAA !important;
   border-radius: 24px !important;
   padding: 56px 48px !important;
   margin-top: 32px !important;
@@ -404,7 +404,7 @@ if get_current_user() is None:
   margin: 0 0 16px !important;
 }
 .st-key-hero p {
-  color: #D5EDE6 !important;
+  color: #EAF1F8 !important;
   font-size: 1.3rem !important;
   line-height: 1.45 !important;
   max-width: 34ch;
@@ -413,7 +413,7 @@ if get_current_user() is None:
 .st-key-hero button[kind="primary"],
 .st-key-hero button[data-testid="stBaseButton-primary"],
 .st-key-hero button[data-testid="baseButton-primary"] {
-  background: #FFC857 !important;
+  background: #FFFFFF !important;
   border: 0 !important;
   border-radius: 10px !important;
   min-height: 56px !important;
@@ -422,12 +422,12 @@ if get_current_user() is None:
 .st-key-hero button[kind="primary"]:hover,
 .st-key-hero button[data-testid="stBaseButton-primary"]:hover,
 .st-key-hero button[data-testid="baseButton-primary"]:hover {
-  background: #F4BA3E !important;
+  background: #EAF1F8 !important;
 }
 .st-key-hero button[kind="primary"] *,
 .st-key-hero button[data-testid="stBaseButton-primary"] *,
 .st-key-hero button[data-testid="baseButton-primary"] * {
-  color: #1D2B28 !important;
+  color: #000000 !important;
   font-weight: 700 !important;
   font-size: 1rem !important;
   margin: 0 !important;
@@ -436,7 +436,7 @@ if get_current_user() is None:
 .st-key-hero button[data-testid="stBaseButton-secondary"],
 .st-key-hero button[data-testid="baseButton-secondary"] {
   background: transparent !important;
-  border: 1px solid #D5EDE6 !important;
+  border: 1.5px solid #FFFFFF !important;
   border-radius: 10px !important;
   min-height: 56px !important;
   height: 56px !important;
@@ -444,7 +444,7 @@ if get_current_user() is None:
 .st-key-hero button[kind="secondary"]:hover,
 .st-key-hero button[data-testid="stBaseButton-secondary"]:hover,
 .st-key-hero button[data-testid="baseButton-secondary"]:hover {
-  background: rgba(213, 237, 230, 0.14) !important;
+  background: rgba(255, 255, 255, 0.14) !important;
 }
 .st-key-hero button[kind="secondary"] *,
 .st-key-hero button[data-testid="stBaseButton-secondary"] *,
@@ -456,20 +456,20 @@ if get_current_user() is None:
 }
 
 .mw h2 {
-  color: #14302B !important;
+  color: #000000 !important;
   font-size: 1.9rem !important;
   font-weight: 600 !important;
   margin: 64px 0 24px !important;
 }
 .mw h3 {
-  color: #14302B !important;
+  color: #000000 !important;
   font-size: 1.15rem !important;
   font-weight: 600 !important;
   margin: 0 !important;
   padding: 0 !important;
 }
 .mw p {
-  color: #4A5C58 !important;
+  color: #4A5560 !important;
   margin: 6px 0 0 !important;
   font-size: 1.05rem !important;
   line-height: 1.55 !important;
@@ -481,7 +481,7 @@ if get_current_user() is None:
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
 .mw .step {
-  border-top: 4px solid #0F4C45;
+  border-top: 4px solid #346EAA;
   padding-top: 16px;
 }
 .mw .yes,
@@ -490,10 +490,12 @@ if get_current_user() is None:
   padding: 24px;
 }
 .mw .yes {
-  background: #DDF1E6;
+  background: #EAF1F8;
+  border: 1px solid #96B5D8;
 }
 .mw .no {
-  background: #FBE5E0;
+  background: #FFFFFF;
+  border: 1px solid #D5D7DD;
 }
 .mw .note {
   font-size: 0.85rem !important;

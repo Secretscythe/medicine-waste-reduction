@@ -87,7 +87,7 @@ left_col, right_col = st.columns([0.85, 1.85], gap="large")
 with left_col:
     st.html(
         f'<div class="queue-panel-wrap">'
-        f'<div style="font-size:1.02rem; font-weight:800; color:#0F1F17; margin-bottom:0.85rem;">'
+        f'<div style="font-size:1.02rem; font-weight:800; color:#000000; margin-bottom:0.85rem;">'
         f'Waiting for review ({len(queue)})</div>'
     )
     if not queue:
@@ -99,8 +99,8 @@ with left_col:
             st.html(
                 f"""
                 <div class="{card_cls}" style="margin-bottom:0.4rem;">
-                    <div style="font-weight:800; font-size:0.98rem; color:#0F1F17;">{item['title']}</div>
-                    <div style="font-size:0.86rem; color:#233B2E; margin-top:2px;">{item['subtitle']}</div>
+                    <div style="font-weight:800; font-size:0.98rem; color:#000000;">{item['title']}</div>
+                    <div style="font-size:0.86rem; color:#4A5560; margin-top:2px;">{item['subtitle']}</div>
                 </div>
                 """
             )

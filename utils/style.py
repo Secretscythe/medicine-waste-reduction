@@ -222,17 +222,27 @@ div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) .st-key-nav_open_log
 @keyframes dialogStretchFromTop {
   0% {
     opacity: 0;
-    transform: translateY(-100vh) scaleX(0.88) scaleY(1.32);
+    clip-path: inset(0 38% 88% 38% round 40px);
+    transform: translateY(-55vh) scaleX(0.18) scaleY(0.06);
   }
-  55% {
+  28% {
     opacity: 1;
-    transform: translateY(16px) scaleX(0.97) scaleY(1.07);
+    clip-path: inset(0 12% 18% 12% round 22px);
+    transform: translateY(-14vh) scaleX(0.55) scaleY(1.38);
   }
-  78% {
-    transform: translateY(-4px) scaleX(1.01) scaleY(0.98);
+  62% {
+    opacity: 1;
+    clip-path: inset(0 0% 0% 0% round 12px);
+    transform: translateY(10px) scaleX(1.06) scaleY(0.94);
+  }
+  82% {
+    opacity: 1;
+    clip-path: inset(0 0% 0% 0% round 12px);
+    transform: translateY(-3px) scaleX(0.99) scaleY(1.02);
   }
   100% {
     opacity: 1;
+    clip-path: inset(0 0% 0% 0% round 12px);
     transform: translateY(0) scaleX(1) scaleY(1);
   }
 }
@@ -247,8 +257,8 @@ div[data-testid="stDialog"] [role="dialog"] {
   border: 1px solid #D5D7DD !important;
   border-radius: 12px !important;
   transform-origin: top center !important;
-  animation: dialogStretchFromTop 0.52s cubic-bezier(0.22, 1, 0.36, 1) both !important;
-  will-change: transform, opacity;
+  animation: dialogStretchFromTop 0.64s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  will-change: transform, opacity, clip-path;
 }
 @media (prefers-reduced-motion: reduce) {
   div[data-testid="stDialog"],

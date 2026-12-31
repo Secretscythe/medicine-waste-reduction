@@ -39,8 +39,8 @@
   }
 
   .scroll-container::-webkit-scrollbar { width: 8px; }
-  .scroll-container::-webkit-scrollbar-track { background: #AFD9EE; }
-  .scroll-container::-webkit-scrollbar-thumb { background: #6B8A78; border-radius: 999px; }
+  .scroll-container::-webkit-scrollbar-track { background: #EAEAEE; }
+  .scroll-container::-webkit-scrollbar-thumb { background: #96B5D8; border-radius: 999px; }
   .scroll-container::-webkit-scrollbar-thumb:hover { background: var(--dark-green); }
 
   /* 7 full-height scroll runway */
@@ -181,7 +181,7 @@
     right: 0;
     height: 44px;
     top: 0;
-    background: linear-gradient(180deg, rgba(20, 83, 45, 0) 0%, rgba(183, 166, 232, 0.35) 48%, rgba(20, 83, 45, 0.85) 50%, rgba(183, 166, 232, 0.3) 52%, rgba(20, 83, 45, 0) 100%);
+    background: linear-gradient(180deg, rgba(52, 110, 170, 0) 0%, rgba(150, 181, 216, 0.35) 48%, rgba(52, 110, 170, 0.85) 50%, rgba(150, 181, 216, 0.3) 52%, rgba(52, 110, 170, 0) 100%);
     opacity: 0;
     pointer-events: none;
   }
@@ -207,7 +207,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 1.5px dashed rgba(20, 83, 45, 0.25);
+    border-bottom: 1.5px dashed rgba(52, 110, 170, 0.3);
     padding-bottom: 12px;
   }
   .foil-brand {
@@ -219,7 +219,7 @@
   .foil-tag {
     font-size: 0.72rem;
     font-weight: 700;
-    color: #365245;
+    color: #4A5560;
     background: rgba(255, 255, 255, 0.65);
     padding: 4px 10px;
     border-radius: 999px;
@@ -234,7 +234,7 @@
   .foil-sub {
     font-size: 0.86rem;
     font-weight: 500;
-    color: #365245;
+    color: #4A5560;
     margin-top: 2px;
   }
 
@@ -258,9 +258,9 @@
     0%, 100% { box-shadow: 0 0 0 0 rgba(183, 166, 232, 0.75); }
     50% { box-shadow: 0 0 0 12px rgba(183, 166, 232, 0); }
   }
-  .exp-label { font-size: 0.68rem; font-weight: 700; color: #5B3FA8; text-transform: uppercase; letter-spacing: 0.08em; }
+  .exp-label { font-size: 0.68rem; font-weight: 700; color: #346EAA; text-transform: uppercase; letter-spacing: 0.08em; }
   .exp-val { font-size: 1.2rem; font-weight: 800; color: var(--dark-green); font-variant-numeric: tabular-nums; }
-  .lot-txt { font-size: 0.78rem; font-weight: 600; color: #4A6357; text-align: right; }
+  .lot-txt { font-size: 0.78rem; font-weight: 600; color: #4A5560; text-align: right; }
 
   /* Scene 3: Form Card behind blister pack */
   .mock-form-card {
@@ -356,7 +356,7 @@
   .step-copy {
     font-size: 1.08rem;
     line-height: 1.58;
-    color: #162B20;
+    color: #2B333B;
     margin-bottom: 26px;
     min-height: 78px;
   }
@@ -386,7 +386,7 @@
   .scroll-cue {
     font-size: 0.92rem;
     font-weight: 500;
-    color: #1E382B;
+    color: #4A5560;
     margin-bottom: 18px;
   }
 
@@ -537,8 +537,8 @@
           <div class="scene-layer" id="sceneAdmin">
             <div class="mock-admin-card">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                <strong style="font-size:1rem; color:#0F1F17;">Admin photo review</strong>
-                <span style="background:#DCFCE7; color:#14532D; font-size:0.75rem; font-weight:700; padding:4px 10px; border-radius:999px;">Approved ✓</span>
+                <strong style="font-size:1rem; color:#000000;">Admin photo review</strong>
+                <span style="background:#EAF1F8; color:#346EAA; font-size:0.75rem; font-weight:700; padding:4px 10px; border-radius:999px;">Approved ✓</span>
               </div>
               <div class="admin-check-item"><span class="admin-check-box">✓</span><span>Expiry date is readable and in the future</span></div>
               <div class="admin-check-item"><span class="admin-check-box">✓</span><span>Sealed, in original packaging</span></div>
@@ -551,22 +551,22 @@
             <svg class="box-svg" viewBox="0 0 360 320" xmlns="http://www.w3.org/2000/svg">
               <ellipse cx="180" cy="278" rx="112" ry="16" fill="rgba(15, 31, 23, 0.12)"/>
               <!-- Box body -->
-              <rect x="76" y="148" width="208" height="122" rx="14" fill="#FFFFFF" stroke="#14532D" stroke-width="3"/>
-              <rect x="122" y="182" width="116" height="52" rx="10" fill="#F7FBFD" stroke="#6B8A78" stroke-width="1.5"/>
-              <text x="180" y="205" text-anchor="middle" fill="#14532D" font-size="12" font-weight="800">MEDLOOP ORDER</text>
-              <text x="180" y="222" text-anchor="middle" fill="#5B3FA8" font-size="10" font-weight="700">ADMIN APPROVED ✓</text>
+              <rect x="76" y="148" width="208" height="122" rx="14" fill="#FFFFFF" stroke="#346EAA" stroke-width="3"/>
+              <rect x="122" y="182" width="116" height="52" rx="10" fill="#EAF1F8" stroke="#96B5D8" stroke-width="1.5"/>
+              <text x="180" y="205" text-anchor="middle" fill="#346EAA" font-size="12" font-weight="800">MEDLOOP ORDER</text>
+              <text x="180" y="222" text-anchor="middle" fill="#000000" font-size="10" font-weight="700">ADMIN APPROVED ✓</text>
               <!-- Flaps -->
-              <path id="boxFlapL" d="M 76 148 L 180 148 L 164 104 L 60 104 Z" fill="#E8F4FA" stroke="#14532D" stroke-width="2.5" style="transform-origin: 76px 148px;"/>
-              <path id="boxFlapR" d="M 284 148 L 180 148 L 196 104 L 300 104 Z" fill="#E8F4FA" stroke="#14532D" stroke-width="2.5" style="transform-origin: 284px 148px;"/>
+              <path id="boxFlapL" d="M 76 148 L 180 148 L 164 104 L 60 104 Z" fill="#EAF1F8" stroke="#346EAA" stroke-width="2.5" style="transform-origin: 76px 148px;"/>
+              <path id="boxFlapR" d="M 284 148 L 180 148 L 196 104 L 300 104 Z" fill="#EAF1F8" stroke="#346EAA" stroke-width="2.5" style="transform-origin: 284px 148px;"/>
               <!-- Driver camera badge (Step 5) -->
               <g id="driverCamBadge" opacity="0">
-                <rect x="98" y="34" width="164" height="40" rx="20" fill="#FFFFFF" stroke="#14532D" stroke-width="2"/>
-                <text x="180" y="59" text-anchor="middle" fill="#14532D" font-size="11.5" font-weight="700">Driver pickup check</text>
+                <rect x="98" y="34" width="164" height="40" rx="20" fill="#FFFFFF" stroke="#346EAA" stroke-width="2"/>
+                <text x="180" y="59" text-anchor="middle" fill="#346EAA" font-size="11.5" font-weight="700">Driver pickup check</text>
               </g>
-              <!-- Lavender Heart (Step 6) -->
+              <!-- Blue Heart (Step 6) -->
               <g id="lavenderHeart" opacity="0">
-                <circle cx="180" cy="76" r="44" fill="rgba(183, 166, 232, 0.28)"/>
-                <path d="M 180 106 C 180 106 142 81 142 58 C 142 45 152 36 164 36 C 172 36 177 41 180 46 C 183 41 188 36 196 36 C 208 36 218 45 218 58 C 218 81 180 106 180 106 Z" fill="#B7A6E8" stroke="#14532D" stroke-width="2.5"/>
+                <circle cx="180" cy="76" r="44" fill="rgba(150, 181, 216, 0.35)"/>
+                <path d="M 180 106 C 180 106 142 81 142 58 C 142 45 152 36 164 36 C 172 36 177 41 180 46 C 183 41 188 36 196 36 C 208 36 218 45 218 58 C 218 81 180 106 180 106 Z" fill="#96B5D8" stroke="#346EAA" stroke-width="2.5"/>
                 <path d="M 166 68 L 176 78 L 196 57" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
               </g>
             </svg>

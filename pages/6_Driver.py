@@ -66,7 +66,7 @@ with h_left:
     st.markdown(f"<h1 style='margin-top:0.2rem;'>Order {order_id}: pickup check</h1>", unsafe_allow_html=True)
 with h_right:
     st.markdown(
-        f"<div style='text-align:right; font-size:1.02rem; font-weight:600; color:#0F1F17; padding-top:0.9rem;'>"
+        f"<div style='text-align:right; font-size:1.02rem; font-weight:600; color:#000000; padding-top:0.9rem;'>"
         f"{order['medicine_name']} {order['strength']}, {int(order['quantity'])} pack</div>",
         unsafe_allow_html=True,
     )
@@ -181,14 +181,14 @@ for num, label in steps_meta:
                         display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.9rem;">
                 {num}
             </div>
-            <div style="font-size:0.86rem; font-weight:600; color:#0F1F17;">{label}</div>
+            <div style="font-size:0.86rem; font-weight:600; color:#000000;">{label}</div>
         </div>
         """
     )
 
 st.html(
     f"""
-    <div style="margin-top:3.2rem; border-top:1px solid #6B8A78; padding-top:1.4rem;
+    <div style="margin-top:3.2rem; border-top:1px solid #D5D7DD; padding-top:1.4rem;
                 display:grid; grid-template-columns:repeat(4, 1fr); gap:12px;">
         {''.join(circles_html)}
     </div>

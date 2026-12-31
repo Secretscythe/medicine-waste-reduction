@@ -59,7 +59,7 @@ with tab_don:
                         <strong style="font-size:1.08rem;">{m['medicine_name']} {m['strength']}</strong>
                         {status_pill(m['status'])}
                     </div>
-                    <p style="margin:0.45rem 0 0; font-size:0.9rem; color:#365245;">
+                    <p style="margin:0.45rem 0 0; font-size:0.9rem; color:#4A5560;">
                         Quantity: {m['quantity']} · Expiry: {m['expiry_date']} · City: {m['city_area']} · Submitted: {m['created_at'][:10]}
                     </p>
                     {reason_html}
@@ -88,10 +88,10 @@ with tab_ord:
                         <strong style="font-size:1.08rem;">Order #{o['id']} · {o['medicine_name']} {o['strength']}</strong>
                         {status_pill(o['status'])}
                     </div>
-                    <p style="margin:0.45rem 0 0; font-size:0.9rem; color:#365245;">
+                    <p style="margin:0.45rem 0 0; font-size:0.9rem; color:#4A5560;">
                         Quantity: {o['quantity']} pack(s) · Expiry: {o['expiry_date']} · City: {o['city_area']} · Ordered: {o['created_at'][:10]}
                     </p>
-                    <p style="margin:0.3rem 0 0; font-size:0.84rem; color:#4A6357;">
+                    <p style="margin:0.3rem 0 0; font-size:0.84rem; color:#5B6770;">
                         Lifecycle: Purchased → Pickup photos sent → Admin approved → Delivered
                     </p>
                     {reason_html}
