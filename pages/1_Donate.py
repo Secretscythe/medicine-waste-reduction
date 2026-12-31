@@ -264,7 +264,7 @@ def _attach_steps_scroll_resistance() -> None:
           }
 
           function findStepsSection() {
-            const steps = parentDoc.querySelector(".donate-out-steps") || parentDoc.querySelector(".gate-steps");
+            const steps = parentDoc.querySelector(".mw .steps") || parentDoc.querySelector(".donate-out-steps") || parentDoc.querySelector(".gate-steps");
             return steps ? steps.closest(".gate-panel") || steps : null;
           }
 
@@ -376,11 +376,10 @@ def _attach_steps_scroll_resistance() -> None:
 
 
 if get_current_user() is None:
-    st.markdown(
-        """<style>
+    _SIGNED_OUT_CSS = """<style>
 .block-container,
 [data-testid="stMainBlockContainer"] {
-  max-width: 1000px !important;
+  max-width: 1080px !important;
   padding-top: 0 !important;
   padding-bottom: 56px !important;
   padding-left: 40px !important;
@@ -389,199 +388,116 @@ if get_current_user() is None:
   margin-right: auto !important;
   box-sizing: border-box !important;
 }
-div[data-testid="stHorizontalBlock"]:has(.donate-out-title) {
-  display: flex !important;
-  justify-content: space-between !important;
-  align-items: center !important;
-  gap: 32px !important;
-  margin-top: 48px !important;
-  margin-bottom: 0 !important;
+.st-key-hero {
+  background: #0F4C45 !important;
+  border-radius: 24px !important;
+  padding: 56px 48px !important;
+  margin-top: 32px !important;
+  border: none !important;
 }
-div[data-testid="stHorizontalBlock"]:has(.donate-out-title) > div[data-testid="stColumn"]:last-child {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: flex-end !important;
-  justify-content: center !important;
-}
-div[data-testid="stHorizontalBlock"]:has(.donate-out-title) > div[data-testid="stColumn"]:last-child [data-testid="stVerticalBlock"] {
-  gap: 8px !important;
-  align-items: center !important;
-  width: fit-content !important;
-}
-.donate-out-title {
-  width: fit-content;
-  font-size: 42px !important;
-  font-weight: 800 !important;
-  line-height: 1.15 !important;
-  letter-spacing: -0.025em !important;
-  background: linear-gradient(110deg,
-    #000 43%, #444 47%, #fff 50%, #444 53%, #000 57%)
-    100% 0 / 250% 100% no-repeat;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent !important;
-  -webkit-text-fill-color: transparent !important;
-  margin: 0 0 8px !important;
-  animation: donate-wipe 1.8s cubic-bezier(.45, 0, .25, 1) 0.4s forwards,
-             donate-glow 2.4s ease-in-out 1.3s;
-}
-@keyframes donate-wipe { to { background-position: 0 0; } }
-@keyframes donate-glow {
-  0%, 100% { filter: drop-shadow(0 0 0 transparent); }
-  40% { filter: drop-shadow(0 0 8px rgba(150, 181, 216, 0.7)); }
-}
-.donate-out-subtitle {
-  font-size: 15px !important;
-  font-weight: 400 !important;
-  line-height: 1.5 !important;
-  color: #4A5560 !important;
-  margin: 0 !important;
-  max-width: 580px;
-}
-.st-key-donate_out_login_btn button,
-.st-key-donate_out_login_btn button[data-testid="stBaseButton-primary"],
-.st-key-donate_out_login_btn button[data-testid="baseButton-primary"],
-.st-key-donate_out_login_btn .stButton > button[kind="primary"] {
-  background: #346EAA !important;
+.st-key-hero h1 {
   color: #FFFFFF !important;
-  border: none !important;
-  border-radius: 8px !important;
-  height: 44px !important;
-  min-height: 44px !important;
-  width: auto !important;
-  min-width: 176px !important;
-  padding: 0 24px !important;
-  font-size: 15px !important;
-  font-weight: 600 !important;
-  white-space: nowrap !important;
-  box-shadow: none !important;
+  font-size: clamp(2.6rem, 6vw, 4.5rem) !important;
+  font-weight: 700 !important;
+  line-height: 1.05 !important;
+  padding: 0 !important;
+  margin: 0 0 16px !important;
 }
-.st-key-donate_out_login_btn button:hover {
-  background: #000000 !important;
+.st-key-hero p {
+  color: #D5EDE6 !important;
+  font-size: 1.3rem !important;
+  line-height: 1.45 !important;
+  max-width: 34ch;
+  margin: 0 0 24px !important;
 }
-.st-key-donate_out_signup_link button,
-.st-key-donate_out_signup_link button[data-testid="stBaseButton-tertiary"],
-.st-key-donate_out_signup_link button[data-testid="stBaseButton-secondary"],
-.st-key-donate_out_signup_link button:hover,
-.st-key-donate_out_signup_link button:focus {
+.st-key-hero button[kind="primary"],
+.st-key-hero button[data-testid="stBaseButton-primary"],
+.st-key-hero button[data-testid="baseButton-primary"] {
+  background: #FFC857 !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  min-height: 56px !important;
+  height: 56px !important;
+}
+.st-key-hero button[kind="primary"]:hover,
+.st-key-hero button[data-testid="stBaseButton-primary"]:hover,
+.st-key-hero button[data-testid="baseButton-primary"]:hover {
+  background: #F4BA3E !important;
+}
+.st-key-hero button[kind="primary"] *,
+.st-key-hero button[data-testid="stBaseButton-primary"] *,
+.st-key-hero button[data-testid="baseButton-primary"] * {
+  color: #1D2B28 !important;
+  font-weight: 700 !important;
+  font-size: 1rem !important;
+  margin: 0 !important;
+}
+.st-key-hero button[kind="secondary"],
+.st-key-hero button[data-testid="stBaseButton-secondary"],
+.st-key-hero button[data-testid="baseButton-secondary"] {
   background: transparent !important;
-  border: none !important;
-  padding: 4px 0 !important;
-  min-height: auto !important;
-  height: auto !important;
-  width: auto !important;
-  color: #346EAA !important;
-  font-size: 14px !important;
-  font-weight: 500 !important;
-  box-shadow: none !important;
+  border: 1px solid #D5EDE6 !important;
+  border-radius: 10px !important;
+  min-height: 56px !important;
+  height: 56px !important;
 }
-.st-key-donate_out_signup_link button * {
-  color: #346EAA !important;
-  font-size: 14px !important;
-  font-weight: 500 !important;
+.st-key-hero button[kind="secondary"]:hover,
+.st-key-hero button[data-testid="stBaseButton-secondary"]:hover,
+.st-key-hero button[data-testid="baseButton-secondary"]:hover {
+  background: rgba(213, 237, 230, 0.14) !important;
+}
+.st-key-hero button[kind="secondary"] *,
+.st-key-hero button[data-testid="stBaseButton-secondary"] *,
+.st-key-hero button[data-testid="baseButton-secondary"] * {
+  color: #FFFFFF !important;
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+  margin: 0 !important;
+}
+
+.mw h2 {
+  color: #14302B !important;
+  font-size: 1.9rem !important;
+  font-weight: 600 !important;
+  margin: 64px 0 24px !important;
+}
+.mw h3 {
+  color: #14302B !important;
+  font-size: 1.15rem !important;
+  font-weight: 600 !important;
   margin: 0 !important;
   padding: 0 !important;
 }
-.st-key-donate_out_signup_link button:hover * {
-  text-decoration: underline !important;
+.mw p {
+  color: #4A5C58 !important;
+  margin: 6px 0 0 !important;
+  font-size: 1.05rem !important;
+  line-height: 1.55 !important;
 }
-.donate-out-section {
-  margin-top: 64px;
-}
-.donate-out-heading {
-  font-size: 18px !important;
-  font-weight: 600 !important;
-  line-height: 1.35 !important;
-  color: #000000 !important;
-  margin: 0 0 24px !important;
-}
-.donate-out-steps {
+.mw .steps,
+.mw .rules {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0;
+  gap: 32px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
-.donate-out-step {
-  padding: 0 24px;
-  border-right: 1px solid #D5D7DD;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+.mw .step {
+  border-top: 4px solid #0F4C45;
+  padding-top: 16px;
 }
-.donate-out-step:first-child {
-  padding-left: 0;
+.mw .yes,
+.mw .no {
+  border-radius: 16px;
+  padding: 24px;
 }
-.donate-out-step:last-child {
-  padding-right: 0;
-  border-right: none;
+.mw .yes {
+  background: #DDF1E6;
 }
-.donate-out-step-num {
-  width: 28px;
-  height: 28px;
-  border-radius: 999px;
-  background: #346EAA;
-  color: #FFFFFF !important;
-  font-size: 14px !important;
-  font-weight: 600 !important;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-variant-numeric: tabular-nums;
+.mw .no {
+  background: #FBE5E0;
 }
-.donate-out-step-title {
-  font-size: 16px !important;
-  font-weight: 600 !important;
-  line-height: 1.35 !important;
-  color: #000000 !important;
-  margin: 0 !important;
-}
-.donate-out-step-desc {
-  font-size: 14px !important;
-  font-weight: 400 !important;
-  line-height: 1.55 !important;
-  color: #4A5560 !important;
-  margin: 0 !important;
-}
-.donate-out-rules {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0;
-}
-.donate-out-rule-col {
-  padding: 0 32px;
-  border-right: 1px solid #D5D7DD;
-}
-.donate-out-rule-col:first-child {
-  padding-left: 0;
-}
-.donate-out-rule-col:last-child {
-  padding-right: 0;
-  border-right: none;
-}
-.donate-out-rule-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 16px !important;
-  font-weight: 600 !important;
-  line-height: 1.35 !important;
-  color: #000000 !important;
-  margin: 0 0 8px !important;
-}
-.donate-out-rule-desc {
-  font-size: 14px !important;
-  font-weight: 400 !important;
-  line-height: 1.55 !important;
-  color: #4A5560 !important;
-  margin: 0 !important;
-}
-.donate-out-footer {
-  margin-top: 64px;
-  padding-top: 32px;
-  border-top: 1px solid #D5D7DD;
-  font-size: 13px !important;
-  font-weight: 400 !important;
-  line-height: 1.55 !important;
-  color: #5B6770 !important;
+.mw .note {
+  font-size: 0.85rem !important;
+  margin-top: 56px !important;
 }
 @media (max-width: 768px) {
   .block-container,
@@ -589,99 +505,50 @@ div[data-testid="stHorizontalBlock"]:has(.donate-out-title) > div[data-testid="s
     padding-left: 16px !important;
     padding-right: 16px !important;
   }
-  div[data-testid="stHorizontalBlock"]:has(.donate-out-title) {
-    margin-top: 32px !important;
-    gap: 16px !important;
-  }
-  div[data-testid="stHorizontalBlock"]:has(.donate-out-title) > div[data-testid="stColumn"]:last-child {
-    align-items: flex-start !important;
-  }
-  div[data-testid="stHorizontalBlock"]:has(.donate-out-title) > div[data-testid="stColumn"]:last-child [data-testid="stVerticalBlock"] {
-    align-items: flex-start !important;
-  }
-  .donate-out-steps,
-  .donate-out-rules {
-    grid-template-columns: 1fr;
-  }
-  .donate-out-step,
-  .donate-out-rule-col {
-    padding: 20px 0 !important;
-    border-right: none;
-    border-bottom: 1px solid #D5D7DD;
-  }
-  .donate-out-step:first-child,
-  .donate-out-rule-col:first-child {
-    padding-top: 0 !important;
-  }
-  .donate-out-step:last-child,
-  .donate-out-rule-col:last-child {
-    padding-bottom: 0 !important;
-    border-bottom: none;
+  .st-key-hero {
+    padding: 36px 24px !important;
   }
 }
-</style>""",
-        unsafe_allow_html=True,
-    )
+</style>"""
 
-    h_left, h_right = st.columns([2.2, 1.0], gap="medium", vertical_alignment="center")
-    with h_left:
-        st.markdown(
-            '<div class="donate-out-title" role="heading" aria-level="1">Donate a medicine</div>'
-            '<p class="donate-out-subtitle">'
-            'Give sealed, in-date medicine a second use. An admin checks every pack before it is listed.'
-            '</p>',
-            unsafe_allow_html=True,
-        )
-    with h_right:
-        if st.button("Log in to donate", key="donate_out_login_btn", type="primary"):
+    _SIGNED_OUT_BODY = """<div class="mw">
+  <h2>How it works</h2>
+  <div class="steps">
+    <div class="step"><h3>1. Check your pack</h3>
+      <p>Sealed and in its original box.</p></div>
+    <div class="step"><h3>2. Add details</h3>
+      <p>Name, strength, quantity, expiry date, city, front and back photos.</p></div>
+    <div class="step"><h3>3. We review it</h3>
+      <p>Track the status in My Orders.</p></div>
+  </div>
+  <h2>Before you donate</h2>
+  <div class="rules">
+    <div class="yes"><h3>✓ We accept</h3>
+      <p>Factory-sealed, in-date medicine in original packaging.</p></div>
+    <div class="no"><h3>✕ We can't accept</h3>
+      <p>Opened, damaged, expired, controlled or refrigerated medicines.</p></div>
+  </div>
+  <p class="note">Medicine Waste Reduction does not provide medical advice or guarantee
+  that a medicine suits any person. An admin reviews every pack before listing
+  and again at pickup.</p>
+</div>"""
+
+    st.markdown(_SIGNED_OUT_CSS, unsafe_allow_html=True)
+
+    with st.container(key="hero"):
+        st.markdown("# Donate a medicine")
+        st.markdown("Your unused, sealed medicine can get a second use.")
+        left, right, _ = st.columns([2, 2, 3])
+        if left.button("Log in to donate", key="donate_out_login_btn", type="primary", use_container_width=True):
             st.session_state["login_mode"] = "user"
             st.session_state["show_signup"] = False
             st.switch_page("pages/0_Login.py")
-        if st.button("Create an account", key="donate_out_signup_link", type="tertiary"):
+        if right.button("Create an account", key="donate_out_signup_btn", type="secondary", use_container_width=True):
             st.session_state["login_mode"] = "user"
             st.session_state["show_signup"] = True
             st.switch_page("pages/0_Login.py")
 
-    st.markdown(
-        '<div class="donate-out-section">'
-        '<div class="donate-out-heading">How it works</div>'
-        '<div class="donate-out-steps">'
-        '<div class="donate-out-step">'
-        '<span class="donate-out-step-num">1</span>'
-        '<div class="donate-out-step-title">Check your pack</div>'
-        '<p class="donate-out-step-desc">Sealed, unopened, in original packaging.</p>'
-        '</div>'
-        '<div class="donate-out-step">'
-        '<span class="donate-out-step-num">2</span>'
-        '<div class="donate-out-step-title">Add details and photos</div>'
-        '<p class="donate-out-step-desc">Name, strength, quantity, expiry date, city, and front and back photos.</p>'
-        '</div>'
-        '<div class="donate-out-step">'
-        '<span class="donate-out-step-num">3</span>'
-        '<div class="donate-out-step-title">Admin review</div>'
-        '<p class="donate-out-step-desc">Approved packs appear for buyers. Track the status in My Orders.</p>'
-        '</div>'
-        '</div>'
-        '</div>'
-        '<div class="donate-out-section">'
-        '<div class="donate-out-heading">Before you donate</div>'
-        '<div class="donate-out-rules">'
-        '<div class="donate-out-rule-col">'
-        f'<div class="donate-out-rule-head">{_ACCEPT_CHECK_SVG}<span>We accept</span></div>'
-        '<p class="donate-out-rule-desc">Unopened, factory-sealed, in-date medicine in original packaging.</p>'
-        '</div>'
-        '<div class="donate-out-rule-col">'
-        f'<div class="donate-out-rule-head">{_REJECT_X_SVG}<span>We can\'t accept</span></div>'
-        '<p class="donate-out-rule-desc">Opened, damaged or expired packs, and controlled or refrigerated medicines.</p>'
-        '</div>'
-        '</div>'
-        '</div>'
-        '<div class="donate-out-footer">'
-        'Medicine Waste Reduction does not provide medical advice or guarantee that a medicine '
-        'suits any person. Every pack is reviewed by an admin before listing and again at pickup.'
-        '</div>',
-        unsafe_allow_html=True,
-    )
+    st.markdown(_SIGNED_OUT_BODY, unsafe_allow_html=True)
 
     _render_admin_request_section(quiet=True)
     _attach_steps_scroll_resistance()

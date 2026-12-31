@@ -210,16 +210,51 @@ div[data-testid="stHorizontalBlock"]:has(.mwr-topbar-brand) .st-key-nav_open_log
   border-color: var(--color-blue) !important;
   color: var(--color-white) !important;
 }
-/* Blur backdrop behind login popup dialog */
+/* Blur backdrop & top-drop stretch animation for login/sign-up popup dialog */
+@keyframes dialogBackdropFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes dialogStretchFromTop {
+  0% {
+    opacity: 0;
+    transform: translateY(-100vh) scaleX(0.88) scaleY(1.32);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(16px) scaleX(0.97) scaleY(1.07);
+  }
+  78% {
+    transform: translateY(-4px) scaleX(1.01) scaleY(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scaleX(1) scaleY(1);
+  }
+}
 div[data-testid="stDialog"] {
   backdrop-filter: blur(8px) !important;
   -webkit-backdrop-filter: blur(8px) !important;
   background-color: rgba(0, 0, 0, 0.35) !important;
+  animation: dialogBackdropFade 0.28s ease-out both !important;
 }
 div[data-testid="stDialog"] [role="dialog"] {
   background: #FFFFFF !important;
   border: 1px solid #D5D7DD !important;
   border-radius: 12px !important;
+  transform-origin: top center !important;
+  animation: dialogStretchFromTop 0.52s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  will-change: transform, opacity;
+}
+@media (prefers-reduced-motion: reduce) {
+  div[data-testid="stDialog"],
+  div[data-testid="stDialog"] [role="dialog"] {
+    animation: none !important;
+  }
 }
 /* Typography */
 h1, .formulary-headline {
